@@ -12195,26 +12195,47 @@ body:has(.wrail.open) .mmoon {
   margin: 0 -7px;
 }
 
-/* ---------- v2.13.12: a bigger QR code: as wide as the card, and tapped, the whole screen on white ---------- */
+/* ---------- v2.13.12: a bigger QR code: as wide as the card ---------- */
 .syncscr .qrbox {
   width: 100%;
   max-width: 460px;
+}
+/* (v2.13.13) tapped: bigger, in a thin white box over the blurred page; a tap anywhere closes it */
+.syncscr .qrbox {
   padding: 0;
   border: 0;
   cursor: zoom-in;
 }
-.syncscr.qrfull .qrbox {
+body.qrblur #app,
+body.qrblur #bg {
+  filter: blur(6px);
+}
+.qrzoom {
   position: fixed;
   inset: 0;
   z-index: 60;
-  width: 100vw;
-  max-width: none;
-  height: 100vh;
-  height: 100dvh;
-  aspect-ratio: auto;
-  margin: 0;
-  border-radius: 0;
-  box-shadow: none;
-  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  display: grid;
+  place-items: center;
+  background: rgba(20, 16, 40, 0.35);
   cursor: zoom-out;
+  animation: qrz-in 0.18s ease-out;
+}
+.qrzbox {
+  width: min(calc(100vw - 20px), calc(100dvh - 20px), 640px);
+  aspect-ratio: 1;
+  padding: 5px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.qrzbox .qrsvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+@keyframes qrz-in {
+  from {
+    opacity: 0;
+  }
 }

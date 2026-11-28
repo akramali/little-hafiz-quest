@@ -26,16 +26,17 @@
   ok('the Share page: every face, "Everyone", every name', !!who && who.querySelectorAll('.famheads .phead').length === 3 && /Everyone/.test(who.querySelector('b').textContent) && /Aisha, Yusuf and Maryam Abdulaziz/.test(who.querySelector('small').textContent) && !!d.querySelector('.qrbox svg'));
   const sheet = d.querySelector('.syncsheet').getBoundingClientRect(), nm = who.querySelector('small').getBoundingClientRect();
   ok('…the names stay inside the card (they wrap)', nm.left >= sheet.left && nm.right <= sheet.right, [nm.left, nm.right, sheet.left, sheet.right].map(Math.round).join(','));
-  // (v2.13.12) the QR code as wide as the card; tapped, the whole screen on white (a thinner edge); Back makes it small again
-  const qb = d.querySelector('.qrbox'), small = qb.getBoundingClientRect().width;
+  // (v2.13.12) the QR code as wide as the card
+  const small = d.querySelector('.qrbox').getBoundingClientRect().width;
   ok('the QR code is as wide as the card', small >= sheet.width - 40, Math.round(small) + ' / ' + Math.round(sheet.width));
-  qb.click();
+  // (v2.13.13) tapped: bigger, in a thin white box over the blurred page; a tap anywhere closes it
+  d.querySelector('[data-act=qrbig]').click();
+  await wait(250);
+  const zb = d.querySelector('.qrzoom .qrzbox'), zr = zb && zb.getBoundingClientRect();
+  ok('…tapped: a bigger code in a thin white box, the page blurred', !!zb && zr.width > small + 20 && d.body.classList.contains('qrblur') && /^-1\.5 /.test(zb.querySelector('.qrsvg').getAttribute('viewBox')), zr && Math.round(zr.width) + ' vs ' + Math.round(small));
+  d.querySelector('.qrzoom').click();
   await wait(150);
-  const big = d.querySelector('.qrsvg').getBoundingClientRect();
-  ok('…tapped: the whole screen, a thin edge', !!d.querySelector('.syncscr.qrfull') && big.width >= w.innerWidth - 20 && /^-1\.5 /.test(d.querySelector('.qrsvg').getAttribute('viewBox')), Math.round(big.width) + ' / ' + w.innerWidth);
-  d.querySelector('.bar [data-act=back]').click();
-  await wait(150);
-  ok('…Back: small again, still on the Share page', !d.querySelector('.syncscr.qrfull') && L.st().view === 'syncshare' && /^-4 /.test(d.querySelector('.qrsvg').getAttribute('viewBox')));
+  ok('…a tap anywhere closes it', !d.querySelector('.qrzoom') && !d.body.classList.contains('qrblur') && L.st().view === 'syncshare');
   // 3. decoding: every explorer, every field
   const dec = await SY.decode(code, ctx);
   ok('it decodes to all three explorers', dec.family && dec.family.length === 3 && dec.family.map((p) => p.name).join() === 'Aisha,Yusuf,Maryam Abdulaziz');

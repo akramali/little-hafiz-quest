@@ -1,9 +1,12 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.13.12",
+ "latest": "2.13.13",
  "versions": [
+  { "v": "2.13.13", "notes": [
+   "Tap the QR code to enlarge it"
+  ] },
   { "v": "2.13.12", "notes": [
-   "Bigger QR code: tap it to fill the screen"
+   "Bigger QR code"
   ] },
   { "v": "2.13.11", "notes": [
    "Family sync shares everyone in one link",

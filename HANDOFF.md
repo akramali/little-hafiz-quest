@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.13.12 (2026-11-28) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.13.13 (2026-11-28) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -221,10 +221,12 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   the next), then the duʿā for lying down (بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا, once: the Sunnah order, Quls first),
   then goodnight by name (the scene dims). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
-- **A bigger QR code (v2.13.12):** the Share page's QR is as wide as the card (`.syncscr .qrbox`, 326px on a 390px
-  phone, was 260px), and a tap (`qrbig`, `st.qrBig`) puts it on the whole screen on white (`.qrfull`, fixed, above the
-  bar), its own white edge thinned from 4 squares to 1.5 (`qrEdge`, the svg's `data-n`); a tap again or Back makes it
-  small. Family links get dense fast (four explorers at 30–40% already a hard scan): the leaner format (campfires to
+- **A bigger QR code (v2.13.12, v2.13.13):** the Share page's QR is as wide as the card (`.syncscr .qrbox`, 326px on a
+  390px phone, was 260px). v2.13.12's tap for the whole screen (the QR box made `position: fixed`
+  inside `.screen`, whose enter animation's transform pins fixed children to it) didn't grow on the family's phone; since
+  v2.13.13 a tap (`qrbig`) adds `.qrzoom` to `body` instead: the code (`qrSVG(link, 1.5)`, a thinner edge) in a thin
+  white box as big as the screen allows, the page under it blurred (`body.qrblur` blurs `#app` and `#bg` with a CSS filter, not backdrop-filter);
+  a tap anywhere closes it. Family links get dense fast (four explorers at 30–40% already a hard scan): the leaner format (campfires to
   the day, time per sūrah coarser, owned things counted against what the child can win, fewer won-order places) would
   cut them about a third, at the cost of another format both phones must read.
 - **Family link: everyone at once (v2.13.11):** the Explorers page's Family sync is one 📤 Share and 📋 Paste (no
