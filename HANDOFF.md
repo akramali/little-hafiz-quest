@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.13.9 (2026-11-28) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.13.10 (2026-11-28) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -221,6 +221,9 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   the next), then the duʿā for lying down (بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا, once: the Sunnah order, Quls first),
   then goodnight by name (the scene dims). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
+- **No Start again (v2.13.10):** the Explorers page's "🔄 Start again" (reset one sūrah or every star, press and hold)
+  is gone: removing the explorer and adding a new one does the same, and the page is simpler. Hold-to-confirm stays for
+  Remove (`holdBtn`, `runHold`).
 - **No more actions (v2.13.9):** the "Do it" gestures and their Grown-up Corner switch ("Show the actions") are gone
   from the game: no `prefs.actions` (an old save's is dropped by `cleanPrefs`), no `.gest` box, no "do the actions"
   coaching. The `gesture` fields stay in `js/data.js`, unused. Word meanings (`.wtl`/`.wen` 11.5px) and transliteration

@@ -1,7 +1,10 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.13.9",
+ "latest": "2.13.10",
  "versions": [
+  { "v": "2.13.10", "notes": [
+   "Removed the reset buttons from Explorers (remove an explorer and add one instead)"
+  ] },
   { "v": "2.13.9", "notes": [
    "Removed the “Do it” actions",
    "Smaller word meanings and transliteration"

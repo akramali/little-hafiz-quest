@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.13.9';
+  const VERSION = '2.13.10';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -3550,7 +3550,7 @@
   }
 
   /* ---------- EXPLORERS: switch, add, share & sync, back up, start again ---------- */
-  /* On the start screen, outside the quest. Remove and Reset need a press and hold (the border fills up). */
+  /* On the start screen, outside the quest. Remove needs a press and hold (the border fills up). */
   const holdBtn = (act, label, data, tip) =>
     `<button class="btn small danger holdbtn" data-hold="${act}" ${data || ''} data-tip="${tip}"><svg class="holdring" aria-hidden="true"><rect width="100%" height="100%" rx="14" pathLength="100"/></svg>${label}</button>`;
   // an explorer's stars and sūrahs, as on the map
@@ -3588,17 +3588,6 @@
       <p class="saveinfo">Every explorer in one file. Loading it adds to a phone, never takes away.</p>
       <div class="setrow" style="justify-content:center;gap:10px"><button class="btn small" data-act="savefile" ${noExplorers() ? 'disabled' : ''}>💾 Save</button>${canShareFiles() ? `<button class="btn small" data-act="sharefile" ${noExplorers() ? 'disabled' : ''}>📤 Share</button>` : ''}<button class="btn small" data-act="loadfile">📂 Load</button><input type="file" id="loadfile" accept=".json,.txt,application/json,text/plain" hidden></div>
     </div>
-    ${
-      noExplorers()
-        ? ''
-        : `<div class="sheet">
-      <h3>🔄 Start again · ${nm}</h3>
-      <p class="saveinfo">One sūrah, or every star. Treasures already found stay. Resets stay on this phone (a sync can bring stars back from another phone).</p>
-      <div class="setrow"><select class="selbox" id="resetSel" style="max-width:none;flex:1">${S.map((s, i) => `<option value="${i}">${s.n}. ${s.name} (⭐ ${surahStars(s)})</option>`).join('')}</select>
-        ${holdBtn('resetone', 'Reset', '', 'Press and hold to reset this sūrah')}</div>
-      <div class="setrow" style="justify-content:center">${holdBtn('reset', '🔄 Reset every star', '', `Press and hold to reset all of ${nm}'s stars`)}</div>
-    </div>`
-    }
   </div>`;
   };
   // press and hold: the border fills up, then the action happens
@@ -3641,16 +3630,6 @@
       nobody = null;
       save(true);
       toast(`${p.name || 'The explorer'} was removed`);
-    } else if (act === 'resetone') {
-      const x = S[+document.getElementById('resetSel').value];
-      delete P().prog[x.n];
-      save();
-      toast(`${x.name} reset ✨`);
-    } else if (act === 'reset') {
-      P().prog = {};
-      P().lost = [];
-      save();
-      toast('All stars reset ✨');
     }
     sfx.boop();
     render();

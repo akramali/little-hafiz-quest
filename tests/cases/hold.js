@@ -19,12 +19,7 @@
   b = rm(); b.dispatchEvent(new w.PointerEvent('pointerdown', o(b))); await wait(1800);
   log('held 1.8 s: removed', !rm(), '| explorers', L.store().profiles.map((p) => p.name).join(','), '| toast:', d.getElementById('toast').textContent);
   ok('holding removes', !rm());
-  // reset one sūrah by holding
-  const before = !!L.store().profiles[0].prog[114];
-  d.getElementById('resetSel').value = '0';
-  b = d.querySelector('[data-hold=resetone]'); b.dispatchEvent(new w.PointerEvent('pointerdown', o(b))); await wait(1800);
-  log('reset An-Nās by holding: had progress', before, '→ now', !!L.store().profiles[0].prog[114]);
-  ok('holding resets a sūrah', before && !L.store().profiles[0].prog[114]);
+  ok('no Start again (v2.13.10: removing an explorer and adding one does it)', !d.querySelector('[data-hold=reset], [data-hold=resetone], #resetSel'));
   } catch (e) { ok('test ran without throwing', false, e.message), log('THREW', e.message); }
   done();
 })();
