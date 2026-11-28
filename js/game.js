@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.13.11';
+  const VERSION = '2.13.12';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -3645,8 +3645,14 @@
     const n = q.getModuleCount();
     let d = '';
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
-    return `<svg class="qrsvg" viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+    return `<svg class="qrsvg" data-n="${n}" viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
   }
+  // (v2.13.12) on the whole white screen the code needs only a thin white edge of its own: a little bigger still
+  const qrEdge = (q, big) => {
+    const n = +q.dataset.n,
+      e = big ? 1.5 : 4;
+    q.setAttribute('viewBox', `${-e} ${-e} ${n + 2 * e} ${n + 2 * e}`);
+  };
   // (v2.13.11) everyone on the phone in one link: their faces, then their names
   const allNames = () => {
     const n = store.profiles.map((p) => (p.name ? esc(p.name) : 'Explorer'));
@@ -3656,12 +3662,12 @@
     const one = store.profiles.length === 1,
       who = one ? allNames() : 'everyone',
       prof = P();
-    return `<div class="screen">
+    return `<div class="screen syncscr${st.qrBig ? ' qrfull' : ''}">
     ${bar('Share progress', one ? allNames() : 'Everyone', 'explorers')}
     <div class="sheet syncsheet">
       ${one ? `<div class="syncwho"><span class="phead">${explorer({ view: 'front', cls: 'mini' })}</span><span><b>${allNames()}</b>${exStats(prof)}</span></div>` : `<div class="syncwho fam"><span class="famheads">${store.profiles.map((p) => `<span class="phead">${explorer({ view: 'front', cls: 'mini' }, p)}</span>`).join('')}</span><span><b>Everyone</b><small>${allNames()}</small></span></div>`}
-      ${st.link ? `<div class="qrbox">${qrSVG(st.link)}</div>` : '<div class="qrbox wait">Making the code…</div>'}
-      <p class="saveinfo center">Point the other phone's camera at the QR code, or send the link. Opening it adds ${one ? who + "'s" : "everyone's"} progress to that phone.</p>
+      ${st.link ? `<button class="qrbox" data-act="qrbig" aria-label="Make the QR code bigger">${qrSVG(st.link)}</button>` : '<div class="qrbox wait">Making the code…</div>'}
+      <p class="saveinfo center">Point the other phone's camera at the QR code (tap it to make it bigger), or send the link. Opening it adds ${one ? who + "'s" : "everyone's"} progress to that phone.</p>
       <div class="row"><button class="btn go wide" data-act="synclink" ${st.link ? '' : 'disabled'}>📤 Share</button><button class="btn wide" data-act="synccopy" ${st.link ? '' : 'disabled'}>📋 Copy</button></div>
       <p class="saveinfo center small">The link holds all of ${one ? who + "'s" : "everyone's"} progress. It isn't stored anywhere online.</p>
     </div>
@@ -5010,6 +5016,16 @@
         if (navigator.share) navigator.share({ title: 'Little Hafiz Quest', text: `${store.profiles.length === 1 ? (P().name || 'Our explorer') + "'s" : 'Our family\'s'} progress on Little Hafiz Quest: open it to sync`, url: st.link }).catch(() => {});
         else copyText(st.link, 'Link copied: paste it in a message');
         break;
+      case 'qrbig': {
+        // (v2.13.12) the QR code on the whole screen, on white, for an easier scan; tap again for the page
+        sfx.tap();
+        st.qrBig = !st.qrBig;
+        const scr = $app.querySelector('.syncscr'),
+          q = scr && scr.querySelector('.qrsvg');
+        if (scr) scr.classList.toggle('qrfull', st.qrBig);
+        if (q) qrEdge(q, st.qrBig);
+        break;
+      }
       case 'synccopy':
         sfx.tap();
         if (st.link) copyText(st.link, 'Link copied: paste it in a message');
@@ -5434,6 +5450,14 @@
         stopAudio();
         if (st.view === 'bedtime') {
           bedTrip(false, b); // (v2.13.3)
+          break;
+        }
+        // (the QR code made big: back first makes it small again, v2.13.12)
+        if (st.view === 'syncshare' && st.qrBig) {
+          st.qrBig = false;
+          const scr = $app.querySelector('.syncscr');
+          if (scr) scr.classList.remove('qrfull');
+          if (scr && scr.querySelector('.qrsvg')) qrEdge(scr.querySelector('.qrsvg'), false);
           break;
         }
         // (My Explorer in full view: back first brings everything back, v2.10.0)

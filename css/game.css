@@ -12194,3 +12194,27 @@ body:has(.wrail.open) .mmoon {
 .famheads .phead {
   margin: 0 -7px;
 }
+
+/* ---------- v2.13.12: a bigger QR code: as wide as the card, and tapped, the whole screen on white ---------- */
+.syncscr .qrbox {
+  width: 100%;
+  max-width: 460px;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+}
+.syncscr.qrfull .qrbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  aspect-ratio: auto;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  cursor: zoom-out;
+}
