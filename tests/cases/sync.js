@@ -20,8 +20,8 @@
   await new Promise((r) => (f.onload = r)); await wait(1500);
   g = { w: f.contentWindow, d: f.contentWindow.document, L: f.contentWindow.__lhq };
   const card = g.d.querySelector('#modal.show .synccard');
-  log('sync screen:', !!card, '|', card && card.querySelector('.syncwho b').textContent, '| picked:', card && [...card.querySelectorAll('.syncopt.on')].map((b) => b.textContent.trim()).join(), '| summary:', card && (card.querySelector('.syncsum') || {}).textContent, '| address bar code gone:', !g.w.location.hash);
-  g.d.querySelector('[data-act=syncdo]').click(); await wait(500);
+  log('sync screen:', !!card, '|', card && card.querySelector('h3').textContent, '| plan:', card && [...card.querySelectorAll('.syncopt.on')].map((b) => b.textContent.trim()).join(), '| address bar code gone:', !g.w.location.hash);
+  g.d.querySelector('[data-act=cyes]').click(); await wait(500);
   const st = g.L.store(), amina = st.profiles.find((p) => p.name === 'Amina');
   log('after sync: explorers', st.profiles.length, '| Amina id', amina.id, '| sūrahs with progress', Object.keys(amina.prog).sort().join(','), '| outfit hat', amina.outfit.hat, '| look hair', amina.look.hair, '| items', amina.items.length, '| stickers', amina.stickers.join(','), '| time', amina.time, '| done:', g.d.getElementById('toast').textContent, '| sync card closed:', !g.d.querySelector('#modal.show'), '| view', g.L.st().view);
   ok('sync merges into the same explorer', st.profiles.length === 2 && amina.id === 'pamina1' && Object.keys(amina.prog).length === 5 && amina.time === 7000);
@@ -34,8 +34,8 @@
   g.d.getElementById('pastebox').value = 'Here is the link: ' + link + ' thanks';
   g.d.querySelector('[data-act=pastego]').click(); await wait(600);
   const c2 = g.d.querySelector('#modal.show .synccard');
-  log('paste on an empty phone: sync screen', !!c2, '| summary', c2 && (c2.querySelector('.syncsum') || {}).textContent);
-  g.d.querySelector('[data-act=syncdo]').click(); await wait(400);
+  log('paste on an empty phone: sync screen', !!c2, '| plan', c2 && c2.querySelector('.synclist').textContent);
+  g.d.querySelector('[data-act=cyes]').click(); await wait(400);
   log('new explorer:', g.L.store().profiles.map((p) => `${p.name} ⭐${Object.keys(p.prog).length} sūrahs`).join(','));
   ok('pasting on an empty phone makes the explorer', g.L.store().profiles.length === 1);
   // a bad paste

@@ -12177,3 +12177,20 @@ body:has(.wrail.open) .mmoon {
 .wen {
   font-size: 11.5px;
 }
+
+/* ---------- v2.13.11: sharing everyone: their faces in a row, the names under them (wrapping) ---------- */
+.syncwho.fam {
+  flex-direction: column;
+  text-align: center;
+  gap: 6px;
+}
+.syncwho.fam small {
+  white-space: normal;
+}
+.famheads {
+  display: flex;
+  justify-content: center;
+}
+.famheads .phead {
+  margin: 0 -7px;
+}

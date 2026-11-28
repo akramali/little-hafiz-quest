@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.13.10';
+  const VERSION = '2.13.11';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -3576,10 +3576,9 @@
       noExplorers()
         ? ''
         : `<div class="sheet">
-      <h3>👨‍👩‍👧 Family sync · ${nm}</h3>
-      <p class="saveinfo">Practicing on more than one phone? Share ${nm}'s progress with a link or QR code, and the other phone adds it to theirs. Nothing is stored online.</p>
-      <div class="row"><button class="btn go wide" data-act="syncshare">📤 Share progress</button></div>
-      <div class="row"><button class="btn wide" data-act="syncpaste">📋 Paste from family</button></div>
+      <h3>👨‍👩‍👧 Family sync</h3>
+      <p class="saveinfo">Practicing on more than one phone? Share everyone's progress in one link or QR code, and the other phone adds it. Nothing is stored online.</p>
+      <div class="row"><button class="btn go wide" data-act="syncshare">📤 Share</button><button class="btn wide" data-act="syncpaste">📋 Paste</button></div>
     </div>`
     }
     ${noExplorers() ? `<div class="sheet"><h3>👨‍👩‍👧 Family sync</h3><div class="setrow" style="justify-content:center"><button class="btn small" data-act="syncpaste">📋 Paste from family</button></div></div>` : ''}
@@ -3648,23 +3647,29 @@
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
     return `<svg class="qrsvg" viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
   }
+  // (v2.13.11) everyone on the phone in one link: their faces, then their names
+  const allNames = () => {
+    const n = store.profiles.map((p) => (p.name ? esc(p.name) : 'Explorer'));
+    return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0] || '';
+  };
   V.syncshare = () => {
-    const prof = P(),
-      nm = prof.name ? esc(prof.name) : 'Explorer';
+    const one = store.profiles.length === 1,
+      who = one ? allNames() : 'everyone',
+      prof = P();
     return `<div class="screen">
-    ${bar('Share progress', nm, 'explorers')}
+    ${bar('Share progress', one ? allNames() : 'Everyone', 'explorers')}
     <div class="sheet syncsheet">
-      <div class="syncwho"><span class="phead">${explorer({ view: 'front', cls: 'mini' })}</span><span><b>${nm}</b>${exStats(prof)}</span></div>
+      ${one ? `<div class="syncwho"><span class="phead">${explorer({ view: 'front', cls: 'mini' })}</span><span><b>${allNames()}</b>${exStats(prof)}</span></div>` : `<div class="syncwho fam"><span class="famheads">${store.profiles.map((p) => `<span class="phead">${explorer({ view: 'front', cls: 'mini' }, p)}</span>`).join('')}</span><span><b>Everyone</b><small>${allNames()}</small></span></div>`}
       ${st.link ? `<div class="qrbox">${qrSVG(st.link)}</div>` : '<div class="qrbox wait">Making the code…</div>'}
-      <p class="saveinfo center">Point the other phone's camera at the QR code, or send the link. Opening it adds ${nm}'s progress to that phone.</p>
+      <p class="saveinfo center">Point the other phone's camera at the QR code, or send the link. Opening it adds ${one ? who + "'s" : "everyone's"} progress to that phone.</p>
       <div class="row"><button class="btn go wide" data-act="synclink" ${st.link ? '' : 'disabled'}>📤 Share</button><button class="btn wide" data-act="synccopy" ${st.link ? '' : 'disabled'}>📋 Copy</button></div>
-      <p class="saveinfo center small">The link holds all of ${nm}'s progress. It isn't stored anywhere online.</p>
+      <p class="saveinfo center small">The link holds all of ${one ? who + "'s" : "everyone's"} progress. It isn't stored anywhere online.</p>
     </div>
   </div>`;
   };
   function openShare() {
     go('syncshare', { link: '' });
-    SYNC.encode(P(), syncCtx())
+    SYNC.encodeFamily(store.profiles, syncCtx())
       .then((code) => {
         if (st.view === 'syncshare') {
           st.link = `${appURL()}#sync=${code}`;
@@ -3687,6 +3692,7 @@
   function openSync(code, link) {
     SYNC.decode(code, syncCtx())
       .then((raw) => {
+        if (raw.family) return openFamily(raw, link);
         const from = cleanProfile(raw);
         if (!from) throw new Error('bad');
         from.made = true;
@@ -3703,6 +3709,35 @@
               : "That progress link didn't work. Ask for a new one.",
         ),
       );
+  }
+  // (v2.13.11) a family link: every explorer at once, merged as a progress file is (filePlan, applyFile)
+  let famLink = '';
+  function openFamily(raw, link) {
+    const list = raw.family.map((x) => cleanProfile(x)).filter(Boolean);
+    if (!list.length) throw new Error('bad');
+    const vs = raw.appV ? vnum(raw.appV) - vnum(VERSION) : 0,
+      m = document.getElementById('modal');
+    incoming = null;
+    famLink = link || '';
+    if (vs > 0) {
+      m.innerHTML = `<div class="card synccard"><h3>👨‍👩‍👧 Sync from family</h3><p class="saveinfo syncver">⬆️ This link is from a newer version (v${raw.appV}). Update this phone first, then open the link again.</p>
+        <div class="row"><button class="btn wide" data-act="cno">Not now</button><button class="btn go wide" data-act="syncupd">⬆️ Update</button></div></div>`;
+      m.classList.add('show');
+      return;
+    }
+    const plan = filePlan(list);
+    if (!plan.some((x) => x.changed)) {
+      toast('Already up to date: nothing new');
+      return;
+    }
+    pendingYes = () => applyFile(plan, { profiles: list, prefs, cur: list[0].id }, 'Synced ✨');
+    m.innerHTML = `<div class="card synccard"><h3>👨‍👩‍👧 Sync from family</h3>
+      ${planList(plan)}
+      <p class="saveinfo center">Nothing on this phone is taken away.</p>
+      ${vs < 0 ? `<p class="saveinfo syncver">⬆️ The other phone has an older version${raw.appV ? ` (v${raw.appV})` : ''}. Update it too, so both phones match.</p>` : ''}
+      ${famLink && !STANDALONE ? `<p class="saveinfo">Using the game from your Home Screen? <button class="linkbtn" data-act="synccopyin">Copy this</button>, open the game there, and tap <b>Paste</b>.</p>` : ''}
+      <div class="row"><button class="btn wide" data-act="cno">Not now</button><button class="btn go wide" data-act="cyes">✨ Sync</button></div></div>`;
+    m.classList.add('show');
   }
   const thingsOf = (p) => p.items.length + p.stickers.length;
   function preview(target) {
@@ -3728,7 +3763,7 @@
       ${store.profiles.length && vs <= 0 ? `<p class="saveinfo">Which explorer on this phone is ${nm}?</p><div class="synclist">${choices.map(([id, label, p]) => `<button class="syncopt ${pick === id ? 'on' : ''}" data-act="synctarget" data-id="${id}">${p ? `<span class="phead">${explorer({ view: 'front', cls: 'mini' }, p)}</span>` : ''}<span>${label}${p ? `<small>⭐ ${totalStars(p)}</small>` : ''}</span></button>`).join('')}</div>` : ''}
       ${pv ? `<p class="syncsum">${pick === 'new' ? `A new explorer with ⭐ ${pv.stars} stars` : pv.plus > 0 || pv.things > 0 ? `+${pv.plus} star${pv.plus === 1 ? '' : 's'} · ${pv.things} new treasure${pv.things === 1 ? '' : 's'} · ⭐ ${pv.stars} in all` : 'Already up to date: nothing new'}</p>` : ''}
       ${vs > 0 ? `<p class="saveinfo syncver">⬆️ This link is from a newer version (v${incoming.appV}). Update this phone first, then open the link again.</p>` : vs < 0 ? `<p class="saveinfo syncver">⬆️ The other phone has an older version${incoming.appV ? ` (v${incoming.appV})` : ''}. Update it too, then send a new link, so both phones match.</p>` : ''}
-      ${incoming.link && !STANDALONE ? `<p class="saveinfo">Using the game from your Home Screen? <button class="linkbtn" data-act="synccopyin">Copy this</button>, open the game there, and tap <b>Paste from family</b>.</p>` : ''}
+      ${incoming.link && !STANDALONE ? `<p class="saveinfo">Using the game from your Home Screen? <button class="linkbtn" data-act="synccopyin">Copy this</button>, open the game there, and tap <b>Paste</b>.</p>` : ''}
       <div class="row"><button class="btn wide" data-act="cno">Not now</button>${vs > 0 ? '<button class="btn go wide" data-act="syncupd">⬆️ Update</button>' : `<button class="btn go wide" data-act="syncdo" ${pick ? '' : 'disabled'}>✨ ${vs < 0 ? 'Sync anyway' : 'Sync'}</button>`}</div></div>`;
     m.classList.add('show');
   }
@@ -4218,7 +4253,7 @@
     const m = document.getElementById('modal');
     m.innerHTML = `<div class="card installcard"><button class="cardx" data-act="cno" aria-label="Close">✕</button><h3>📲 Install the game</h3>
       <ol class="installsteps">${steps}</ol>
-      <p class="saveinfo">Then open the game from its new icon.${k === 'ios' && has ? ' On iPhone the icon keeps its own progress: to bring your explorers along, use <b>Explorers → Share progress</b> here, then <b>Paste from family</b> in the app.' : ''}</p></div>`;
+      <p class="saveinfo">Then open the game from its new icon.${k === 'ios' && has ? ' On iPhone the icon keeps its own progress: to bring your explorers along, use <b>Explorers → Share</b> here, then <b>Paste</b> in the app.' : ''}</p></div>`;
     m.classList.add('show');
   }
   let fsLeaving = false;
@@ -4640,6 +4675,8 @@
           : x.changed
             ? 'A few updates'
             : 'Up to date';
+  const planList = (plan) =>
+    `<div class="synclist">${plan.map((x) => `<div class="syncopt${x.changed ? ' on' : ''}"><span class="phead">${ART.explorer(x.from.look, Object.assign({}, x.from.outfit, pinned(x.from)), { view: 'front', cls: 'mini' })}</span><span>${x.from.name ? esc(x.from.name) : 'Explorer'}<small>${planLine(x)}</small></span></div>`).join('')}</div>`;
   function loadFile(file) {
     if (!file) return;
     const fr = new FileReader();
@@ -4671,14 +4708,14 @@
       pendingYes = () => applyFile(plan, next);
       const m = document.getElementById('modal');
       m.innerHTML = `<div class="card synccard"><h3>📂 Load progress</h3>
-        <div class="synclist">${plan.map((x) => `<div class="syncopt${x.changed ? ' on' : ''}"><span class="phead">${ART.explorer(x.from.look, Object.assign({}, x.from.outfit, pinned(x.from)), { view: 'front', cls: 'mini' })}</span><span>${x.from.name ? esc(x.from.name) : 'Explorer'}<small>${planLine(x)}</small></span></div>`).join('')}</div>
+        ${planList(plan)}
         <p class="saveinfo center">Nothing on this phone is taken away.</p>
         <div class="row"><button class="btn wide" data-act="cno">Cancel</button><button class="btn go wide" data-act="cyes">✨ Load</button></div></div>`;
       m.classList.add('show');
     };
     fr.readAsText(file);
   }
-  function applyFile(plan, next) {
+  function applyFile(plan, next, done) {
     const empty = noExplorers();
     incoming = null;
     plan.forEach((x) => {
@@ -4712,7 +4749,7 @@
     sfx.win();
     applyTheme();
     render();
-    toast('Progress loaded ✨');
+    toast(done || 'Progress loaded ✨');
   }
   document.addEventListener('change', (e) => {
     if (e.target && e.target.id === 'loadfile') {
@@ -4970,7 +5007,7 @@
       case 'synclink':
         if (!st.link) break;
         sfx.tap();
-        if (navigator.share) navigator.share({ title: 'Little Hafiz Quest', text: `${P().name || 'Our explorer'}'s progress on Little Hafiz Quest: open it to sync`, url: st.link }).catch(() => {});
+        if (navigator.share) navigator.share({ title: 'Little Hafiz Quest', text: `${store.profiles.length === 1 ? (P().name || 'Our explorer') + "'s" : 'Our family\'s'} progress on Little Hafiz Quest: open it to sync`, url: st.link }).catch(() => {});
         else copyText(st.link, 'Link copied: paste it in a message');
         break;
       case 'synccopy':
@@ -5014,7 +5051,7 @@
         checkUpdates(false);
         break;
       case 'synccopyin':
-        if (incoming && incoming.link) copyText(incoming.link, 'Copied: now open the game from your Home Screen and tap Paste from family');
+        if ((incoming && incoming.link) || famLink) copyText((incoming && incoming.link) || famLink, 'Copied: now open the game from your Home Screen, Explorers, and tap Paste');
         break;
       case 'updates':
         sfx.tap();
@@ -8945,5 +8982,5 @@
   registerOffline();
   if (linkCode) setTimeout(() => openSync(linkCode, `${appURL()}#sync=${linkCode}`), 400);
   if (justUpdated) loadChangelog().then(() => st.view === 'splash' && render());
-  window.__lhq = { starBadges: giveStarBadges, st: () => st, store: () => store, go, player, elder: { strikeFor, blocksOf, WORLD_THROWS, maybe: maybeElder, world: elderWorld, size: testSize, tap: tapElder }, sunDown, journal: JKEYS, countDay, installSteps: showInstallSteps, cleanStore, cleanProfile, syncCtx, openSync, markNow, fabTarget, riddleNow, riddleCount, occasion, treeInfo, hungry: () => treeHungry, treeReset: () => (treeFedAt = 0), critterFor, riddleSet: (k, clue) => riddleOn && ((riddleOn.k = k), clue && (riddleOn.clue = clue)), riddleKey: () => riddleOn && riddleOn.k, bonusSticker: giveBonusSticker, surprise: giveSurprise, levelGift: giveLevelGift, lastKind, garden: (v) => (v != null && (inGarden = !!v), inGarden), gardenGift: giveGardenGift, riddleKeys: (rz) => RIDDLE_SETS(rz).flat(), riddleSets: (rz) => RIDDLE_SETS(rz), pieces: piecesOf, chainNow, prefs: () => prefs, achievements, winnable }; // for testing in the browser console
+  window.__lhq = { starBadges: giveStarBadges, st: () => st, store: () => store, go, player, elder: { strikeFor, blocksOf, WORLD_THROWS, maybe: maybeElder, world: elderWorld, size: testSize, tap: tapElder }, sunDown, journal: JKEYS, countDay, installSteps: showInstallSteps, cleanStore, cleanProfile, syncCtx, openSync, markNow, fabTarget, riddleNow, riddleCount, occasion, treeInfo, hungry: () => treeHungry, treeReset: () => (treeFedAt = 0), critterFor, riddleSet: (k, clue) => riddleOn && ((riddleOn.k = k), clue && (riddleOn.clue = clue)), riddleKey: () => riddleOn && riddleOn.k, bonusSticker: giveBonusSticker, surprise: giveSurprise, levelGift: giveLevelGift, lastKind, garden: (v) => (v != null && (inGarden = !!v), inGarden), gardenGift: giveGardenGift, riddleKeys: (rz) => RIDDLE_SETS(rz).flat(), riddleSets: (rz) => RIDDLE_SETS(rz), pieces: piecesOf, chainNow, prefs: () => prefs, achievements, winnable, mergeInto }; // for testing in the browser console
 })();

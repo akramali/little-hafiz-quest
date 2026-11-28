@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.13.10 (2026-11-28) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.13.11 (2026-11-28) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -59,8 +59,8 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   files) sends it through the share menu always as `.txt` (v2.10.6: Chrome's `canShare` says yes to a `.json` file,
   then `share()` refuses it, and a second try needs another tap); if the menu fails for any reason but being closed
   (`AbortError`), the file is saved instead. Load accepts both. The section is called "Back up everything".
-  The user ruled out an in-app camera/QR scanner (no camera permission in a children's game) and keeps one QR per
-  explorer for links. **Every new profile
+  The user ruled out an in-app camera/QR scanner (no camera permission in a children's game) and keeps a QR for links
+  (since v2.13.11 one for every explorer on the phone). **Every new profile
   field needs a line there** (default in `newProfile`, validation in `cleanProfile`). The family code (`js/sync.js`)
   carries every field too: the basics (format 2), then an **extras block** (marker `0xA5`, version 1: place on the map,
   greeted, gifts waiting, won order + new dots, comfy-clothes stash, daily/Elder-gift dates, streak, best, today's
@@ -221,6 +221,17 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   the next), then the duʿā for lying down (بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا, once: the Sunnah order, Quls first),
   then goodnight by name (the scene dims). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
+- **Family link: everyone at once (v2.13.11):** the Explorers page's Family sync is one 📤 Share and 📋 Paste (no
+  one-explorer share). Share (`openShare` → `SYNC.encodeFamily(store.profiles)`) makes a **format 6** code: how many,
+  then each explorer as a format 5 code's inside (`bodyOf`) with its length in two bytes, compressed together, the
+  version up front as before (`wrap`). The Share page shows every face (`.famheads`), "Everyone" and the names under
+  them (`allNames`, wrapping); with one explorer, that explorer as before. `decode` gives `{ family, appV }`; opening
+  one (`openFamily`) merges every explorer at once like a progress file (`filePlan` → `planList` card "Sync from
+  family" → `applyFile(…, 'Synced ✨')`; "Already up to date" when nothing changes; a newer version's waits for the
+  update). One-explorer links (format ≤ 5, from older phones) still open their own card (`showSync`). Phones before
+  v2.13.11 read a family link as "from a newer version: update first". Sizes: 4 explorers at 100% about 1,680
+  characters (a 137×137 QR: send the link rather than scan it), against 2,190 for four one-explorer links.
+  `tests/cases/v21311.js`; `mergeInto` is on `window.__lhq` for tests.
 - **No Start again (v2.13.10):** the Explorers page's "🔄 Start again" (reset one sūrah or every star, press and hold)
   is gone: removing the explorer and adding a new one does the same, and the page is simpler. Hold-to-confirm stays for
   Remove (`holdBtn`, `runHold`).
@@ -705,7 +716,7 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   start screen only, never when `STANDALONE`): Chrome/Edge/Samsung Internet's
   `beforeinstallprompt` is kept (`installEvt`) and our banner's Install calls its `prompt()` (one tap); iPhone/iPad
   (`IOS`), Safari on a Mac and Firefox on Android get "How?" → `showInstallSteps` (on iPhone, with the reminder that
-  the Home Screen app keeps its own progress: Share progress → Paste from family). ✕ hides it for 30 days
+  the Home Screen app keeps its own progress: Explorers → Share, then Paste in the app). ✕ hides it for 30 days
   (`lhq_install_no`). Desktop Firefox can't install, so nothing shows there.
 - **The "Updated to …" note** on the start screen closes with a tap anywhere else (`dismissUpdNote`).
 - **Switching explorer:** with more than one, the name under My Explorer and My Achievements is a button

@@ -12,6 +12,7 @@
  * the stars, and only the rest waits until both phones are updated.
  *
  *   encode(profile, ctx) → Promise<string>        decode(code, ctx) → Promise<profile-like object>
+ *   encodeFamily(profiles, ctx) → Promise<string> (v2.13.11: every explorer; decode gives { family: [...], appV })
  *   ctx = { surahs, items, stickers, looks, slots, journal } (from js/game.js)
  *
  * Since v2.7.1 the code ends with an extras block (a marker byte, then everything else an explorer has: where
@@ -32,6 +33,7 @@
   // 5 (v2.12.2): the 99 Names (stop 207) after the Garden's six, in every list by sūrah, and its journal finds; format 4
   // codes still open (read without it).
   const FORMAT = 5;
+  const FAMILY = 6; // (v2.13.11) the family code: every explorer at once
   const RECENT = 30; // how many of the newest wins keep their order (older ones follow the game's own order)
 
   /* ---------- bits ---------- */
@@ -139,7 +141,7 @@
   const dayStr = (n) => (n ? new Date(n * 864e5).toISOString().slice(0, 10) : '');
   const EXTRAS = 0xa5; // marks the extras block
 
-  async function encode(p, ctx) {
+  function bodyOf(p, ctx) {
     const w = writer(),
       cat = catalog(ctx),
       L = ctx.looks;
@@ -267,30 +269,66 @@
     w.num(Math.max(0, Math.min(7, p.gat || 0)), 3);
     const gq = p.griddle || ['', 0, 0, 0, 0];
     [dayNum(gq[0]), gq[1] || 0, gq[2] || 0, Math.round((gq[3] || 0) / 1000), gq[4] ? 1 : 0].forEach((v) => w.big(v));
-    const body = w.done();
+    return w.done();
+  }
+  async function wrap(fmt, body, ctx) {
     const zip = CAN_ZIP ? await pipe(body, new CompressionStream('deflate-raw')) : body;
     const ver = String(ctx.version || '0.0.0').split('.').slice(0, 3).map((x) => Math.min(255, parseInt(x, 10) || 0));
-    return b64(new Uint8Array([FORMAT, CAN_ZIP ? 1 : 0, ...ver, ...zip]));
+    const head = new Uint8Array(5 + zip.length);
+    head.set([fmt, CAN_ZIP ? 1 : 0, ...ver]);
+    head.set(zip, 5);
+    return b64(head);
+  }
+  const encode = (p, ctx) => wrap(FORMAT, bodyOf(p, ctx), ctx);
+  // (v2.13.11) a family code: every explorer on the phone in one link, compressed together (format 6: how many, then
+  // each explorer as a format 5 code's inside, with its length in two bytes)
+  function encodeFamily(list, ctx) {
+    const bodies = list.slice(0, 255).map((p) => bodyOf(p, ctx)),
+      all = new Uint8Array(1 + bodies.reduce((t, b) => t + 2 + b.length, 0));
+    let o = 0;
+    all[o++] = bodies.length;
+    bodies.forEach((b) => {
+      all[o++] = b.length >> 8;
+      all[o++] = b.length & 255;
+      all.set(b, o);
+      o += b.length;
+    });
+    return wrap(FAMILY, all, ctx);
   }
 
   async function decode(code, ctx) {
     const raw = unb64(String(code).trim());
     const fmt = raw[0];
     // a newer format than this phone knows: from v2.10.0 on its version is up front, so it can say "update first"
-    if (fmt > 5 || !fmt) {
+    if (fmt > FAMILY || !fmt) {
       const e = new Error('format');
       if (raw.length > 4) e.appV = [raw[2], raw[3], raw[4]].join('.');
       throw e;
     }
     const headV = fmt >= 3 ? [raw[2], raw[3], raw[4]].join('.') : '';
-    // (before format 4: Juz ʿAmma's sūrahs only, seven worlds)
-    const SS = fmt >= 5 ? ctx.surahs : fmt >= 4 ? ctx.surahs.filter((s) => !s.asma) : ctx.surahs.filter((s) => !s.garden),
-      NW = fmt >= 4 ? 8 : 7;
     let body = raw.slice(fmt >= 3 ? 5 : 2);
     if (raw[1] & 1) {
       if (!CAN_ZIP) throw new Error('nozip');
       body = await pipe(body, new DecompressionStream('deflate-raw'));
     }
+    if (fmt === FAMILY) {
+      const family = [];
+      let o = 1;
+      for (let j = 0; j < body[0]; j++) {
+        const len = (body[o] << 8) | body[o + 1];
+        if (o + 2 + len > body.length) throw new Error('bad');
+        family.push(readOne(body.slice(o + 2, o + 2 + len), FORMAT, ctx, headV));
+        o += 2 + len;
+      }
+      return { family, appV: headV };
+    }
+    return readOne(body, fmt, ctx, headV);
+  }
+  // one explorer, from the inside of a code of that format
+  function readOne(body, fmt, ctx, headV) {
+    // (before format 4: Juz ʿAmma's sūrahs only, seven worlds)
+    const SS = fmt >= 5 ? ctx.surahs : fmt >= 4 ? ctx.surahs.filter((s) => !s.asma) : ctx.surahs.filter((s) => !s.garden),
+      NW = fmt >= 4 ? 8 : 7;
     const r = reader(body),
       cat = catalog(ctx),
       L = ctx.looks;
@@ -441,5 +479,5 @@
     return p;
   }
 
-  window.LHQ_SYNC = { encode, decode, canZip: CAN_ZIP };
+  window.LHQ_SYNC = { encode, encodeFamily, decode, canZip: CAN_ZIP };
 })();
