@@ -388,7 +388,6 @@
       if (fireAt) {
         const fx = fireAt.x,
           fy = fireAt.y;
-        html.push(`<span class="mfirestop" data-x="${fx.toFixed(1)}" data-y="${fy.toFixed(1)}" style="left:${(fx - 46).toFixed(1)}px;top:${(fy - 44).toFixed(1)}px" aria-hidden="true"></span>`); // (v2.14.1) the campfire is a stop: its own round platform
         html.push(`<button class="mbedfire${cfg.bedfire.lit ? ' lit' : ''}" data-act="bedtime" data-x="${fx.toFixed(1)}" data-y="${fy.toFixed(1)}" style="left:${(fx - 28).toFixed(1)}px;top:${(fy - 52).toFixed(1)}px" aria-label="The bedtime campfire">${cfg.bedfire.svg}</button>`);
       }
       // (v2.14.1) My House: its garden past a gate above the pavilion, and the house itself (tap it to go in)

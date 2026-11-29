@@ -13,7 +13,7 @@
   L.go('map');
   await wait(1500);
   const house = d.querySelector('.mhouse'), pav = d.querySelector('.msummit'), yard = d.querySelector('.mhome');
-  ok('the Garden: My House in its garden above the pavilion, the campfire on its own stop', !!house && !!yard && house.getBoundingClientRect().bottom < pav.getBoundingClientRect().top && !!d.querySelector('.mfirestop + .mbedfire'));
+  ok('the Garden: My House in its garden above the pavilion; the campfire as it was (no circle round it, v2.14.2)', !!house && !!yard && house.getBoundingClientRect().bottom < pav.getBoundingClientRect().top && !!d.querySelector('.mbedfire') && !d.querySelector('.mfirestop'));
   ok('…its garden drawn with the Garden’s own things (lamps, roses, tulips, a fountain, a bench, trees: 18 of them)', yard.querySelectorAll('svg > svg').length >= 18, yard.querySelectorAll('svg > svg').length);
   // 2. in: the door glows, then the house, at the front door
   house.scrollIntoView({ block: 'center' });

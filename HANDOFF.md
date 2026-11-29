@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.14.1 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.14.2 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -239,7 +239,7 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   the bathroom door (going in and coming out), the table (before and after eating). The rest just move (bubbles pop
   and come back, the kettle steams, toys and things hop, each with a sound). Night (`isNight`): the lamps lit with
   warm beams, the sky dark in the windows. Out: standing by the house (`spot = 'home'`). **The campfire is a stop**
-  (`.mfirestop`): after bedtime in the Garden the explorer stands there (`spot = 'fire'`). `spot` is only in memory
+  (no platform round it since v2.14.2): after bedtime in the Garden the explorer stands there (`spot = 'fire'`). `spot` is only in memory
   (not saved): tapping a stop or leaving the Garden clears it (map.js `exState.spot`, `spotPt`). **Bedtime** is the
   three Quls only (`BT_STEPS`); the duʿā for sleeping is the bed's. `tests/cases/v2141.js`.
 - **Picture riddles (v2.14.0):** the journal's riddles (Juz ʿAmma's, not the Garden's) alternate: every other one (an

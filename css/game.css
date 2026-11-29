@@ -12624,17 +12624,6 @@ body.v-house #bg {
   transform: scale(1.25);
   transition: transform 1s ease-in;
 }
-.mfirestop {
-  position: absolute;
-  width: 92px;
-  height: 92px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #fff, #e7e1f4);
-  box-shadow:
-    0 0 0 5px rgba(255, 138, 61, 0.45),
-    0 6px 0 #9c93b8;
-  pointer-events: none;
-}
 .gtrip.htrip .gt-glow {
   background: radial-gradient(circle, #fffbe8 0%, #ffe7a6 35%, #ffd27a 60%, rgba(255, 210, 122, 0) 72%);
 }
