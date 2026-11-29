@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.14.2 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.14.3 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -221,6 +221,10 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   name (the scene dims). The duʿā for lying down (Allāhumma bismika amūtu wa aḥyā, `BT_DUA`) is the bed's in My House
   since v2.14.1 (it was bedtime's last step, v2.13.1–v2.14.0). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
+- **Watches that move (v2.14.3):** six everyday surprises (tier 2, shiny) whose faces move on the wrist (moving parts,
+  only on the explorer, css/art.css): blinking, the LED watch (its colon and corner lights in turn, `wblink`/`wblink2`)
+  and the firefly watch (its tail, `wblink`); glowing, the lantern watch (its flame's glow) and the star watch (the star),
+  `wpulse`; spinning, the gear watch (two gears, `wspin`/`wspinr`) and the pinwheel watch (`wspin`). In `moves.js`.
 - **My House (v2.14.1):** past the Hidden Garden's pavilion the map goes on (`HOME_H` = 420 more at its top, `cfg.home`):
   a picket fence with an open gate under roses (past it only the explorer and their buddies; the scenery keeps out,
   a box), a flagstone walk to the cottage (`ART.homeYard`: the Garden's own lamps, tulips, roses, jasmine, bench,
@@ -409,8 +413,8 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   (`GRAPES`, hand-placed, a few darker). Pomegranates a deeper wine red, apart from the apples.
 - **My Achievements' numbers (v2.12.8, checked):** % memorized without ".0" when whole (`questPct`, My Tree too); "N of 37
   sūrahs learned"; "N of 13 badges" (5 star badges + 8 world badges, `ART.BADGES`); āyāt learned counts Juz ʿAmma only (it
-  counted the Garden's too, against a total of 564). Totals: things won 436 for a boy, 488 for a girl (v2.14.0; `winnable`: 395 /
-  447 things + the 40 stickers + Jumuʿah's; the Garden's things, bonus stickers, badges and yearly stickers are extras;
+  counted the Garden's too, against a total of 564). Totals: things won 442 for a boy, 494 for a girl (v2.14.3; `winnable`: 401 /
+  453 things + the 40 stickers + Jumuʿah's; the Garden's things, bonus stickers, badges and yearly stickers are extras;
   owning everything reaches it exactly), journal finds 276 (the Garden's page included), riddles 240 (Juz ʿAmma's), stars
   505.
 - **Fixes (v2.12.7):** the strip behind the status bar is a solid color (`--topbar`, set with theme-color in

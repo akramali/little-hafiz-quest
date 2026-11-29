@@ -756,6 +756,9 @@
     ['canvas-sneakers', 'shoes', 'Canvas sneakers'], ['slip-ons', 'shoes', 'Slip-on shoes'],
     ['galaxy-cape', 'cape', 'Glowing galaxy cape', 2], ['lightning-cape', 'cape', 'Lightning cape', 2], ['neon-shield', 'shield', 'Glowing neon shield', 2], ['compass-shield', 'shield', 'Compass shield'],
     ['flame-shades', 'glasses', 'Flame shades', 2], ['led-visor', 'glasses', 'Glowing LED visor', 2], ['heart-watch', 'watch', 'Heart watch'], ['fishing-rod', 'stick', 'Fishing rod'],
+    // v2.14.3: watches that move on the wrist (blinking, glowing, spinning)
+    ['led-watch', 'watch', 'Blinking LED watch', 2], ['firefly-watch', 'watch', 'Blinking firefly watch', 2], ['lantern-watch', 'watch', 'Glowing lantern watch', 2],
+    ['star-glow-watch', 'watch', 'Glowing star watch', 2], ['gear-watch', 'watch', 'Spinning gear watch', 2], ['pinwheel-watch', 'watch', 'Spinning pinwheel watch', 2],
 
     // v2.13.8: more cool hats, tops and pants
     ['pilot-cap', 'hat', 'Pilot cap with goggles'], ['ranch-hat', 'hat', 'Ranch hat'], ['dino-beanie', 'hat', 'Dino spike beanie'], ['fire-helmet', 'hat', 'Firefighter helmet'],
@@ -2755,6 +2758,49 @@
   ART['ball-watch'] = {
     box: [-27, -46, 27, 46],
     w: (big) => watch('#2fbf71', { rim: '#ffffff', c: '#ffffff', mini: CF(0, 0, 1.6, INK) }, F('M0 -5L4.8 -1.6L3 4L-3 4L-4.8 -1.6Z', INK) + L('M0 -5L0 -12M4.8 -1.6L11.4 -3.8M3 4L7 10M-3 4L-7 10M-4.8 -1.6L-11.4 -3.8', INK, 1.6) + F('M-2 -17L2 -17L3.6 -12.6L0 -11L-3.6 -12.6Z', INK) + F('M16 -4L17 2L13 3L11.6 -1.6Z', INK) + F('M-16 -4L-17 2L-13 3L-11.6 -1.6Z', INK), big),
+  };
+  // (v2.14.3) watches that move on the wrist: blinking (wblink, wblink2: lights on and off in turn), glowing (wpulse: a
+  // glow that swells and fades), spinning (wspin, wspinr: round and round, one way and the other)
+  ART['led-watch'] = {
+    box: [-37, -46, 37, 46],
+    w: (big) => watch('#2b2b38', { rim: '#ff5dcf', c: '#12121e', glow: '#ff5dcf' }, seg7(-7, '#ff5dcf') + mv(CF(0, -2.6, 1.3, '#ff5dcf') + CF(0, 2.6, 1.3, '#ff5dcf'), 'wblink') + seg7(7, '#ff5dcf') +
+      mv(CF(-12, -10, 2, '#7fffd4') + CF(12, 10, 2, '#7fffd4'), 'wblink2') + mv(CF(12, -10, 2, '#ffe066') + CF(-12, 10, 2, '#ffe066'), 'wblink'), big),
+  };
+  ART['firefly-watch'] = {
+    box: [-37, -46, 37, 46],
+    w: (big) => watch('#2f5a3a', { rim: '#d8ff5a', c: '#14233a', glow: '#d8ff5a' }, L('M-14 12Q-12 6 -10 12M-6 14Q-5 6 -2 14M8 13Q10 7 12 13', '#3fae6a', 1.8) + F(star4(-9, -9, 2), '#fff') + F(star4(10, -11, 1.6), '#fff') +
+      L('M-8 4Q-12 -2 -6 -6', '#d8ff5a', 1, ' stroke-dasharray="1.4 2" opacity=".7"') + E(0, -6, 3.4, 2.2, '#e8f6ff', ' opacity=".8" stroke-width="1"') + E(-3, -5, 3, 2, '#e8f6ff', ' opacity=".8" stroke-width="1"') +
+      ball(-2, -2, 3.4, 2.8, '#5a4a2a', { sh: false, hl: false }) + CF(-4, -3, 0.9, '#fff') + mv(CF(3, 1, 5.6, '#d8ff5a', 0.35) + CF(3, 1, 3, '#f4ffb0'), 'wblink'), big),
+  };
+  ART['lantern-watch'] = {
+    box: [-37, -46, 37, 46],
+    w: (big) => watch('#8a5a35', { rim: '#ffc24d', c: '#2a1d4a', glow: '#ffc24d' }, L('M0 -15V-12', INK, 1.4) + C(0, -16, 1.8, 'none', sw(1.2)) + S(rr(-6, -12, 12, 3, 1.2), '#c0634a') +
+      mv(CF(0, 2, 9, '#ffc24d', 0.3) + CF(0, 2, 5.5, '#ffe9a6', 0.6), 'wpulse', 0, 2, 9.5) + S(rr(-5, -9, 10, 20, 2.4), '#ffe9a6', null, null, ' fill-opacity=".85"') + F('M0 -2Q4 3 0 8Q-4 3 0 -2Z', '#ff9f1c') + F('M0 2Q2 5 0 7Q-2 5 0 2Z', '#fff3c4') +
+      L('M-5 -2H5M-5 5H5', '#c0634a', 1.2) + S(rr(-6.4, 11, 12.8, 3, 1.2), '#c0634a'), big),
+  };
+  ART['star-glow-watch'] = {
+    box: [-37, -46, 37, 46],
+    w: (big) => watch('#3d4fb0', { rim: '#ffe066', c: '#1d2a5a', glow: '#ffe066' }, F(star4(-11, -9, 1.8), '#fff') + F(star4(11, 10, 1.6), '#fff') + CF(10, -11, 1, '#fff') +
+      mv(CF(0, 0, 13, '#ffe066', 0.25) + P(star5(0, 0.6, 11.5, 5), '#ffe066', sw(1.6)) + CF(-2.6, -0.6, 1.1, INK) + CF(2.6, -0.6, 1.1, INK) + L('M-2.4 2.6Q0 4.4 2.4 2.6', INK, 1.1), 'wpulse', 0, 0, 13.5), big),
+  };
+  const gearD = (cx, cy, r, k) => {
+    let d = '';
+    for (let j = 0; j < k * 4; j++) {
+      const a = (j / (k * 4)) * Math.PI * 2,
+        rr2 = j % 4 < 2 ? r + 2.4 : r;
+      d += (j ? 'L' : 'M') + n(cx + rr2 * Math.cos(a)) + ' ' + n(cy + rr2 * Math.sin(a));
+    }
+    return d + 'Z';
+  };
+  ART['gear-watch'] = {
+    box: [-37, -46, 37, 46],
+    w: (big) => watch('#5c6680', { rim: '#c9d2e3', c: '#eef1f7' }, mv(S(gearD(-4, -3, 8, 8), '#c9d2e3') + C(-4, -3, 2.6, '#8a93a8', sw(1.2)), 'wspin', -4, -3, 11) +
+      mv(S(gearD(6.5, 6.5, 5.4, 6), '#e0b84a') + C(6.5, 6.5, 1.8, '#b08a2a', sw(1.2)), 'wspinr', 6.5, 6.5, 8.2), big),
+  };
+  ART['pinwheel-watch'] = {
+    box: [-37, -46, 37, 46],
+    w: (big) => watch('#ff8fbf', { rim: '#ffffff', c: '#fff6dc' }, L('M0 0L2 16', '#a8703f', 2.2) +
+      mv(['#ff5d6c', '#ffd23f', '#3fae6a', '#4a8cff'].map((c, j) => G(P('M0 0L0 -12Q8 -12 8 -4Z', c, sw(1.2)), ' transform="rotate(' + j * 90 + ')"')).join(''), 'wspin', 0, 0, 13) + CF(0, 0, 1.8, '#fff') + C(0, 0, 1.8, 'none', sw(1)), big),
   };
   const WATCHES = () => Object.keys(ART).filter((id) => ART[id].w);
   WATCHES().forEach((id) => {

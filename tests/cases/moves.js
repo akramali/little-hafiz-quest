@@ -57,6 +57,9 @@
     ['watch', 'explorer-watch', 'needle'], ['watch', 'crystal-watch', 'shine'], ['watch', 'neon-watch', 'shine'], ['glasses', 'neon-shades', 'shine'], ['glasses', 'mirror-shades', 'shine'],
     ['shield', 'sturdy-shield', 'shine'], ['shield', 'round-shield', 'shine'], ['stick', 'crystal-staff', 'spark'], ['stick', 'star-staff', 'spark'], ['stick', 'hero-sword', 'spark'],
     ['bag', 'tassel-pouch', 'pouch'], ['bag', 'heart-purse', 'pouch'], ['bag', 'flower-purse', 'pouch'], ['bag', 'sling-bag-navygold', 'pouch'],
+    // (v2.14.3) watches that blink, glow and spin
+    ['watch', 'led-watch', 'wblink'], ['watch', 'led-watch', 'wblink2'], ['watch', 'firefly-watch', 'wblink'], ['watch', 'lantern-watch', 'wpulse'], ['watch', 'star-glow-watch', 'wpulse'],
+    ['watch', 'gear-watch', 'wspin'], ['watch', 'gear-watch', 'wspinr'], ['watch', 'pinwheel-watch', 'wspin'],
   ];
   const gbad = [];
   prof.outfit = { pet: 'toy-car' };
