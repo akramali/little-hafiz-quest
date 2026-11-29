@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.13.13 (2026-11-28) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.14.0 (2026-11-28) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -221,6 +221,22 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   the next), then the duʿā for lying down (بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا, once: the Sunnah order, Quls first),
   then goodnight by name (the scene dims). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
+- **Picture riddles (v2.14.0):** the journal's riddles (Juz ʿAmma's, not the Garden's) alternate: every other one (an
+  odd stamp count) is "Which sūrah is this picture from?" (`riddleNow` → `[k, clue, [sūrah, āyah]]`, `riddleOn.pic`),
+  while any picture is ready (`picReady`: the sūrah's Look & Repeat done in every part, or memorized, green or
+  golden). Pictures come in an order of the explorer's own (`picOrder`, seeded by their id), the ready ones in turn,
+  round and round (`picAt(prof, j)`); `prof.riddle[5]` counts them, and the things to find keep their place in their
+  list (stamps less pictures, so nothing shifts for old saves). The bar (`riddleBar`, `.mriddle.mrpic`) puts the āyah's
+  picture big on its own row (up to 3 emojis), "Tap its stop on the map!", a 💡 Hint for grown-ups (`rhint`: سورة + the
+  Arabic name, small). Any stop on the map can be tapped: the right one solves it ("It's Al-Fīl."), a wrong one shakes
+  (`.rnope`) with "Not that one" and never opens the sūrah; ✕, Back or any other button ends it. Riddles have no cap
+  a day any more (two minutes apart still); a gift every seventh, and when every surprise is won or held for later, a
+  bonus sticker (`giveBonusSticker`), so it's never empty. The picture detective's things (`quest: 'pics'`, tier 3):
+  a detective cap at 25 pictures, a magnifying glass at 75, a detective coat at 150. Family links: extras version 8
+  carries `riddle[5]` (merge: the higher). Every āyah picture is unique to its sūrah (27 redrawn in v2.14.0 by adding
+  or swapping one emoji for a word of the āyah, the learned-first one keeping its own; 8 single pictures that were
+  another sūrah's map icon got a second emoji), and the journal's finds are unchanged (79:6 uses 💥, not 📯, a journal
+  find that would have moved). `tests/cases/v2140.js`.
 - **A bigger QR code (v2.13.12, v2.13.13):** the Share page's QR is as wide as the card (`.syncscr .qrbox`, 326px on a
   390px phone, was 260px). v2.13.12's tap for the whole screen (the QR box made `position: fixed`
   inside `.screen`, whose enter animation's transform pins fixed children to it) didn't grow on the family's phone; since
@@ -372,8 +388,8 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   (`GRAPES`, hand-placed, a few darker). Pomegranates a deeper wine red, apart from the apples.
 - **My Achievements' numbers (v2.12.8, checked):** % memorized without ".0" when whole (`questPct`, My Tree too); "N of 37
   sūrahs learned"; "N of 13 badges" (5 star badges + 8 world badges, `ART.BADGES`); āyāt learned counts Juz ʿAmma only (it
-  counted the Garden's too, against a total of 564). Totals: things won 433 for a boy, 485 for a girl (v2.13.8; `winnable`: 392 /
-  444 things + the 40 stickers + Jumuʿah's; the Garden's things, bonus stickers, badges and yearly stickers are extras;
+  counted the Garden's too, against a total of 564). Totals: things won 436 for a boy, 488 for a girl (v2.14.0; `winnable`: 395 /
+  447 things + the 40 stickers + Jumuʿah's; the Garden's things, bonus stickers, badges and yearly stickers are extras;
   owning everything reaches it exactly), journal finds 276 (the Garden's page included), riddles 240 (Juz ʿAmma's), stars
   505.
 - **Fixes (v2.12.7):** the strip behind the status bar is a solid color (`--topbar`, set with theme-color in
@@ -463,11 +479,11 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
     when the next comes, or "more tomorrow") → off to the map with its clue at the bottom (`riddleBar`, `.mriddle`, ✕ to
     stop; leaving the map closes it). There it's something to find: no tries, a wrong tap does what it always does;
     only the right thing solves it (`riddleTap`), so random tapping during a lesson never solves one. Each found: a
-    stamp; the next opens two minutes later (`RIDDLE_GAP`); at most seven a day (`RIDDLE_DAY`, a new day at local
-    midnight). **Every seventh found brings a gift** (`RIDDLE_GIFT`, however many days it takes; with seven a day at
-    most, at most one gift a day), shown on the Teacher's card to tap open; the card says "N more for a gift". The
-    journal button has a dot while one waits (`riddleOpen`). `prof.riddle` = [day, stamps, done that day, the next
-    opens at (ms), a gift given that day]. Works with the Teacher switched off too (a toast instead of his card).
+    stamp; the next opens two minutes later (`RIDDLE_GAP`); no cap a day since v2.14.0 (it was seven, `RIDDLE_DAY`).
+    **Every seventh found brings a gift** (`RIDDLE_GIFT`, however many days it takes), shown on the Teacher's card to
+    tap open; the card says "N more for a gift". The journal button has a dot while one waits (`riddleOpen`).
+    `prof.riddle` = [day, stamps, done that day, the next opens at (ms), a gift given that day, picture riddles found
+    (v2.14.0)]. Works with the Teacher switched off too (a toast instead of his card).
   - **My Tree** (v2.9.1, replacing v2.9.0's plant at every stop): one tree for the whole journey, a reminder of the
     tree in Jannah for learning the Qur'an, on a full screen of its own (`V.tree`, the **My Tree** button under the
     journal's, `.tbtn`). `ART.tree` draws it from the explorer's numbers, the same shape every visit (seeded by their

@@ -50,7 +50,7 @@
   // one and done: every riddle once (a thing's second clue only after all the first ones), none skipped by days missed
   {
     const T = L.riddleCount(), all = [];
-    for (let j = 0; j < T; j++) { prof.riddle = [today, j, 0, 0, 0]; all.push(L.riddleNow(prof).join('|')); }
+    for (let j = 0; j < T; j++) { prof.riddle = [today, 2 * j, 0, 0, 0, j]; all.push(L.riddleNow(prof).join('|')); } // (v2.14.0: every other one a picture riddle; the things keep their own place)
     const N = T / 2, keys = all.map((x) => x.split('|')[0]);
     log('riddles:', T, '| first:', keys.slice(0, 5).join(' '));
     ok('every riddle once, a thing again only after all the others', T > 230 && new Set(all).size === T && new Set(keys.slice(0, N)).size === N && keys.every((x, j) => j < N || x === keys[j - N]));
@@ -113,8 +113,7 @@
   ok('after the gift the button starts again: 0/7', d.querySelector('.jrbtn').textContent.includes('0/7'));
   prof.riddle = [today, 20, 7, 0, 0];
   L.go('journal', { w: 0 }); await wait(200);
-  d.querySelector('.jrbtn').click(); await wait(200);
-  ok('seven today: none waiting, more tomorrow', !L.riddleNow(prof) && !d.querySelector('.jrbtn.on') && /More tomorrow/.test(d.getElementById('toast') ? d.getElementById('toast').textContent : d.body.textContent));
+  ok('seven today: still one waiting (v2.14.0: no cap a day)', !!L.riddleNow(prof) && !!d.querySelector('.jrbtn.on'));
   // 2. my tree: its button under the journal's, a screen of its own
   L.go('map'); await wait(1500);
   ok('the My Tree button on the map', !!d.querySelector('.tbtn[data-act=tree]'));

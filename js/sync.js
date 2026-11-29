@@ -196,7 +196,7 @@
     ctx.surahs.forEach((s) => w.big(Math.round(((p.stime && p.stime[s.n]) || 0) / 10))); // (in 10 s steps)
     // the extras block (v2.7.1): everything else, so the other phone shows the explorer exactly as they are
     w.num(EXTRAS, 8);
-    w.num(7, 8); // its version (2: v2.7.2 adds the comfy shoes' color; 3: v2.7.24 the Stranger's visits; 4: v2.8.4 the app version; 5: v2.9.1 the riddles, the buddies and my tree; 6: v2.11.0 the star badge pinned on, and the one put aside with the comfy clothes; 7: v2.12.0 the Hidden Garden: where in it, its riddles)
+    w.num(8, 8); // its version (8: v2.14.0 the picture riddles found; 2: v2.7.2 adds the comfy shoes' color; 3: v2.7.24 the Stranger's visits; 4: v2.8.4 the app version; 5: v2.9.1 the riddles, the buddies and my tree; 6: v2.11.0 the star badge pinned on, and the one put aside with the comfy clothes; 7: v2.12.0 the Hidden Garden: where in it, its riddles)
     w.num(Math.max(0, p.at || 0), 6);
     w.bit(!!p.greeted);
     const kOf = (g) => (g.k === 'i' ? 'i:' : 's:') + g.id;
@@ -269,6 +269,7 @@
     w.num(Math.max(0, Math.min(7, p.gat || 0)), 3);
     const gq = p.griddle || ['', 0, 0, 0, 0];
     [dayNum(gq[0]), gq[1] || 0, gq[2] || 0, Math.round((gq[3] || 0) / 1000), gq[4] ? 1 : 0].forEach((v) => w.big(v));
+    w.big(rd[5] || 0); // (extras 8, v2.14.0: the picture riddles found)
     return w.done();
   }
   async function wrap(fmt, body, ctx) {
@@ -472,6 +473,7 @@
         const [gd, gn, gdone, gat, ggift] = [0, 0, 0, 0, 0].map(() => r.big());
         p.griddle = [dayStr(gd), gn, gdone, gat * 1000, ggift];
       }
+      if (xv >= 8 && p.riddle) p.riddle[5] = r.big(); // (v2.14.0: the picture riddles found)
     }
     if (headV) p.appV = headV;
     p.made = true;

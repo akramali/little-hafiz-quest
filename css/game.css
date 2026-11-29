@@ -12239,3 +12239,58 @@ body.qrblur #bg {
     opacity: 0;
   }
 }
+
+/* ---------- v2.14.0: picture riddles: the āyah's picture on its own row in the riddle bar, a hint for grown-ups (the
+   sūrah's name in Arabic), and a stop that isn't the answer gives a little shake ---------- */
+.mriddle.mrpic {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.mriddle.mrpic .mr-pics {
+  order: -1;
+  flex-basis: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 40px;
+  line-height: 1;
+  padding: 6px 0 4px;
+  background: var(--card2);
+  border-radius: 14px;
+}
+.mriddle .mr-hint {
+  display: inline-block;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 10px;
+  padding: 2px 9px;
+  background: var(--card2);
+  color: var(--soft);
+  font: inherit;
+  font-weight: 800;
+  font-size: 12px;
+}
+.mriddle .mr-ar {
+  display: block;
+  margin-top: 2px;
+  font-family: 'Amiri Quran', serif;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--soft);
+  direction: rtl;
+  text-align: left;
+}
+.node.rnope {
+  animation: rnope 0.4s ease-in-out;
+}
+@keyframes rnope {
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}

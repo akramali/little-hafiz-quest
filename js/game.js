@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.13.13';
+  const VERSION = '2.14.0';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -264,7 +264,7 @@
       best: 0, // the longest streak
       dayT: ['', 0], // [today, seconds learned today] (a day counts after a minute)
       strangers: [], // worlds where the Stranger has come (0-6), and 7: the last time, with the whole Juz memorized
-      riddle: ['', 0, 0, 0, 0], // the Teacher's riddles: [day, stamps, done that day, the next opens at (ms), the day's gift given] (v2.9.1)
+      riddle: ['', 0, 0, 0, 0, 0], // the Teacher's riddles: [day, stamps, done that day, the next opens at (ms), the day's gift given, picture riddles found] (v2.9.1; v2.14.0: the last)
       griddle: ['', 0, 0, 0, 0], // (v2.12.0) the Hidden Garden's own riddles, the same way
       gat: 0, // (v2.12.0) where the explorer stands in the Hidden Garden (its stop, from 0)
       buddy: ['', 0, 0], // the buddies at my tree: [day, fed that day, feeds in all] (v2.9.1)
@@ -420,8 +420,8 @@
     if (Array.isArray(o.streak)) p.streak = [day(o.streak[0]), int(o.streak[1], 0, 1e5, 0)];
     p.best = Math.max(p.streak[1], int(o.best, 0, 1e5, 0));
     if (Array.isArray(o.dayT) && day(o.dayT[0])) p.dayT = [o.dayT[0], Math.min(86400, Math.max(0, +o.dayT[1] || 0))];
-    if (Array.isArray(o.riddle)) p.riddle = [day(o.riddle[0]), int(o.riddle[1], 0, 1e5, 0), int(o.riddle[2], 0, 7, 0), typeof o.riddle[3] === 'number' && o.riddle[3] > 0 && isFinite(o.riddle[3]) ? Math.round(o.riddle[3]) : 0, o.riddle[4] ? 1 : 0];
-    if (Array.isArray(o.griddle)) p.griddle = [day(o.griddle[0]), int(o.griddle[1], 0, 1e5, 0), int(o.griddle[2], 0, 7, 0), typeof o.griddle[3] === 'number' && o.griddle[3] > 0 && isFinite(o.griddle[3]) ? Math.round(o.griddle[3]) : 0, o.griddle[4] ? 1 : 0];
+    if (Array.isArray(o.riddle)) p.riddle = [day(o.riddle[0]), int(o.riddle[1], 0, 1e5, 0), int(o.riddle[2], 0, 1e5, 0), typeof o.riddle[3] === 'number' && o.riddle[3] > 0 && isFinite(o.riddle[3]) ? Math.round(o.riddle[3]) : 0, o.riddle[4] ? 1 : 0, Math.min(int(o.riddle[5], 0, 1e5, 0), int(o.riddle[1], 0, 1e5, 0))]; // (v2.14.0: no cap a day; the picture riddles found, never more than all found)
+    if (Array.isArray(o.griddle)) p.griddle = [day(o.griddle[0]), int(o.griddle[1], 0, 1e5, 0), int(o.griddle[2], 0, 1e5, 0), typeof o.griddle[3] === 'number' && o.griddle[3] > 0 && isFinite(o.griddle[3]) ? Math.round(o.griddle[3]) : 0, o.griddle[4] ? 1 : 0];
     if (Array.isArray(o.buddy)) p.buddy = [day(o.buddy[0]), int(o.buddy[1], 0, 99, 0), int(o.buddy[2], 0, 1e6, 0)];
     if (Array.isArray(o.grow)) p.grow = [int(o.grow[0], 0, 1e6, 0), day(o.grow[1]), day(o.grow[1]) ? nums(o.grow[2]).sort((x, y) => x - y) : []];
     return p;
@@ -3289,7 +3289,7 @@
       return `<button class="icell lost" data-act="goto" data-i="${BYN[lost.n].idx}"><span class="iart">${itemPic(it.id)}</span><span class="lostbadge">${ART.lostMarker()}</span><small>Lost at ${BYN[lost.n].name}!</small></button>`;
     if (owned)
       return `<button class="icell t${it.tier || 0} ${it.gold ? 'gold' : ''} ${on ? 'on' : ''}" data-act="equip" data-id="${it.id}" aria-pressed="${on}"><span class="iart">${itemPic(it.id)}</span><small>${itemName(it.id)}</small>${prefs.teacher && blocksOf(it.id).length ? `<span class="iblk" aria-label="Blocks ${blocksOf(it.id).map((k) => THROW[k].name).join(', ')}">${blockIcons(blocksOf(it.id))}</span>` : ''}${prof.fresh.includes('i:' + it.id) ? NEWDOT : ''}</button>`;
-    return `<div class="icell locked ${it.gold || it.wgold ? 'goldlock' : ''}"><span class="iart">${ART.silhouette(it.id, P().look)}</span><small>${it.garden ? gardenHint(it) : it.wgold ? `World ${it.wgold} all golden` : it.quest === 'staff' ? 'At the summit' : it.quest ? 'Pass your Teacher’s test' : it.feat ? FEAT_HINT[it.feat] : it.drop ? 'A surprise gift' : it.track ? `At ${it.track} ⭐` : it.from === CROWN_N ? (it.gold ? `Every star in ${BYN[it.from].name}, all memorized` : 'Every sūrah memorized') : it.gold ? `Every star in ${BYN[it.from].name}` : `A star in ${BYN[it.from].name}`}</small></div>`;
+    return `<div class="icell locked ${it.gold || it.wgold ? 'goldlock' : ''}"><span class="iart">${ART.silhouette(it.id, P().look)}</span><small>${it.garden ? gardenHint(it) : it.wgold ? `World ${it.wgold} all golden` : it.quest === 'staff' ? 'At the summit' : it.quest === 'pics' ? `Name ${it.pics} pictures (🔎 riddles)` : it.quest ? 'Pass your Teacher’s test' : it.feat ? FEAT_HINT[it.feat] : it.drop ? 'A surprise gift' : it.track ? `At ${it.track} ⭐` : it.from === CROWN_N ? (it.gold ? `Every star in ${BYN[it.from].name}, all memorized` : 'Every sūrah memorized') : it.gold ? `Every star in ${BYN[it.from].name}` : `A star in ${BYN[it.from].name}`}</small></div>`;
   }
   function stickerCell(id, prof) {
     const on = prof.badge === id || prof.medal === id;
@@ -3408,7 +3408,7 @@
       streak: streakNow(prof),
       found: prof.found.length,
       best: prof.best || 0,
-      riddles: (prof.riddle && prof.riddle[1]) || 0,
+      riddles: (prof.riddle && prof.riddle[1] - (prof.riddle[5] || 0)) || 0, // (v2.14.0: the things found; picture riddles go round and round)
     };
   }
   function fmtTime(sec) {
@@ -3832,6 +3832,7 @@
       into[k] = late ? late.slice() : a.map((x, j) => (j ? Math.max(x, b[j]) : x));
       into[k][1] = Math.max(a[1], b[1]);
       if (k === 'buddy') into[k][2] = Math.max(a[2], b[2]);
+      if (k === 'riddle') into[k][5] = Math.min(into[k][1], Math.max(a[5] || 0, b[5] || 0)); // (v2.14.0: the picture riddles found)
     });
     // my tree: the more grown
     if (from.grow[1] === into.grow[1]) into.grow = [Math.max(into.grow[0], from.grow[0]), into.grow[1], [...new Set([...into.grow[2], ...from.grow[2]])]];
@@ -4554,6 +4555,8 @@
         ? `For making World ${it.wgold}, ${WORLDS[it.wgold - 1].name}, all golden: every star in every sūrah! Climb aboard!`
         : it.quest === 'staff'
           ? 'Your Teacher gives you his staff. You are the master now!'
+          : it.quest === 'pics'
+          ? `For naming ${it.pics} pictures: which sūrah each is from. A real picture detective!`
           : it.quest
           ? 'For passing your Teacher’s test with the Qur’an in your heart. A true hero!'
           : it.feat
@@ -4901,6 +4904,13 @@
     if (!b) return;
     const act = b.dataset.act,
       s = S[st.i];
+    // (v2.14.0) a picture riddle on the map: any other button ends it (its stops answer it, they don't open)
+    if (riddleOn && riddleOn.pic && st.view === 'map' && !['rhint', 'riddleoff', 'surah'].includes(act)) {
+      riddleOn = null;
+      const box = document.querySelector('.mriddle');
+      if (box) box.remove();
+      document.body.classList.remove('riddling');
+    }
     switch (act) {
       /* splash, explorers, map */
       case 'begin': {
@@ -5331,6 +5341,19 @@
       case 'riddlego':
         startRiddle();
         break;
+      case 'rhint': {
+        // (v2.14.0) the picture riddle's hint, for grown-ups: the sūrah's name in Arabic, small
+        sfx.tap();
+        if (!riddleOn) break;
+        riddleOn.hint = true;
+        const old = document.querySelector('.mriddle');
+        if (old) {
+          old.outerHTML = riddleBar();
+          const nb = document.querySelector('.mriddle');
+          if (nb) nb.style.animation = 'mrbreathe 3.2s ease-in-out infinite alternate'; // (no pop-in again: it only changed)
+        }
+        break;
+      }
       case 'riddleoff': {
         // (the clue slides away like a card closing, then it's back in the journal)
         sfx.tap();
@@ -7324,11 +7347,11 @@
   /* ================= THE TEACHER'S RIDDLES (v2.9.0; v2.10.0: one and done) =================
      Riddles about things on the map, anywhere on the mountain (its props, fruit to catch, bridges, world signs and the
      sūrah stops): each thing has two riddles, two different clues with the same answer. Each explorer goes through
-     every riddle once, in an order of their own (see riddleList), up to seven a day and two minutes apart. A riddle
+     every riddle once, in an order of their own (see riddleList), two minutes apart (v2.14.0: no cap a day). A riddle
      counts only once it's opened (the 🔎 in the journal's header: off to the map, its clue at the bottom), so tapping
      about at random never solves one; there are no tries to lose (other taps work as usual). Every seventh found brings
-     a gift (the 🔎 shows the way there, 3/7), so at most one a day. prof.riddle = [day, stamps, done that day, the next
-     opens at (ms), a gift given that day (0/1)]. */
+     a gift (the 🔎 shows the way there, 3/7). prof.riddle = [day, stamps, done that day, the next opens at (ms), a gift
+     given that day (0/1), picture riddles found (v2.14.0, see picAt)]. */
   // two clues for every thing on the map (v2.9.1: 136 riddles over all seven worlds)
   const RIDDLES = {
     'meadow-windmill': ['Its big arms turn round and round in the wind.', 'A tall white tower with four long sails.'],
@@ -7437,8 +7460,7 @@
   };
   GS.forEach((x) => (RIDDLE_G['s:' + x.n] = [x.name, `Find the stop with this picture: <span class="rpic">${x.icon}</span>`, `Find the stop called “${x.meaning.replace(/ \(.*\)$/, '')}”.`]));
   const riddleName = (k) => (RIDDLE_EXTRA[k] || RIDDLE_G[k] ? (RIDDLE_EXTRA[k] || RIDDLE_G[k])[0] : PROP_NAME[k]);
-  const RIDDLE_DAY = 7, // (at most seven a day, so at most one gift a day)
-    RIDDLE_GIFT = 7, // (v2.10.0: a gift for every seven found, however many days that takes)
+  const RIDDLE_GIFT = 7, // (v2.10.0: a gift for every seven found, however many days that takes; v2.14.0: no cap a day)
     RIDDLE_GAP = 120000; // (v2.10.0: two minutes apart)
   // (v2.10.0) every riddle once, one and done: each thing to find in an order of the explorer's own (seeded by their
   // id), first with its first clue, then the same order again with its second (so a thing comes back only after all
@@ -7483,16 +7505,45 @@
     const x = RIDDLE_EXTRA[k] || RIDDLE_G[k];
     return [k, (x ? x.slice(1) : RIDDLES[k])[c]];
   }
-  // today's state (a new day starts afresh, the stamps kept)
+  // today's state (a new day starts afresh, the stamps kept; Juz ʿAmma's also the picture riddles found)
   const riddleToday = (prof, rz = RZ()) => {
     const v = prof[rKey(rz)];
-    return v[0] === today() ? v.slice() : [today(), v[1], 0, 0, 0];
+    return v[0] === today() ? v.slice() : rz === 'j' ? [today(), v[1], 0, 0, 0, v[5] || 0] : [today(), v[1], 0, 0, 0];
   };
-  // the riddle waiting now: [thing, clue], or null (all seven done today, or the next opens in a moment)
+  /* (v2.14.0) picture riddles, Juz ʿAmma's: an āyah's picture, "which sūrah is it from?", answered by tapping its stop
+     on the map (any stop on the whole map can be tapped). Only pictures from sūrahs whose Look & Repeat is done all
+     through, or memorized (green or golden). Every other riddle is one, while there are any; the things to find keep
+     their own place in their list (stamps less the pictures found). Pictures go in an order of the explorer's own,
+     round and round: as more sūrahs are learned, theirs join in. Every picture is unique to its sūrah (js/data.js). */
+  const picReady = (s, prof) => surahDone(s, prof) || (!!prof.prog[s.n] && s.P.every((_, q) => prof.prog[s.n].parts[q] && prof.prog[s.n].parts[q].learn));
+  let picMemo = null; // [explorer, order]
+  function picOrder(prof) {
+    if (picMemo && picMemo[0] === prof.id) return picMemo[1];
+    let h = 2166136261;
+    for (const ch of prof.id + '#pics') h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    const rnd = () => (h = (Math.imul(h, 1103515245) + 12345) >>> 0) / 4294967296,
+      a = [];
+    J.forEach((s) => s.ayat.forEach((_, k) => a.push([s.n, k])));
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    picMemo = [prof.id, a];
+    return a;
+  }
+  function picAt(prof, j) {
+    const ok = new Set(J.filter((s) => picReady(s, prof)).map((s) => s.n)),
+      list = picOrder(prof).filter(([n]) => ok.has(n));
+    return list.length ? list[j % list.length] : null;
+  }
+  // the riddle waiting now: [thing, clue, picture ([sūrah, āyah]) or nothing], or null (the next opens in a moment)
   function riddleNow(prof, rz = RZ()) {
     const r = riddleToday(prof, rz);
-    if (!prof.made || r[2] >= RIDDLE_DAY || Date.now() < r[3]) return null;
-    return riddleAt(prof, r[1], rz);
+    if (!prof.made || Date.now() < r[3]) return null;
+    const pics = rz === 'j' ? r[5] || 0 : 0,
+      pic = rz === 'j' && r[1] % 2 === 1 && picAt(prof, pics);
+    if (pic) return ['s:' + pic[0], 'Which sūrah is this picture from?', pic];
+    return riddleAt(prof, r[1] - pics, rz);
   }
   const riddleOpen = (prof) => !!riddleNow(prof);
   let riddleOn = null; // the riddle opened, while on the map: { k, clue }
@@ -7508,6 +7559,12 @@
   // (v2.12.7) a picture clue's picture stands on its own at the right of the bar, big, clear of the words
   const riddleBar = () => {
     if (!riddleOn) return '';
+    // (v2.14.0) a picture riddle: the picture on its own row, big; a hint for grown-ups: the sūrah's name in Arabic
+    if (riddleOn.pic) {
+      const s = S.find((x) => x.n === riddleOn.pic[0]),
+        a = s.ayat[riddleOn.pic[1]];
+      return `<div class="mriddle mrpic" role="status"><span class="mr-pics" aria-hidden="true">${a.scene.join('')}</span><span class="mr-ic">🔎</span><span class="mr-tx">${riddleOn.clue}<small>Tap its stop on the map!</small>${riddleOn.hint ? `<span class="mr-ar" lang="ar">سورة ${s.ar}</span>` : '<button class="mr-hint" data-act="rhint" aria-label="A hint for grown-ups">💡 Hint</button>'}</span><button class="mr-x" data-act="riddleoff" aria-label="Stop looking">✕</button></div>`;
+    }
     const pic = /<span class="rpic">(.*?)<\/span>/.exec(riddleOn.clue),
       text = pic ? riddleOn.clue.replace(pic[0], '').replace(/:\s*$/, ':') : riddleOn.clue;
     return `<div class="mriddle" role="status"><span class="mr-ic">🔎</span><span class="mr-tx">${text}<small>Find it on the map!</small></span>${pic ? `<span class="mr-pic" aria-hidden="true">${pic[1]}</span>` : ''}<button class="mr-x" data-act="riddleoff" aria-label="Stop looking">✕</button></div>`;
@@ -7520,11 +7577,11 @@
       const r = riddleToday(prof),
         mins = Math.max(1, Math.ceil((r[3] - Date.now()) / 60000));
       sfx.tap();
-      toast(r[2] >= RIDDLE_DAY ? '🔎 That’s all the riddles for today. More tomorrow!' : `🔎 The next riddle comes in ${mins} minute${mins > 1 ? 's' : ''}.`);
+      toast(`🔎 The next riddle comes in ${mins} minute${mins > 1 ? 's' : ''}.`);
       return;
     }
     sfx.tap();
-    riddleOn = { k: now[0], clue: now[1] };
+    riddleOn = { k: now[0], clue: now[1], pic: now[2] || null, hint: false };
     go('map');
   }
   // found: a stamp, and the next opens in two minutes
@@ -7534,13 +7591,19 @@
     r[2]++;
     r[3] = Date.now() + RIDDLE_GAP;
     r[1]++; // (all the stamps ever won: how far along the list, in My Achievements)
+    const pic = !!(riddleOn && riddleOn.pic);
+    if (pic) r[5] = (r[5] || 0) + 1; // (v2.14.0: a picture riddle)
     let gift = r[1] % RIDDLE_GIFT === 0; // (v2.10.0) every seventh: a gift
     if (gift) r[4] = 1; // (a gift today)
     prof[rKey(RZ())] = r;
-    if (gift) gift = inGarden ? giveGardenGift(prof) : giveSurprise(prof, false, true) || giveLevelGift(prof, true);
+    // (v2.14.0) never empty-handed: once every surprise has come (or is saved for further along), a bonus sticker
+    if (gift) gift = inGarden ? giveGardenGift(prof) : giveSurprise(prof, false, true) || giveLevelGift(prof, true) || giveBonusSticker(prof);
+    // (v2.14.0) the picture detective's things: a cap, a magnifying glass and a coat, for 25, 75 and 150 pictures named
+    const det = pic && ITEMS.find((it) => it.quest === 'pics' && r[5] >= it.pics && !hasOrWaits(it, prof));
+    if (det) prof.pending.push({ k: 'i', id: det.id });
     riddleOn = null;
     save();
-    return { n: r[1], gift, last: r[2] >= RIDDLE_DAY };
+    return { n: r[1], gift: gift || !!det, pic };
   }
   // a tap on a thing on the map while a riddle is open: the answer? (true: solved; anything else carries on as usual)
   function riddleTap(el, k) {
@@ -7549,7 +7612,8 @@
     sfx.win();
     burstAt(el, 12, ['🔎', '✨', '⭐']);
     const left = riddleToGift(P()),
-      text = `MāshāAllāh, you found the <b>${riddleName(k)}</b>!${res.n === riddleCount() ? ' That’s every riddle!' : ''} ${res.gift ? 'A gift for you!' : `${left} more for a gift.`} ${res.last ? 'More riddles tomorrow!' : 'The next riddle comes in two minutes.'}`;
+      ps = res.pic && S.find((x) => x.n === +k.slice(2)),
+      text = `${ps ? `MāshāAllāh! It’s <b>${ps.name}</b>.` : `MāshāAllāh, you found the <b>${riddleName(k)}</b>!`}${!res.pic && res.n - (P().riddle[5] || 0) === riddleCount() ? ' That’s every riddle!' : ''} ${res.gift ? 'A gift for you!' : `${left} more for a gift.`} The next riddle comes in two minutes.`;
     setTimeout(() => {
       if (st.view !== 'map') return;
       render();
@@ -7745,6 +7809,17 @@
       const el = e.target.closest('.mbridge, .mgate, .msign, .mfruit, .node');
       if (!el) return;
       const k = el.classList.contains('mfruit') ? 'x:' + el.dataset.f : el.classList.contains('msign') ? 'w:' + el.dataset.w : el.classList.contains('node') ? 's:' + (S[+el.dataset.i] || {}).n : 'x:bridge';
+      // (v2.14.0) a picture riddle: a stop is an answer, never a way into the sūrah; not this one: try another
+      if (riddleOn.pic && el.classList.contains('node') && k !== riddleOn.k) {
+        e.preventDefault();
+        e.stopPropagation();
+        sfx.boop();
+        el.classList.remove('rnope');
+        void el.offsetWidth;
+        el.classList.add('rnope');
+        toast('Not that one. Try another sūrah!');
+        return;
+      }
       if (k !== riddleOn.k) return;
       e.preventDefault();
       e.stopPropagation(); // (a sūrah stop that is the answer doesn't open)
@@ -8998,5 +9073,5 @@
   registerOffline();
   if (linkCode) setTimeout(() => openSync(linkCode, `${appURL()}#sync=${linkCode}`), 400);
   if (justUpdated) loadChangelog().then(() => st.view === 'splash' && render());
-  window.__lhq = { starBadges: giveStarBadges, st: () => st, store: () => store, go, player, elder: { strikeFor, blocksOf, WORLD_THROWS, maybe: maybeElder, world: elderWorld, size: testSize, tap: tapElder }, sunDown, journal: JKEYS, countDay, installSteps: showInstallSteps, cleanStore, cleanProfile, syncCtx, openSync, markNow, fabTarget, riddleNow, riddleCount, occasion, treeInfo, hungry: () => treeHungry, treeReset: () => (treeFedAt = 0), critterFor, riddleSet: (k, clue) => riddleOn && ((riddleOn.k = k), clue && (riddleOn.clue = clue)), riddleKey: () => riddleOn && riddleOn.k, bonusSticker: giveBonusSticker, surprise: giveSurprise, levelGift: giveLevelGift, lastKind, garden: (v) => (v != null && (inGarden = !!v), inGarden), gardenGift: giveGardenGift, riddleKeys: (rz) => RIDDLE_SETS(rz).flat(), riddleSets: (rz) => RIDDLE_SETS(rz), pieces: piecesOf, chainNow, prefs: () => prefs, achievements, winnable, mergeInto }; // for testing in the browser console
+  window.__lhq = { starBadges: giveStarBadges, st: () => st, store: () => store, go, player, elder: { strikeFor, blocksOf, WORLD_THROWS, maybe: maybeElder, world: elderWorld, size: testSize, tap: tapElder }, sunDown, journal: JKEYS, countDay, installSteps: showInstallSteps, cleanStore, cleanProfile, syncCtx, openSync, markNow, fabTarget, riddleNow, riddleCount, occasion, treeInfo, hungry: () => treeHungry, treeReset: () => (treeFedAt = 0), critterFor, riddleSet: (k, clue) => riddleOn && ((riddleOn.k = k), (riddleOn.pic = null), clue && (riddleOn.clue = clue)), riddleKey: () => riddleOn && riddleOn.k, riddlePic: () => riddleOn && riddleOn.pic, picAt, bonusSticker: giveBonusSticker, surprise: giveSurprise, levelGift: giveLevelGift, lastKind, garden: (v) => (v != null && (inGarden = !!v), inGarden), gardenGift: giveGardenGift, riddleKeys: (rz) => RIDDLE_SETS(rz).flat(), riddleSets: (rz) => RIDDLE_SETS(rz), pieces: piecesOf, chainNow, prefs: () => prefs, achievements, winnable, mergeInto }; // for testing in the browser console
 })();

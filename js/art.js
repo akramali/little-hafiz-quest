@@ -646,6 +646,10 @@
   [['hero-armor', 'top', 'Hero armor'], ['hero-shield', 'shield', 'Hero shield'], ['hero-sword', 'stick', 'Wooden hero sword']].forEach((r) =>
     ITEMS.push({ id: r[0], slot: r[1], name: r[2], tier: 4, from: null, quest: 'hero' }),
   );
+  // (v2.14.0) the picture detective: for naming 25, 75 and 150 of the āyāt's pictures in the journal's picture riddles
+  [['detective-cap', 'hat', 'Detective cap', 25], ['magnifier', 'stick', 'Magnifying glass', 75], ['detective-coat', 'top', 'Detective coat', 150]].forEach((r) =>
+    ITEMS.push({ id: r[0], slot: r[1], name: r[2], tier: 3, from: null, quest: 'pics', pics: r[3] }),
+  );
   // the Wise Elder's own staff: he hands it over at the summit (the explorer is the master now)
   ITEMS.push({ id: 'elder-staff', slot: 'stick', name: 'Teacher’s staff', tier: 4, from: null, quest: 'staff' });
   // names shown to girls, where the drawing changes too
@@ -1371,6 +1375,14 @@
     fr: () => [[72, 182], [88, 196], [106, 178], [110, 210], [76, 214], [96, 222], [118, 196], [66, 200]].map(([x, y], j) => flower5(x, y, 2.6, ['#ff8fbf', '#b48cff', '#7fd8ff'][j % 3])).join('') +
       S('M74 154Q74 166 92 166Q92 156 92 154Z', '#ffffff') + S('M110 154Q110 166 92 166Q92 156 92 154Z', '#ffffff'),
     bk: () => [[72, 182], [96, 196], [110, 214], [80, 216], [114, 182]].map(([x, y], j) => flower5(x, y, 2.6, ['#ff8fbf', '#b48cff', '#7fd8ff'][j % 3])).join(''),
+  };
+  // (v2.14.0) the picture detective's coat: a tan trench coat, two rows of buttons, a belt with a buckle
+  TOP['detective-coat'] = {
+    c: '#c9a36b',
+    cf: '#b08a52',
+    fr: () => P('M76 152L92 166L84 178L68 158Z', '#b08a52', sw(2.2)) + P('M108 152L92 166L100 178L116 158Z', '#b08a52', sw(2.2)) + L('M92 166L96 230', dk('#c9a36b', 0.3), 1.6) +
+      [176, 190].map((y) => CF(84, y, 2, '#5a3a2a') + CF(102, y, 2, '#5a3a2a')).join('') + tband(203, 7, '#a07a44') + S(rr(86, 201.5, 12, 10, 2), '#e0b84a') + F(rr(89.5, 204.5, 5, 4, 1), '#a07a44'),
+    bk: () => S('M66 160Q92 170 118 160L120 176Q92 184 64 176Z', dk('#c9a36b', 0.06)) + tband(203, 7, '#a07a44') + L('M92 210L92 230', dk('#c9a36b', 0.3), 1.6),
   };
   // (v2.13.8) a varsity jacket, a puffy jacket, a number 7 jersey, a rocket tee; for girls a heart sweater and a
   // pinafore dress over a white shirt
@@ -2395,6 +2407,30 @@
         return S(CAPE_B, c, CAPE_B_SH) + hem(262) + grid(16, 16, (x, y) => (y > 170 && y < 256 && x > 52 && x < 132 ? C(x, y, 2.4, 'none', ' stroke="#e8dde8" stroke-width="1.2"') : '')) + flower5(92, 200, 5, '#ffc8dd') + CAPE_FOLDS('#e8dde8');
       return S(CAPE_F, '#efe9e2') + hem(258);
     },
+  };
+
+  /* ---------- v2.14.0: the picture detective's cap and magnifying glass ---------- */
+  // a deerstalker: checked cloth, a peak at the front and the back, its ear flaps tied up on top with a bow
+  ART['detective-cap'] = {
+    box: [36, 36, 148, 116],
+    ex(v) {
+      const c = '#b08a5a',
+        ln = L('M60 66Q62 80 60 94M76 54Q78 74 76 92M92 50L92 90M108 54Q106 74 108 92M124 66Q122 80 124 94M50 78Q92 70 134 78', dk(c, 0.28), 1.4);
+      const peak = (y, d) => S('M58 ' + y + 'Q92 ' + (y + 10 * d) + ' 126 ' + y + 'Q122 ' + (y + 14 * d) + ' 92 ' + (y + 18 * d) + 'Q62 ' + (y + 14 * d) + ' 58 ' + y + 'Z', dk(c, 0.1));
+      const dome = S('M47 95C45 63 66 49 92 49C118 49 139 63 137 95Z', c, 'M114 53C130 61 139 75 137 95L125 95Q127 69 114 53Z', 'M57 80C58 67 66 60 74 57C67 65 63 73 61 84Z') + ln;
+      const bow = S('M92 48Q82 38 76 44Q78 52 92 50Z', dk(c, 0.15)) + S('M92 48Q102 38 108 44Q106 52 92 50Z', dk(c, 0.15)) + C(92, 48, 3.4, dk(c, 0.3));
+      const flaps = S('M52 72Q62 58 74 60L72 70Q62 70 56 80Z', dk(c, 0.06)) + S('M132 72Q122 58 110 60L112 70Q122 70 128 80Z', dk(c, 0.06));
+      return v === 'back' ? dome + flaps + peak(93, 1) + bow : dome + flaps + peak(93, 1) + bow;
+    },
+  };
+  // a magnifying glass: a wooden handle and a brass ring round a glinting lens
+  ART['magnifier'] = {
+    box: [18, 128, 74, 244],
+    rot: 30,
+    fs: 100,
+    ex: () =>
+      S(rr(42, 182, 9, 52, 4.2), '#8a5a35', rr(47, 182, 4, 52, 2)) + S(rr(40, 178, 13, 8, 3), '#e0b84a') + C(46.5, 156, 23, '#e0b84a', sw(2.6)) + C(46.5, 156, 17, '#cfeeff', sw(2)) +
+      F('M36 150Q40 140 50 139Q42 144 40 154Z', '#ffffff', 0.85) + CF(56, 165, 2.4, '#ffffff', 0.7),
   };
 
   /* ---------- v2.13.8: more cool hats (and some for girls) ---------- */
