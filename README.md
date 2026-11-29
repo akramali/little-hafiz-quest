@@ -73,6 +73,7 @@ recite on their own.
 - **Campfires** beside memorized sūrahs burn down over three weeks (roaring, strong, steady, low, embers, out).
   Low ones glow on the map, your Teacher comes to test the cold ones, and practising lights them up again.
 - **A journal to fill:** a book of the animals and things to find on the map and in the āyāt's pictures; tap one to add it.
+- **My House:** past the Hidden Garden's pavilion, a home of eight rooms to walk through, with everyday duʿās (going out, getting dressed, sleeping, waking, eating, the bathroom) and things to tap.
 - **Little daily extras:** riddles from your Teacher (some ask which sūrah an āyah's picture is from), My Tree that grows with every āyah and sūrah (your buddies
   live around it), and garlands and stickers for Ramadan, Eid and Jumuʿah.
 - **Daily streaks** (🏃 days on the trail, a little gift every 7 days in a row), and a welcome from your Teacher, who hands each new explorer their walking stick.

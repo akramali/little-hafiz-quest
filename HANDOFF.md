@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.14.0 (2026-11-28) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.14.1 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -216,11 +216,32 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   `V.bedtime`: `ART.bedtime(look, outfit)` draws the night (moon, stars, slow clouds, birds now and then, trees and
   bushes in the firelight, soft grass, fireflies; css "bedtime"), the explorer sitting cross-legged on a mat
   (`explorer(..., { sit: true })`: staff, shield and cape put down, the buddy beside, moving as everywhere) and the
-  Teacher sitting on his rug (`elder(mood, noStaff, sit)`). `BT_STEPS`: Al-Kāfirūn, Al-Ikhlāṣ, Al-Falaq, An-Nās,
-  three times each (✓ Said it fills a bead; ↶ takes one off or goes back a sūrah; after the third, "MāshāAllāh" and
-  the next), then the duʿā for lying down (بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا, once: the Sunnah order, Quls first),
-  then goodnight by name (the scene dims). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
+  Teacher sitting on his rug (`elder(mood, noStaff, sit)`). `BT_STEPS` (v2.14.1): Al-Ikhlāṣ, Al-Falaq, An-Nās, three
+  times each (✓ Said it fills a bead; after the third, "MāshāAllāh" and the next; a dot picks any), then goodnight by
+  name (the scene dims). The duʿā for lying down (Allāhumma bismika amūtu wa aḥyā, `BT_DUA`) is the bed's in My House
+  since v2.14.1 (it was bedtime's last step, v2.13.1–v2.14.0). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
+- **My House (v2.14.1):** past the Hidden Garden's pavilion the map goes on (`HOME_H` = 420 more at its top, `cfg.home`):
+  a picket fence with an open gate under roses (past it only the explorer and their buddies; the scenery keeps out,
+  a box), a flagstone walk to the cottage (`ART.homeYard`: the Garden's own lamps, tulips, roses, jasmine, bench,
+  birdhouse, fountain, cypresses, fruit trees, hedges, a vegetable bed) and the cottage itself, a button
+  (`.mhouse`, `ART.cottage(night, glow)`: lit windows and lanterns at night). Tapped: its door glows, a warm glow
+  (`houseTrip`, the Garden gate's `.gtrip` in warm colours, `.htrip`) and the house. Inside (`V.house`,
+  `ART.house({ night, tree })`): one strip of eight rooms (front door, wardrobe, study, bedroom, bathroom, kitchen,
+  dining room, play corner; 390 wide each, 844 high, scaled to the screen's height) joined by arched doorways, a door
+  each side of the bathroom; a room at a time (`--z`), ‹ › only to walk (`houseGo`: the explorer walks, the strip
+  slides, title/arrows/dots in place), the dots just show where. Every thing is a `[data-act=hx][data-h]` group: the
+  wardrobe opens My Explorer, the closed journal on the desk the Journal, the muṣḥaf on its rehal (by a majlis) Read,
+  the framed picture of the explorer's own My Tree My Tree; Back from each comes back into the house there (`st.ret`;
+  `bar()` turns its Back into `ret` when `st.ret.view === 'house'`). The duʿā places carry a golden 🤲 (`.hdua`)
+  and show their duʿā in a card under the bar, pointing at what was tapped (`houseDua`, `HOUSE_DUA`): the door
+  (going out, with 🚪 Go out), the mirror (getting dressed), the bed (sleeping by night, `BT_DUA`; waking up by day),
+  the bathroom door (going in and coming out), the table (before and after eating). The rest just move (bubbles pop
+  and come back, the kettle steams, toys and things hop, each with a sound). Night (`isNight`): the lamps lit with
+  warm beams, the sky dark in the windows. Out: standing by the house (`spot = 'home'`). **The campfire is a stop**
+  (`.mfirestop`): after bedtime in the Garden the explorer stands there (`spot = 'fire'`). `spot` is only in memory
+  (not saved): tapping a stop or leaving the Garden clears it (map.js `exState.spot`, `spotPt`). **Bedtime** is the
+  three Quls only (`BT_STEPS`); the duʿā for sleeping is the bed's. `tests/cases/v2141.js`.
 - **Picture riddles (v2.14.0):** the journal's riddles (Juz ʿAmma's, not the Garden's) alternate: every other one (an
   odd stamp count) is "Which sūrah is this picture from?" (`riddleNow` → `[k, clue, [sūrah, āyah]]`, `riddleOn.pic`),
   while any picture is ready (`picReady`: the sūrah's Look & Repeat done in every part, or memorized, green or

@@ -36,7 +36,7 @@
   ok('tapping it opens bedtime: the explorer and the Teacher sitting by the fire', L.st().view === 'bedtime' && !!d.querySelector('.btscene svg.ex.ex-sit') && !!d.querySelector('.btscene svg.elder-sit') && !!d.querySelector('.btscene svg.campfire'));
   ok('…the explorer\'s buddy beside them (moving), no staff or shield', !!d.querySelector('.btscene .ex-pet') && !d.querySelector('.btscene .ex-stick'));
   const say = () => d.querySelector('.btsay').textContent;
-  ok('the Teacher names Al-Ikhlāṣ first (three Quls), three beads to fill, four little dots (no tabs; v2.13.3)', /Al-Ikhlāṣ/.test(say()) && d.querySelectorAll('.btbeads i').length === 3 && d.querySelectorAll('.btdots [data-act=btgo]').length === 4 && !d.querySelector('.bttabs'));
+  ok('the Teacher names Al-Ikhlāṣ first (three Quls), three beads to fill, three little dots (no tabs; v2.13.3; v2.14.1: no duʿā, it is the bed’s at home)', /Al-Ikhlāṣ/.test(say()) && d.querySelectorAll('.btbeads i').length === 3 && d.querySelectorAll('.btdots [data-act=btgo]').length === 3 && !d.querySelector('.bttabs'));
   const scene0 = d.querySelector('.btscene'),
     btn0 = d.querySelector('.btbtn').getBoundingClientRect().top,
     barAt = () => ['.bar [data-act=back]', '.bar .bar-title'].map((q) => { const r = d.querySelector(q).getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top); }).join(' '),
@@ -55,13 +55,13 @@
   ok('…the scene not drawn again (the night carries on: only the words and the panel change)', d.querySelector('.btscene') === scene0);
   await wait(1800);
   ok('…then Al-Falaq, Al-Ikhlāṣ ticked', L.st().step === 1 && /Al-Falaq/.test(say()) && d.querySelector('[data-act=btgo][data-j="0"]').classList.contains('done') && !d.querySelector('.btscr.happy'));
-  // any one, at any time: the duʿā's tab
-  d.querySelector('[data-act=btgo][data-j="3"]').click();
+  // any one, at any time: a dot (An-Nās)
+  d.querySelector('[data-act=btgo][data-j="2"]').click();
   await wait(200);
-  ok('a dot chooses any of them: the duʿā (said once, no Listen)', L.st().step === 3 && /Allāhumma bismika/.test(d.querySelector('.btbody').textContent) && /اللَّهُمَّ بِاسْمِكَ/.test(d.querySelector('.btbody').textContent) && d.querySelectorAll('.btbeads i').length === 1 && !w.__lhq.fabTarget());
+  ok('a dot chooses any of them: An-Nās, Listen there', L.st().step === 2 && /An-Nās/.test(say()) && !!w.__lhq.fabTarget());
   ok('…the panel the same height: the button where it was', Math.abs(d.querySelector('.btbtn').getBoundingClientRect().top - btn0) < 1);
-  ok('…and the bar: Back and the title exactly where they were (Listen hidden, not taken out; v2.13.5)', barAt() === bar0, barAt() + ' vs ' + bar0);
-  await said();
+  ok('…and the bar: Back and the title exactly where they were (v2.13.5)', barAt() === bar0, barAt() + ' vs ' + bar0);
+  for (let j = 0; j < 3; j++) await said();
   await wait(1800);
   ok('…said: on to the next not said yet (Al-Falaq)', L.st().step === 1, L.st().step);
   d.querySelector('[data-act=btgo][data-j="0"]').click();
@@ -70,11 +70,9 @@
   d.querySelector('[data-act=btsaid]').click();
   await wait(200);
   ok('…“✓ Said it” there moves on to the next not said yet', L.st().step === 1);
-  for (const nm of ['Al-Falaq', 'An-Nās']) {
-    ok('…' + nm, say().includes(nm));
-    for (let j = 0; j < 3; j++) await said();
-    await wait(1800);
-  }
+  ok('…Al-Falaq', say().includes('Al-Falaq'));
+  for (let j = 0; j < 3; j++) await said();
+  await wait(1800);
   ok('all said: goodnight, by name, the Teacher smiling', /Goodnight/.test(say()) && !!d.querySelector('[data-act=btbye]') && !!d.querySelector('.btscr.happy'));
   ok('…the screen never scrolls', d.scrollingElement.scrollHeight <= w.innerHeight + 1, d.scrollingElement.scrollHeight + ' / ' + w.innerHeight);
   ok('…no gifts given at bedtime', prof.pending.length === pend0, prof.pending.length + ' / ' + pend0);

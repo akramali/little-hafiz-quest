@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.14.0';
+  const VERSION = '2.14.1';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -1741,6 +1741,7 @@
   }
   const LISTEN = `<button class="listen" data-act="fab" aria-label="Listen to the recitation"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#fff"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.3 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="stop"></span></span><span><b>Listen</b><small></small></span></button>`;
   function bar(title, sub, to, extra) {
+    if (st.ret && st.ret.view === 'house') to = 'ret'; // (v2.14.1) opened from My House: Back goes back into it
     return `<div class="bar"><button class="icon-btn" data-act="back" data-to="${to}" aria-label="Back">${ICON.back}</button>
     <div class="bar-title">${title}${sub ? `<small>${sub}</small>` : ''}</div>${extra || ''}
     ${LISTEN}${extra ? '' : '<span class="bar-sp" aria-hidden="true"></span>'}</div>`;
@@ -2346,6 +2347,8 @@
       badgeNum: (s) => (s.asma ? '99' : s.sura),
       topProp: 'garden-pavilion',
       bedfire: { lit: true, svg: ART.campfire(3) }, // (v2.13.0; v2.13.4: lit any time, the way into bedtime by day too)
+      home: true, // (v2.14.1) My House, in its garden past the pavilion
+      spot, // (v2.14.1) standing by the campfire after bedtime, or by the house after a visit
       startLabel: '🌷 Start',
       gate: { at: 'start', act: 'gardenout', label: 'Back to the Summit' },
       night: isNight(),
@@ -2430,6 +2433,7 @@
   const setAt = (prof, i) => (S[i].garden ? (prof.gat = GS.indexOf(S[i])) : (prof.at = i));
   function enterSurah(i, then) {
     const prof = P();
+    spot = ''; // (v2.14.1) off along the path again
     if (!mapCtl || !!S[i].garden !== inGarden) {
       // (no map, or the stop is on the other one: straight there)
       setAt(prof, i);
@@ -5171,6 +5175,7 @@
       case 'gardenout':
         // the Garden's gate: back to the summit of Juz ʿAmma
         closeRail();
+        spot = '';
         gardenTrip(false, b.classList.contains('mgate8') ? b : document.querySelector('.mgate8'));
         break;
       case 'worlds': {
@@ -5316,6 +5321,24 @@
       }
       case 'tree':
         openTree();
+        break;
+      // (v2.14.1) My House
+      case 'house':
+        closeRail();
+        houseTrip(true, b);
+        break;
+      case 'hout':
+        houseTrip(false);
+        break;
+      case 'hgo':
+        houseGo(+b.dataset.d);
+        break;
+      case 'hx':
+        houseTap(b);
+        break;
+      case 'hdx':
+        sfx.tap();
+        houseDuaHide();
         break;
       case 'tfruit':
         treeFruit(b);
@@ -6995,7 +7018,7 @@
       others = buddiesOf(prof).filter((id) => id !== next).sort((p, q) => seedOf(p + turn) - seedOf(q + turn));
     return [...(next ? [next] : []), ...others].slice(0, n);
   }
-  function openTree() {
+  function openTree(ret) {
     sfx.tap();
     treeFallen = {};
     const prof = P();
@@ -7008,7 +7031,7 @@
     st.buds = buds;
     pickHungry(prof);
     st.buds = was;
-    go('tree', { seen, buds, budSeed: Date.now() % 100000 });
+    go('tree', Object.assign({ seen, buds, budSeed: Date.now() % 100000 }, ret ? { ret } : {}));
     try {
       localStorage.setItem('lhq_tree_' + prof.id, JSON.stringify({ lobes: treeKept ? treeKept.t.lobes : 0, blossoms: now.blossoms.length, flowers: now.flowers.length }));
     } catch (e) {}
@@ -7864,8 +7887,9 @@
   // (v2.13.2) the map's Bedtime moon (after sunset): a sleepy crescent, its z's floating up (css "the map's moon")
   const MOON_IC = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M24 6A15 15 0 1 0 34 30A12 12 0 1 1 24 6Z" fill="#ffd84d" stroke="#2b2340" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 22Q13.5 24.6 16 22" fill="none" stroke="#2b2340" stroke-width="2" stroke-linecap="round"/><ellipse cx="12" cy="27" rx="2.6" ry="1.6" fill="#ff9fb5" opacity=".7"/></svg>';
   const bedtimeOpen = () => (window.__bedtime != null ? !!window.__bedtime : sunDown());
-  // (v2.13.1) the three Quls, then the duʿā; each one can be chosen at any time (its tab, or a swipe on the scene)
-  const BT_STEPS = [{ n: 112, tab: 'Ikhlāṣ' }, { n: 113, tab: 'Falaq' }, { n: 114, tab: 'Nās' }, { dua: true, tab: 'Duʿā' }];
+  // (v2.13.1) the three Quls; each one can be chosen at any time (a dot, or a swipe on the scene). (v2.14.1: the duʿā for
+  // sleeping moved to the bed in My House: the Teacher does the three Quls)
+  const BT_STEPS = [{ n: 112, tab: 'Ikhlāṣ' }, { n: 113, tab: 'Falaq' }, { n: 114, tab: 'Nās' }];
   // the duʿā for sleeping (al-Bukhārī and Muslim, from al-Barā'; v2.13.5: Allāhumma first, as the user prefers)
   const BT_DUA = { ar: 'اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا', tr: 'Allāhumma bismika amūtu wa aḥyā', en: 'O Allah, in Your name I die and I live.' };
   const BT_AGAIN = ['', 'Once more:', 'One last time:'];
@@ -7947,7 +7971,8 @@
   function bedTrip(into, from) {
     if (document.body.classList.contains('busy')) return;
     stopAudio();
-    const swap = () => (into ? go('bedtime', { step: 0, cnt: BT_STEPS.map(() => 0), wait: false }) : go('map'));
+    // (v2.14.1) back in the Garden: standing at the campfire, a stop of its own
+    const swap = () => (into ? go('bedtime', { step: 0, cnt: BT_STEPS.map(() => 0), wait: false }) : ((spot = inGarden ? 'fire' : ''), go('map')));
     if (reduceMotion) return swap();
     const r = from && from.getBoundingClientRect && from.getBoundingClientRect(),
       x = r && r.width ? r.left + r.width / 2 : innerWidth / 2,
@@ -7964,6 +7989,159 @@
       swap();
       requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('done'))); // (the night lifts over what comes next)
       setTimeout(() => ov.remove(), 1300);
+    }, 1150);
+  }
+  /* ================= MY HOUSE (v2.14.1) =================
+     Past the Hidden Garden's pavilion, through a gate only the explorer and their buddies go through: a cottage in its
+     own garden. Tapped on the map, its door glows and the explorer walks in (and out again, standing by it after).
+     Inside: one long strip of eight rooms (ART.house) joined by doorways, a room on the screen at a time; the arrows walk
+     to the next (the explorer walks there, the house slides by). Everything there can be tapped: some things just move
+     (bubbles pop, the kettle steams, toys hop), the wardrobe opens My Explorer, the journal the Journal, the muṣḥaf on
+     its rehal Read, the picture of My Tree My Tree (Back from each comes back into the house, st.ret), and the places
+     with a golden 🤲 show their duʿā in a card under the bar: going out (the door), getting dressed (the mirror),
+     sleeping or waking up (the bed, by night or by day), going into and out of the bathroom (its door), before and
+     after eating (the table). The lamps are lit at night, and the windows show the sky outside. */
+  let spot = ''; // where the explorer stands in the Garden when not at a stop: 'fire' (after bedtime) or 'home' (by the house)
+  const HOUSE_DUA = {
+    out: [['Going out', 'بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 'Bismillāhi tawakkaltu ʿalallāh, wa lā ḥawla wa lā quwwata illā billāh', 'In the name of Allah, I rely on Allah; there is no power and no strength except with Allah.']],
+    dress: [['Getting dressed', 'الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ', 'Alḥamdu lillāhil-ladhī kasānī hādhā wa razaqanīhi min ghayri ḥawlin minnī wa lā quwwah', 'Praise be to Allah, who dressed me in this and gave it to me, without any power or strength of mine.']],
+    sleep: [['Before sleeping', BT_DUA.ar, BT_DUA.tr, BT_DUA.en]],
+    wake: [['Waking up', 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', 'Alḥamdu lillāhil-ladhī aḥyānā baʿda mā amātanā wa ilayhin-nushūr', 'Praise be to Allah, who gave us life after making us die, and to Him we return.']],
+    eat: [['Before eating', 'بِسْمِ اللَّهِ', 'Bismillāh', 'In the name of Allah.'], ['After eating', 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ', 'Alḥamdu lillāhil-ladhī aṭʿamanī hādhā wa razaqanīhi min ghayri ḥawlin minnī wa lā quwwah', 'Praise be to Allah, who fed me this and gave it to me, without any power or strength of mine.']],
+    bath: [['Going into the bathroom', 'بِسْمِ اللَّهِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ', 'Bismillāh. Allāhumma innī aʿūdhu bika minal-khubuthi wal-khabāʾith', 'In the name of Allah. O Allah, I seek Your protection from all evil and bad things.'], ['Coming out', 'غُفْرَانَكَ', 'Ghufrānak', 'I ask for Your forgiveness.']],
+  };
+  const HOUSE_DUA_AT = { door: 'out', mirror: 'dress', bathdoor: 'bath', table: 'eat' };
+  let houseKept = null; // [key, svg] (the house is a big drawing: drawn again only when the night or the tree changes)
+  function houseSvg(prof, night) {
+    const t = treeArt(treeOpts(prof, treeSeen(prof), night)),
+      key = night + '|' + (treeKept ? treeKept.key : '');
+    if (!houseKept || houseKept[0] !== key) houseKept = [key, ART.house({ night, tree: t })];
+    return houseKept[1];
+  }
+  V.house = () => {
+    const prof = P(),
+      night = isNight(),
+      z = Math.max(0, Math.min(ART.HOUSE.NZ - 1, st.z || 0)),
+      HS = ART.HOUSE;
+    return `<div class="screen hscr${night ? ' night' : ''}" style="--z:${z}">
+    <div class="hs-strip">${houseSvg(prof, night)}</div>
+    <div class="hs-ex"><div class="hs-exin">${explorer({ view: 'front' })}</div></div>
+    <div class="hs-bar"><button class="icon-btn" data-act="hout" aria-label="Go out">${ICON.back}</button><div class="hs-ttl"><b>${HS.ICONS[z]} ${HS.NAMES[z]}</b><small>My House</small></div><span class="hs-tm" aria-hidden="true">${night ? '🌙' : '☀️'}</span></div>
+    <button class="hs-arr l" data-act="hgo" data-d="-1" aria-label="Walk left" ${z ? '' : 'disabled'}>‹</button><button class="hs-arr r" data-act="hgo" data-d="1" aria-label="Walk right" ${z < HS.NZ - 1 ? '' : 'disabled'}>›</button>
+    <div class="hs-dots" aria-hidden="true">${HS.ICONS.map((ic, j) => `<i class="${j === z ? 'on' : ''}">${ic}</i>`).join('')}</div>
+    <div class="hs-dua" role="dialog" hidden></div>
+  </div>`;
+  };
+  // the arrows: the explorer walks to the next room while the house slides by (title, arrows and dots change in place)
+  let houseWalk = 0;
+  function houseGo(d) {
+    const scr = $app.querySelector('.hscr'),
+      HS = ART.HOUSE,
+      z = (st.z || 0) + d;
+    if (!scr || houseWalk || z < 0 || z >= HS.NZ) return;
+    sfx.tap();
+    houseDuaHide();
+    st.z = z;
+    scr.style.setProperty('--z', z);
+    const ex = scr.querySelector('.hs-ex'),
+      svg = ex && ex.querySelector('.ex');
+    if (ex) ex.classList.toggle('left', d < 0);
+    if (svg) svg.classList.add('walk');
+    houseWalk = setTimeout(
+      () => {
+        houseWalk = 0;
+        if (svg) svg.classList.remove('walk');
+        if (ex) ex.classList.remove('left');
+      },
+      reduceMotion ? 0 : 900,
+    );
+    scr.querySelector('.hs-ttl b').textContent = `${HS.ICONS[z]} ${HS.NAMES[z]}`;
+    scr.querySelector('.hs-arr.l').disabled = !z;
+    scr.querySelector('.hs-arr.r').disabled = z >= HS.NZ - 1;
+    scr.querySelectorAll('.hs-dots i').forEach((x, j) => x.classList.toggle('on', j === z));
+  }
+  function houseDuaHide() {
+    const c = $app.querySelector('.hs-dua');
+    if (c) c.hidden = true;
+  }
+  // a duʿā in its card under the bar, its little point toward what was tapped
+  function houseDua(k, el) {
+    const card = $app.querySelector('.hs-dua'),
+      list = HOUSE_DUA[k];
+    if (!card || !list) return;
+    sfx.chime();
+    card.innerHTML = `<button class="hd-x" data-act="hdx" aria-label="Close">✕</button>${list.map(([h, ar, tr, en]) => `<div class="hd-one"><div class="hd-h">🤲 ${h}</div><p class="ar" dir="rtl" lang="ar">${ar}</p><p class="tr">${tr}</p><p class="en">${en}</p></div>`).join('')}${k === 'out' ? '<div class="row"><button class="btn go wide" data-act="hout">🚪 Go out</button></div>' : ''}`;
+    card.hidden = false;
+    card.classList.remove('pop');
+    void card.offsetWidth;
+    card.classList.add('pop');
+    const r = el.getBoundingClientRect(),
+      c = card.getBoundingClientRect();
+    card.style.setProperty('--tx', Math.max(8, Math.min(92, ((r.left + r.width / 2 - c.left) / c.width) * 100)).toFixed(1) + '%');
+  }
+  function houseTap(b) {
+    const k = b.dataset.h,
+      ret = { view: 'house', z: st.z || 0 };
+    if (k === 'bed') return houseDua(isNight() ? 'sleep' : 'wake', b);
+    if (HOUSE_DUA_AT[k]) return houseDua(HOUSE_DUA_AT[k], b);
+    if (k === 'wardrobe') {
+      sfx.tap();
+      return go('bag', { tab: 'hat', ret });
+    }
+    if (k === 'journal') {
+      sfx.tap();
+      return go('journal', { w: inGarden ? GARDEN_W : Math.max(0, worldOf(S[P().at] || S[0])), ret });
+    }
+    if (k === 'mushaf') {
+      sfx.tap();
+      return go('mushaf', { i: Math.max(0, Math.min(S.length - 1, P().at || 0)), p: 0, sel: null, ret });
+    }
+    if (k === 'tree') return openTree(ret);
+    // everything else just moves: bubbles pop (and come back), the kettle puffs steam, the rest give a little hop
+    if (k === 'bubble') {
+      sfx.pop();
+      b.classList.add('popped');
+      setTimeout(() => b.classList.remove('popped'), 5000);
+      return;
+    }
+    (k === 'duck' ? sfx.giggle : k === 'ride' || k === 'toy' ? sfx.hop : k === 'clock' ? sfx.bell : k === 'kettle' || k === 'pot' ? sfx.whoosh : sfx.tap)();
+    b.classList.remove('hbounce', 'hsteam-on');
+    void b.getBoundingClientRect();
+    b.classList.add(k === 'kettle' ? 'hsteam-on' : 'hbounce');
+  }
+  // in and out of the house: its door glows warm, a glow fills the screen and the other side comes up through it
+  function houseTrip(into, el) {
+    if (document.body.classList.contains('busy')) return;
+    sfx.whoosh();
+    houseDuaHide();
+    const swap = () => {
+      if (into) go('house', { z: 0 });
+      else {
+        spot = 'home';
+        inGarden = true;
+        go('map');
+      }
+    };
+    if (reduceMotion) return swap();
+    const r = el && el.getBoundingClientRect(),
+      x = r && r.width ? r.left + r.width / 2 : innerWidth / 2,
+      y = r && r.width ? r.top + r.height * 0.78 : innerHeight / 2;
+    document.body.classList.add('busy');
+    if (into && el) {
+      el.innerHTML = ART.cottage(isNight(), true); // (its door opens on a warm light)
+      el.classList.add('hzoom');
+    }
+    const ov = document.createElement('div');
+    ov.className = 'gtrip htrip ' + (into ? 'in' : 'out');
+    ov.style.setProperty('--gx', x + 'px');
+    ov.style.setProperty('--gy', y + 'px');
+    ov.innerHTML = '<i class="gt-glow"></i>' + [...Array(12).keys()].map((j) => `<b style="--j:${j};--dx:${Math.round((((j * 37) % 12) - 6) * 28)}px;--dy:${Math.round((((j * 53) % 12) - 6) * 36)}px">✦</b>`).join('');
+    document.body.appendChild(ov);
+    setTimeout(() => {
+      document.body.classList.remove('busy');
+      swap();
+      requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('done')));
+      setTimeout(() => ov.remove(), 1200);
     }, 1150);
   }
   V.journal = () => {
@@ -9073,5 +9251,5 @@
   registerOffline();
   if (linkCode) setTimeout(() => openSync(linkCode, `${appURL()}#sync=${linkCode}`), 400);
   if (justUpdated) loadChangelog().then(() => st.view === 'splash' && render());
-  window.__lhq = { starBadges: giveStarBadges, st: () => st, store: () => store, go, player, elder: { strikeFor, blocksOf, WORLD_THROWS, maybe: maybeElder, world: elderWorld, size: testSize, tap: tapElder }, sunDown, journal: JKEYS, countDay, installSteps: showInstallSteps, cleanStore, cleanProfile, syncCtx, openSync, markNow, fabTarget, riddleNow, riddleCount, occasion, treeInfo, hungry: () => treeHungry, treeReset: () => (treeFedAt = 0), critterFor, riddleSet: (k, clue) => riddleOn && ((riddleOn.k = k), (riddleOn.pic = null), clue && (riddleOn.clue = clue)), riddleKey: () => riddleOn && riddleOn.k, riddlePic: () => riddleOn && riddleOn.pic, picAt, bonusSticker: giveBonusSticker, surprise: giveSurprise, levelGift: giveLevelGift, lastKind, garden: (v) => (v != null && (inGarden = !!v), inGarden), gardenGift: giveGardenGift, riddleKeys: (rz) => RIDDLE_SETS(rz).flat(), riddleSets: (rz) => RIDDLE_SETS(rz), pieces: piecesOf, chainNow, prefs: () => prefs, achievements, winnable, mergeInto }; // for testing in the browser console
+  window.__lhq = { starBadges: giveStarBadges, st: () => st, store: () => store, go, player, elder: { strikeFor, blocksOf, WORLD_THROWS, maybe: maybeElder, world: elderWorld, size: testSize, tap: tapElder }, sunDown, journal: JKEYS, countDay, installSteps: showInstallSteps, cleanStore, cleanProfile, syncCtx, openSync, markNow, fabTarget, riddleNow, riddleCount, occasion, treeInfo, hungry: () => treeHungry, treeReset: () => (treeFedAt = 0), critterFor, riddleSet: (k, clue) => riddleOn && ((riddleOn.k = k), (riddleOn.pic = null), clue && (riddleOn.clue = clue)), riddleKey: () => riddleOn && riddleOn.k, riddlePic: () => riddleOn && riddleOn.pic, picAt, spot: () => spot, houseTrip, bonusSticker: giveBonusSticker, surprise: giveSurprise, levelGift: giveLevelGift, lastKind, garden: (v) => (v != null && (inGarden = !!v), inGarden), gardenGift: giveGardenGift, riddleKeys: (rz) => RIDDLE_SETS(rz).flat(), riddleSets: (rz) => RIDDLE_SETS(rz), pieces: piecesOf, chainNow, prefs: () => prefs, achievements, winnable, mergeInto }; // for testing in the browser console
 })();

@@ -12294,3 +12294,350 @@ body.qrblur #bg {
     translate: 5px 0;
   }
 }
+
+/* ---------- v2.14.1: My House. Inside: one long strip of rooms filling the screen's height, a room at a time, the
+   explorer walking from room to room as the strip slides (--z: the room); duʿā cards under the bar; things that move.
+   On the Garden's map: the home garden above the pavilion, the house to tap, the campfire's own stop ---------- */
+body.v-house #bg {
+  display: none;
+}
+.hscr {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  padding: 0;
+  background: #d9a46a;
+  touch-action: pan-y pinch-zoom;
+}
+.hs-strip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  transform: translateX(calc(50vw - (var(--z) + 0.5) * 46.209vh));
+  transform: translateX(calc(50vw - (var(--z) + 0.5) * 46.209dvh));
+  transition: transform 0.9s ease-in-out;
+}
+.hs-strip > svg {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+.hs-ex {
+  position: absolute;
+  left: 50%;
+  bottom: 5.9vh;
+  bottom: 5.9dvh;
+  height: 33.2vh;
+  height: 33.2dvh;
+  aspect-ratio: 186 / 280;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+}
+.hs-ex::before {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 2%;
+  height: 6%;
+  border-radius: 50%;
+  background: rgba(58, 36, 99, 0.22);
+}
+.hs-exin,
+.hs-exin svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: transform 0.2s;
+}
+.hs-ex.left .hs-exin {
+  transform: scaleX(-1);
+}
+.hs-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 0;
+}
+.hs-ttl {
+  flex: 1;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 16px;
+  padding: 4px 10px;
+  box-shadow: 0 3px 0 rgba(43, 35, 64, 0.15);
+  color: #2b2340;
+}
+.hs-ttl b {
+  display: block;
+  font-size: 19px;
+}
+.hs-ttl small {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6b6385;
+}
+.hs-tm {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(43, 35, 64, 0.2);
+}
+.hs-arr {
+  position: absolute;
+  top: 56%;
+  z-index: 8;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 5px 0 rgba(43, 35, 64, 0.3);
+  font: 800 34px/1 'Baloo 2', system-ui, sans-serif;
+  color: #2b2340;
+  padding: 0 0 4px;
+}
+.hs-arr.l {
+  left: max(8px, env(safe-area-inset-left, 0px));
+}
+.hs-arr.r {
+  right: max(8px, env(safe-area-inset-right, 0px));
+}
+.hs-arr:disabled {
+  opacity: 0.35;
+}
+.hs-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 8;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  pointer-events: none;
+}
+.hs-dots i {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  font-style: normal;
+  font-size: 15px;
+  display: grid;
+  place-items: center;
+}
+.hs-dots i.on {
+  background: #fff;
+  box-shadow: 0 0 0 3px #ffb02e;
+}
+.hs-dua {
+  position: absolute;
+  z-index: 9;
+  left: 12px;
+  right: 12px;
+  top: calc(74px + env(safe-area-inset-top, 0px));
+  max-width: 520px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 18px;
+  padding: 8px 14px 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  text-align: center;
+  color: #2b2340;
+}
+.hs-dua[hidden] {
+  display: none;
+}
+.hs-dua::after {
+  content: '';
+  position: absolute;
+  left: var(--tx, 60%);
+  bottom: -11px;
+  margin-left: -11px;
+  border: 11px solid transparent;
+  border-bottom: 0;
+  border-top-color: #fff;
+}
+.hs-dua.pop {
+  animation: hsDuaIn 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+@keyframes hsDuaIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+}
+.hs-dua .hd-x {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: #f1ecf8;
+  font-size: 14px;
+}
+.hs-dua .hd-one + .hd-one {
+  border-top: 1px dashed #e2d8c4;
+  margin-top: 6px;
+  padding-top: 4px;
+}
+.hs-dua .hd-h {
+  font-weight: 800;
+  font-size: 12px;
+  color: #a07a44;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.hs-dua p {
+  margin: 0;
+}
+.hs-dua .ar {
+  font-family: 'Amiri Quran', serif;
+  font-size: 21px;
+  line-height: 1.75;
+}
+.hs-dua .tr {
+  font-style: italic;
+  font-weight: 700;
+  color: #2a7a4e;
+  font-size: 14px;
+}
+.hs-dua .en {
+  font-size: 12.5px;
+  color: #6b6385;
+  font-weight: 600;
+}
+.hs-dua .row {
+  margin-top: 8px;
+}
+/* things to tap: a little hop; bubbles pop; the kettle puffs; the duʿā places glow softly */
+.hsvg .hx,
+.hsvg .hdua {
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.hsvg .hx.hbounce {
+  animation: hxHop 0.5s ease-out;
+}
+@keyframes hxHop {
+  30% {
+    transform: translateY(-5%) scale(1.03, 0.98);
+  }
+  60% {
+    transform: translateY(0) scale(0.98, 1.02);
+  }
+}
+.hsvg .hx.popped {
+  opacity: 0;
+  transform: scale(1.6);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.hsvg .hx[data-h='bubble'] {
+  transform-origin: 50% 50%;
+  transition: opacity 0.6s;
+}
+.hsvg .hsteam {
+  opacity: 0;
+}
+.hsvg .hx.hsteam-on .hsteam {
+  animation: hsSteam 1.6s ease-out;
+}
+@keyframes hsSteam {
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px);
+  }
+}
+.hsvg .hdua {
+  animation: hsDuaGlow 2.4s ease-in-out infinite alternate;
+  transform-origin: 50% 50%;
+}
+@keyframes hsDuaGlow {
+  to {
+    transform: scale(1.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-strip {
+    transition: none;
+  }
+  .hsvg .hdua {
+    animation: none;
+  }
+}
+/* the map: the home garden (drawn into the map), the house (tap it), the campfire's own stop */
+.mhome {
+  position: absolute;
+  pointer-events: none;
+}
+.mhome svg {
+  display: block;
+  overflow: visible;
+}
+.mhouse {
+  position: absolute;
+  width: 232px;
+  height: 246px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  z-index: 2;
+}
+.mhouse svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.mhouse .csmoke {
+  animation: mhSmoke 3.6s ease-in-out infinite;
+}
+@keyframes mhSmoke {
+  50% {
+    transform: translateY(-4px);
+    opacity: 0.7;
+  }
+}
+.mhouse.hzoom {
+  transform: scale(1.25);
+  transition: transform 1s ease-in;
+}
+.mfirestop {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff, #e7e1f4);
+  box-shadow:
+    0 0 0 5px rgba(255, 138, 61, 0.45),
+    0 6px 0 #9c93b8;
+  pointer-events: none;
+}
+.gtrip.htrip .gt-glow {
+  background: radial-gradient(circle, #fffbe8 0%, #ffe7a6 35%, #ffd27a 60%, rgba(255, 210, 122, 0) 72%);
+}
+.gtrip.htrip b {
+  color: #ffd23f;
+}

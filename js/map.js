@@ -23,6 +23,7 @@
   const WGAP = 150; // extra room where one world turns into the next
   const START = 300; // room below the first stop (start meadow)
   const TOP = 680; // room above the last stop: the summit, clear of the horizon at the top of the screen
+  const HOME_H = 420; // (v2.14.1) more room above the Garden's pavilion: My House in its own garden
   const DOT = 30; // distance between the stepping dots of the path
   const EX_FOOT = 33; // the explorer is drawn 72 px wide with its feet at 92/200 of the width
   const BH = 130; // height of the border strip between two worlds (LHQ_ART.BORDER_H)
@@ -86,7 +87,8 @@
       n = S.length,
       W = cfg.worlds;
     const worldOf = (s) => W.findIndex((w) => s.n <= w.from && s.n >= w.to);
-    const H = START + (n - 1) * GAP + (W.length - 1) * WGAP + TOP;
+    const HOME = cfg.home ? HOME_H : 0; // (v2.14.1) the Garden: My House and its garden above the pavilion
+    const H = START + (n - 1) * GAP + (W.length - 1) * WGAP + TOP + HOME;
     const cx = width / 2,
       amp = Math.min(width * 0.25, 150);
     const nodes = S.map((s, i) => {
@@ -97,7 +99,7 @@
       return { i, wi, x: cx + swing, y: H - yb };
     });
     const startPt = { x: cx - amp * 0.2, y: H - 70 };
-    const summit = { x: cx, y: 410 };
+    const summit = { x: cx, y: 410 + HOME };
     const path = spline([startPt, ...nodes, summit]);
     nodes.forEach((nd) => {
       let best = 0,
@@ -164,7 +166,7 @@
     let raf = 0,
       walking = null,
       alive = true;
-    const exState = { s: 0, i: cfg.current, face: 1 };
+    const exState = { s: 0, i: cfg.current, face: 1, spot: cfg.spot || '' }; // (v2.14.1) spot: standing by the campfire or the house
 
     function pal(wi) {
       const w = ART.WORLDS[aw(wi)];
@@ -262,6 +264,7 @@
       // (v2.13.0) the bedtime campfire beside the pavilion: scenery keeps clear of it
       const fireAt = cfg.bedfire ? { x: L.summit.x - szS * 0.6, y: L.summit.y + 60 } : null;
       if (fireAt) boxes.push({ x0: fireAt.x - 44, x1: fireAt.x + 44, y0: fireAt.y - 70, y1: fireAt.y + 16 });
+      if (cfg.home) boxes.push({ x0: -1e4, x1: 1e4, y0: -1e4, y1: homeT() + 12 }); // (v2.14.1) the home garden: nothing else grows there
       const exAt = exPos();
       boxes.push(boxOf(exAt.x, exAt.y, 72, 108));
       // each stop's campfire burns on its outer side once the sūrah is memorized: scenery keeps clear of that spot
@@ -385,7 +388,14 @@
       if (fireAt) {
         const fx = fireAt.x,
           fy = fireAt.y;
+        html.push(`<span class="mfirestop" data-x="${fx.toFixed(1)}" data-y="${fy.toFixed(1)}" style="left:${(fx - 46).toFixed(1)}px;top:${(fy - 44).toFixed(1)}px" aria-hidden="true"></span>`); // (v2.14.1) the campfire is a stop: its own round platform
         html.push(`<button class="mbedfire${cfg.bedfire.lit ? ' lit' : ''}" data-act="bedtime" data-x="${fx.toFixed(1)}" data-y="${fy.toFixed(1)}" style="left:${(fx - 28).toFixed(1)}px;top:${(fy - 52).toFixed(1)}px" aria-label="The bedtime campfire">${cfg.bedfire.svg}</button>`);
+      }
+      // (v2.14.1) My House: its garden past a gate above the pavilion, and the house itself (tap it to go in)
+      if (cfg.home) {
+        const T = homeT();
+        html.push(`<div class="mhome" data-x="${L.cx.toFixed(1)}" data-y="${(T - 220).toFixed(1)}" style="left:0;top:${(T - 470).toFixed(1)}px;width:${width}px;height:500px" aria-hidden="true">${ART.homeYard(L.cx, T, width, cfg.night)}</div>`);
+        html.push(`<button class="mhouse" data-act="house" data-x="${L.cx.toFixed(1)}" data-y="${(T - 316).toFixed(1)}" style="left:${(L.cx - 116).toFixed(1)}px;top:${(T - 532).toFixed(1)}px" aria-label="My House">${ART.cottage(cfg.night)}</button>`);
       }
       if (gateAt)
         html.push(
@@ -460,7 +470,16 @@
     }
 
     /* where the explorer stands: just beside the current stop */
+    // (v2.14.1) the Garden's pavilion (its top, T), its bedtime campfire, and where the explorer stands by them
+    const szTop = () => Math.min(width * 0.6, 260);
+    const homeT = () => L.summit.y + 60 - szTop() * 1.1;
+    function spotPt(k) {
+      if (k === 'fire') return { x: L.summit.x - szTop() * 0.6 + 46, y: L.summit.y + 70 };
+      if (k === 'home') return { x: L.cx + 46, y: homeT() - 296 };
+      return null;
+    }
     function exPos() {
+      if (exState.spot && spotPt(exState.spot)) return spotPt(exState.spot);
       const nd = L.nodes[exState.i];
       if (!nd) return pointAt(L.path, exState.s);
       const side = nd.x > L.cx ? -1 : 1;
@@ -634,6 +653,8 @@
     function walkTo(gIdx, done) {
       const i = li(gIdx);
       if (walking) return;
+      const fromSpot = !!exState.spot;
+      exState.spot = ''; // (v2.14.1) off from the campfire or the house: back onto the path
       const ex = items.find((it) => it.ex);
       const target = L.nodes[i];
       if (!ex || !target || reduceMotion) {
@@ -672,7 +693,7 @@
         requestAnimationFrame(step);
       };
       const line = (a, b) => (e) => ({ x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e });
-      if (i === exState.i) {
+      if (i === exState.i && !fromSpot) {
         // already here: just step onto the stop
         stroll(420, line({ x: ex.x, y: ex.y }, inside), finish);
         return;
@@ -765,7 +786,8 @@
     build();
     drawRail();
     root.parentNode.insertBefore(hzEl, root); // under the map's top bar
-    focusNode(cfg.focus != null ? cfg.focus : cfg.current, false);
+    if (exState.spot && spotPt(exState.spot)) scrollTo(0, Math.max(0, mapTop() + spotPt(exState.spot).y - innerHeight * 0.55));
+    else focusNode(cfg.focus != null ? cfg.focus : cfg.current, false);
     kick();
 
     return {

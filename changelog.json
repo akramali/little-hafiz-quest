@@ -1,7 +1,11 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.14.0",
+ "latest": "2.14.1",
  "versions": [
+  { "v": "2.14.1", "notes": [
+   "My House, past the Garden's pavilion: rooms to explore and everyday duʿās",
+   "Bedtime by the campfire: the three Quls"
+  ] },
   { "v": "2.14.0", "notes": [
    "New riddles: which sūrah is this picture from?",
    "No limit on riddles a day, a gift for every 7",
