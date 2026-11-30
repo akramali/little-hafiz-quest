@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.14.10';
+  const VERSION = '2.14.11';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8071,7 +8071,7 @@
   };
   const HOUSE_DUA_AT = { door: 'out', mat: 'in', wardrobe: 'clothes', mirror: 'mirror', bmirror: 'mirror', bathdoor: 'bath', table: 'eat' };
   // what each kind of thing sounds like when it moves
-  const HOUSE_SND = { flow: 'splash', scrub: 'rustle', hop: 'hop', nudge: 'tap', sway: 'rustle', wiggle: 'rustle', swing: 'whoosh', lampswing: 'bell', bob: 'hop', slide: 'tap', open: 'open', squish: 'boop', fly: 'whoosh', drive: 'drum', roll: 'hop', pop: 'pop', steam: 'whoosh', drip: 'splash', splash: 'splash', glow: 'chime', clock: 'bell' };
+  const HOUSE_SND = { doors: 'open', flow: 'splash', scrub: 'rustle', hop: 'hop', nudge: 'tap', sway: 'rustle', wiggle: 'rustle', swing: 'whoosh', lampswing: 'bell', bob: 'hop', slide: 'tap', open: 'open', squish: 'boop', fly: 'whoosh', drive: 'drum', roll: 'hop', pop: 'pop', steam: 'whoosh', drip: 'splash', splash: 'splash', glow: 'chime', clock: 'bell' };
   let houseKept = null; // [key, svg] (the house is a big drawing: drawn again only when the night or the tree changes)
   // (v2.14.9) asleep in bed (this explorer, on this phone); comfy clothes for bed: the ones every explorer starts with
   const houseAsleep = () => !!store && prefs.asleep.includes(P().id);
@@ -8217,7 +8217,7 @@
     }
     const svg = ex.querySelector('.ex');
     const doors = [...scr.querySelectorAll('.hdoor')].filter((d) => (from - +d.dataset.door) * (x - +d.dataset.door) <= 0 || Math.abs(x - +d.dataset.door) < 60);
-    doors.forEach((d) => d.classList.add('open', x > from ? 'open-r' : 'open-l'));
+    doors.forEach((d) => (d.classList.remove('closing', 'open-r', 'open-l'), d.classList.add('open', x > from ? 'open-r' : 'open-l')));
     if (dist > 2 && svg) svg.classList.add('walk');
     ex.style.transition = 'none';
     ex.style.setProperty('--ex', from);
@@ -8229,7 +8229,11 @@
     houseWalkT = setTimeout(() => {
       houseWalkT = 0;
       if (svg) svg.classList.remove('walk');
-      scr.querySelectorAll('.hdoor.open:not(.stay)').forEach((d) => Math.abs(x - +d.dataset.door) > 60 && d.classList.remove('open', 'open-r', 'open-l'));
+      scr.querySelectorAll('.hdoor.open:not(.stay):not(.closing)').forEach((d) => {
+        if (Math.abs(x - +d.dataset.door) <= 60) return;
+        d.classList.add('closing'); // (v2.14.11: it swings shut, as it swung open)
+        setTimeout(() => d.classList.contains('closing') && d.classList.remove('open', 'open-r', 'open-l', 'closing'), reduceMotion ? 0 : 340);
+      });
       houseLabel();
       houseLightsShow();
       if (then && st.view === 'house') then();
@@ -8279,10 +8283,12 @@
       houseLights[z] = !houseLights[z];
       sfx.tap();
       houseLightsShow();
-    } else if (fx === 'open' || fx === 'slide') {
-      // (v2.14.8) a door or a drawer: open (what's inside shows), and shut again with another tap
+    } else if (fx === 'open' || fx === 'slide' || fx === 'doors') {
+      // (v2.14.8) a door or a drawer: open (what's inside shows), and shut again with another tap (v2.14.11: the
+      // wardrobe's doors too: open at first, shut with a tap)
       (sfx[HOUSE_SND[fx]] || sfx.tap)();
-      b.classList.toggle('isopen');
+      if (fx === 'doors') b.classList.add('tog'), b.classList.toggle('shut');
+      else b.classList.toggle('isopen');
     } else if (fx === 'eat') {
       sfx.tap();
     } else if (!HOUSE_DUA_AT[k] && !['journal', 'mushaf', 'tree'].includes(k) && k !== 'bed') {

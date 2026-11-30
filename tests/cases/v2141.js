@@ -54,6 +54,8 @@
   const hat = d.querySelector('.hsvg [data-h=hat]');
   await click(hat, 120);
   ok('a hat in the wardrobe hops at once', hat.classList.contains('fx-hop'));
+  const wd = await tap('.hsvg [data-h=wdoor]', 500);
+  ok('the wardrobe’s doors shut with a tap and open with another (v2.14.11)', wd.classList.contains('shut') && (await click(wd, 500), !wd.classList.contains('shut')));
   // the wardrobe: the duʿā for wearing clothes, then Get dressed: My Explorer, and Back into the house
   await tap('.hsvg .hdua[data-h=wardrobe]', 900);
   ok('the wardrobe: the duʿā for wearing clothes, with 👕 Get dressed', !!card() && /Wearing clothes/.test(card().textContent) && !!card().querySelector('[data-act=hbag]'));

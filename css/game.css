@@ -12511,6 +12511,7 @@ body.v-house #bg {
   font-family: 'Amiri Quran', serif;
   font-size: 21px;
   line-height: 1.75;
+  margin-bottom: 8px;
 }
 .hs-dua .tr {
   font-style: italic;
@@ -13320,5 +13321,47 @@ body.v-house #bg {
   }
   70% {
     transform: translateY(2px) scale(0.96);
+  }
+}
+
+/* ---- v2.14.11 (2026-11-30): My House: the wardrobe's doors open and shut; the doors between rooms swing shut gently ---- */
+.hsvg .hx[data-fx='doors'] .wd-shut {
+  display: none;
+}
+.hsvg .hx[data-fx='doors'].shut .wd-shut {
+  display: inline;
+}
+.hsvg .hx[data-fx='doors'].shut .wd-open {
+  display: none;
+}
+.hsvg .hx[data-fx='doors'] .wd-shut,
+.hsvg .hx[data-fx='doors'] .wd-open {
+  transform-box: fill-box;
+}
+.hsvg .hx[data-fx='doors'] .wd-l {
+  transform-origin: 0% 50%;
+}
+.hsvg .hx[data-fx='doors'] .wd-r {
+  transform-origin: 100% 50%;
+}
+.hsvg .hx[data-fx='doors'].tog.shut .wd-shut {
+  animation: hdSwing 0.35s ease-out;
+}
+.hsvg .hx[data-fx='doors'].tog:not(.shut) .wd-open {
+  animation: hsIn 0.35s ease-out;
+}
+.hsvg .hdoor.closing .hd-face {
+  animation: hdShut 0.34s ease-in forwards;
+}
+@keyframes hdShut {
+  to {
+    transform: scaleX(0.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hsvg .hx[data-fx='doors'] .wd-shut,
+  .hsvg .hx[data-fx='doors'] .wd-open,
+  .hsvg .hdoor.closing .hd-face {
+    animation: none !important;
   }
 }

@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.14.10 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.14.11 (2026-11-30) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -221,6 +221,11 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   name (the scene dims). The duʿā for lying down (Allāhumma bismika amūtu wa aḥyā, `BT_DUA`) is the bed's in My House
   since v2.14.1 (it was bedtime's last step, v2.13.1–v2.14.0). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
+- **Wardrobe doors, gentler doors (v2.14.11):** the wardrobe's doors are one thing to tap (`[data-h=wdoor]`,
+  `data-fx="doors"`): open at first (`.wd-open`, as before), a tap shuts them (`.shut`: two panelled doors over the
+  front, `.wd-shut`, swinging in), another opens them. The doors between rooms swing shut as they swung open
+  (`.hdoor.closing`, `hdShut`, then the classes go). The standing mirror is wider (rx 88). The duʿā card has more room
+  under the Arabic. The dining room's sideboard has a shelf and a floor inside each cupboard (things stand on them).
 - **Softer light, the bathroom, sticks upright (v2.14.10):** a room's light (`.hrlit`: the warm pool, the cones, the
   glows) is drawn behind the furniture (the `<!--HLIT-->` place after the walls and floor; only `.hrdark`, the night's
   dimness, stays on top) and softer (`hroom`, `hcone`, opacity .35 by day, .8 at night). The stick stand shows each
