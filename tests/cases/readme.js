@@ -9,6 +9,8 @@
     prog, items: ['kufi', 'green-vest', 'trail-boots', 'little-backpack', 'ladybug-buddy', 'explorer-cap', 'rain-boots', 'leaf-cape'], stickers: ['star', 'moon', 'rainbow'], badge: 'star', pending: [], lost: [], made: true, at: 8, daily: '2099-01-01', time: 12310, stime };
   localStorage.setItem('lhq2', JSON.stringify({ v: 2, cur: p.id, profiles: [p], prefs: { theme: 'light', sfx: false } }));
   const { w, d, L, idx } = await openGame();
+  w.__bedtime = false; // (daytime pictures, whatever the clock says)
+  w.__occasion = '';
   const prof = L.store().profiles[0];
   // own everything already earned, with nothing waiting in the gift box
   prof.items = [...new Set([...prof.items, ...prof.pending.filter((g) => g.k === 'i').map((g) => g.id)])];
@@ -64,6 +66,16 @@
   } else if (shot === 'elder') {
     prof.prog[100] = full(2);
     L.go('elder', { i: idx(100), p: 0, qs: [{ k: 2, kind: 'next', cut: 0, throw: 'sand' }, { k: 4, kind: 'next', cut: 0, throw: 'water' }, { k: 6, kind: 'next', cut: 0, throw: 'sand' }], q: 1, marks: [true], hurt: false, fallen: [], phase: 'ask', anytime: false, rematch: false, result: null, ack: '' });
+  }
+  else if (shot === 'house' || shot === 'kitchen' || shot === 'sleep') {
+    // (v2.14.9) My House: the hall (the newest sticks in their stand, bags on hooks); the kitchen, the fridge and a
+    // cupboard open; asleep in bed
+    prof.items.push('crystal-staff', 'star-staff', 'reading-satchel', 'book-pouch');
+    if (shot === 'sleep') L.prefs().asleep = [prof.id];
+    L.garden(true);
+    L.go('house', { x: { house: 360, kitchen: 4380, sleep: 2770 }[shot], face: 1 });
+    await wait(1200);
+    if (shot === 'kitchen') d.querySelectorAll('.hsvg [data-h=fridge]')[1].classList.add('isopen'), d.querySelector('.hsvg [data-h=cupboard][data-hinge=r]').classList.add('isopen');
   }
   await wait(shot === 'summit' ? 9000 : 1500);
   done();

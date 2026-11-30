@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.14.8';
+  const VERSION = '2.14.9';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -215,6 +215,7 @@
     tajweed: false, // (v2.13.0) tajwīd colours on the Arabic
     pzrtl: false, // Picture Puzzle from right to left
     wordmean: false, // the meaning of each word (Word Steps, the muṣḥaf)
+    asleep: [], // (v2.14.9) the explorers asleep in bed in My House (on this phone; reopening the game finds them there)
   };
   const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5]; // (v2.8.4: 1.25× in, 0.25× out, too slow; v2.9.0: 2× out)
   const CHAINS = [1, 3, 4, 5]; // Look & Repeat: chain the āyāt after every new one, or every 3, 4 or 5
@@ -447,6 +448,7 @@
     if (o.chainSet === true && CHAINS.includes(o.chain)) Object.assign(out, { chain: o.chain, chainSet: true });
     else if (o.slow === true) out.speed = 0.75; // "slower recitation" (80%) before v2.5.2
     if (typeof o.reciter === 'string' && /^[a-z0-9-]{2,32}$/.test(o.reciter)) out.reciter = o.reciter;
+    out.asleep = Array.isArray(o.asleep) ? o.asleep.filter((id) => typeof id === 'string' && id.length < 40).slice(0, MAX_EXPLORERS) : [];
     return out;
   }
   function cleanStore(o) {
@@ -4937,11 +4939,13 @@
           go('create', { first: true });
           break;
         }
+        // (v2.14.9) asleep in My House: the game goes on from there (in bed, to wake up)
+        const to = () => (houseAsleep() ? ((inGarden = true), go('house', { x: ART.HOUSE.BED.x + ART.HOUSE.BED.len / 2, face: 1 })) : go('map'));
         const sp = $app.querySelector('.splash');
         if (sp && !reduceMotion) {
           sp.classList.add('leaving');
-          setTimeout(() => go('map'), 520);
-        } else go('map');
+          setTimeout(to, 520);
+        } else to();
         break;
       }
       case 'home': {
@@ -5332,10 +5336,34 @@
         houseTrip(true, b);
         break;
       case 'hout':
+        houseSleep(false); // (going out wakes them)
         houseTrip(false);
         break;
       case 'hgo':
-        houseGo(+b.dataset.d);
+        if (houseAsleep()) houseDua('wake', $app.querySelector('.hs-ex'));
+        else houseGo(+b.dataset.d);
+        break;
+      case 'hsleep':
+        // (v2.14.9) to bed: comfy clothes, under the quilt, eyes shut; the bedroom's light off
+        sfx.chime();
+        houseDuaHide();
+        houseSleep(true);
+        if (!houseLights) houseLights = ART.HOUSE.NAMES.map((_, j) => houseLit(j));
+        houseLights[3] = false;
+        render();
+        break;
+      case 'hwake':
+        sfx.chime();
+        houseDuaHide();
+        houseSleep(false);
+        st.x = ART.HOUSE.BED.x + ART.HOUSE.BED.len / 2;
+        st.face = 1;
+        if (houseLights && isNight()) houseLights[3] = true;
+        render();
+        break;
+      case 'hwakeq':
+        sfx.tap();
+        houseDua('wake', b);
         break;
       case 'hbag':
         // (v2.14.4) from the wardrobe's duʿā: My Explorer, and Back into the house there
@@ -8045,6 +8073,36 @@
   // what each kind of thing sounds like when it moves
   const HOUSE_SND = { hop: 'hop', nudge: 'tap', sway: 'rustle', wiggle: 'rustle', swing: 'whoosh', lampswing: 'bell', bob: 'hop', slide: 'tap', open: 'open', squish: 'boop', fly: 'whoosh', drive: 'drum', roll: 'hop', pop: 'pop', steam: 'whoosh', drip: 'splash', splash: 'splash', glow: 'chime', clock: 'bell' };
   let houseKept = null; // [key, svg] (the house is a big drawing: drawn again only when the night or the tree changes)
+  // (v2.14.9) asleep in bed (this explorer, on this phone); comfy clothes for bed (a nightcap unless in a hijab)
+  const houseAsleep = () => !!store && prefs.asleep.includes(P().id);
+  function houseSleep(on) {
+    const id = P().id;
+    if (on === houseAsleep()) return;
+    prefs.asleep = on ? [...prefs.asleep, id] : prefs.asleep.filter((x) => x !== id);
+    save();
+  }
+  function sleepWear(prof) {
+    const o = Object.assign({}, drawnOutfit(prof), pinned(prof));
+    return Object.assign(o, { top: 'striped-tee', pants: 'joggers', shoes: 'basic-shoes', hat: o.hijab ? 'none' : 'beanie', glasses: 'none', bag: 'none', stick: 'none', shield: 'none', cape: 'none', watch: 'none', pet: 'none' });
+  }
+  // (v2.14.9) a fruit eaten off the table: gone into the explorer (a munch, a smile), back on the table a few seconds later
+  function houseEat(b) {
+    if (b.classList.contains('eaten') || houseAsleep()) return;
+    const ex = $app.querySelector('.hs-ex');
+    sfx.boop();
+    b.classList.add('eaten');
+    if (ex) {
+      ex.classList.remove('munch');
+      void ex.offsetWidth;
+      ex.classList.add('munch');
+      const y = document.createElement('div');
+      y.className = 'hs-yum';
+      y.textContent = '😋';
+      ex.appendChild(y);
+      setTimeout(() => (y.remove(), ex.classList.remove('munch')), 1500);
+    }
+    setTimeout(() => b.classList.remove('eaten'), 5000);
+  }
   // (v2.14.8) the lights, room by room: each room's switch (on at night, off by day, until switched; only while in the house)
   let houseLights = null;
   const houseLit = (z) => (houseLights ? houseLights[z] : isNight());
@@ -8074,7 +8132,11 @@
       z = houseRoom(x);
     st.x = x;
     return `<div class="screen hscr${night ? ' night' : ''}">
-    <div class="hs-view"><div class="hs-strip">${houseSvg(prof, night)}<div class="hs-ex${st.face < 0 ? ' left' : ''}" style="--ex:${x}"><div class="hs-exin">${explorer({ view: 'front' })}</div></div></div></div>
+    <div class="hs-view"><div class="hs-strip">${houseSvg(prof, night)}${
+      houseAsleep()
+        ? `<div class="hs-ex asleep" data-act="hwakeq" role="button" aria-label="Wake up" style="--ex:${HS.BED.x + 117}"><div class="hs-exin">${ART.explorer(prof.look, sleepWear(prof), { view: 'front', mood: 'sleep' })}</div></div>${ART.houseQuilt()}<div class="hs-zzz" style="--zx:${HS.BED.x + 118};--zy:${HS.BED.top - 236}"><i>z</i><i>z</i><i>Z</i></div>`
+        : `<div class="hs-ex${st.face < 0 ? ' left' : ''}" style="--ex:${x}"><div class="hs-exin">${explorer({ view: 'front' })}</div></div>`
+    }</div></div>
     <div class="hs-bar"><button class="icon-btn" data-act="hout" aria-label="Go out">${ICON.back}</button><div class="hs-ttl"><b>${HS.ICONS[z]} ${HS.NAMES[z]}</b><small>My House</small></div><span class="hs-sp"></span></div>
     <button class="hs-arr l" data-act="hgo" data-d="-1" aria-label="Walk left">‹</button><button class="hs-arr r" data-act="hgo" data-d="1" aria-label="Walk right">›</button>
     <div class="hs-dots" aria-hidden="true">${HS.ICONS.map((ic, j) => `<i class="${j === z ? 'on' : ''}">${ic}</i>`).join('')}</div>
@@ -8191,7 +8253,8 @@
       list = HOUSE_DUA[k];
     if (!card || !list) return;
     sfx.chime();
-    const go2 = k === 'out' ? '<div class="row"><button class="btn go wide" data-act="hout">🚪 Go out</button></div>' : k === 'clothes' ? '<div class="row"><button class="btn go wide" data-act="hbag">👕 Get dressed</button></div>' : '';
+    const btn = { out: ['hout', '🚪 Go out'], clothes: ['hbag', '👕 Get dressed'], sleep: ['hsleep', '😴 Go to sleep'], wake: ['hwake', '☀️ Wake up'] }[k],
+      go2 = btn ? `<div class="row"><button class="btn go wide" data-act="${btn[0]}">${btn[1]}</button></div>` : '';
     card.innerHTML = `<button class="hd-x" data-act="hdx" aria-label="Close">✕</button>${list.map(([h, ar, tr, en]) => `<div class="hd-one"><div class="hd-h">🤲 ${h}</div><p class="ar" dir="rtl" lang="ar">${ar}</p>${prefs.translit ? `<p class="tr">${tr}</p>` : ''}<p class="en">${en}</p></div>`).join('')}${go2}`;
     card.hidden = false;
     card.classList.remove('pop');
@@ -8220,6 +8283,8 @@
       // (v2.14.8) a door or a drawer: open (what's inside shows), and shut again with another tap
       (sfx[HOUSE_SND[fx]] || sfx.tap)();
       b.classList.toggle('isopen');
+    } else if (fx === 'eat') {
+      sfx.tap();
     } else if (!HOUSE_DUA_AT[k] && !['journal', 'mushaf', 'tree'].includes(k) && k !== 'bed') {
       (sfx[HOUSE_SND[fx]] || sfx.tap)();
       if (fx === 'pop') {
@@ -8239,13 +8304,16 @@
       ox = (r.left + r.width / 2 - strip.getBoundingClientRect().left) / k2,
       to = Math.abs(ox - st.x) < 70 ? st.x : ox > st.x ? ox - 64 : ox + 64;
     const ret = () => ({ view: 'house', x: st.x, face: st.face });
-    houseWalkTo(to, () => {
-      if (k === 'bed') return houseDua(isNight() ? 'sleep' : 'wake', b);
+    const then = () => {
+      if (fx === 'eat') return houseEat(b);
+      if (k === 'bed') return houseDua(houseAsleep() ? 'wake' : 'sleep', b);
       if (HOUSE_DUA_AT[k]) return houseDua(HOUSE_DUA_AT[k], b);
       if (k === 'journal') return go('journal', { w: inGarden ? GARDEN_W : Math.max(0, worldOf(S[P().at] || S[0])), ret: ret() });
       if (k === 'mushaf') return go('mushaf', { i: Math.max(0, Math.min(S.length - 1, P().at || 0)), p: 0, sel: null, ret: ret() });
       if (k === 'tree') return openTree(ret());
-    });
+    };
+    if (houseAsleep()) then(); // (asleep: nobody walks)
+    else houseWalkTo(to, then);
   }
   // in and out of the house: its door glows warm, a glow fills the screen and the other side comes up through it
   function houseTrip(into, el) {

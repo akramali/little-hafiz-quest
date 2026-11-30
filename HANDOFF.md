@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.14.8 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.14.9 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -221,6 +221,18 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   name (the scene dims). The duʿā for lying down (Allāhumma bismika amūtu wa aḥyā, `BT_DUA`) is the bed's in My House
   since v2.14.1 (it was bedtime's last step, v2.13.1–v2.14.0). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
+- **Asleep in bed; fruit to eat (v2.14.9):** the bed's duʿā goes by whether the explorer is in bed, not the time of
+  day: awake, before sleeping with 😴 Go to sleep (`hsleep`); asleep, waking up with ☀️ Wake up (`hwake`). Going to
+  sleep: `prefs.asleep` (explorer ids asleep, on this phone: a device setting in `cleanPrefs`, not a profile field, so
+  not in backups or sync) gets their id and the bedroom's light goes off; `V.house` then draws them lying in bed
+  (`.hs-ex.asleep`: rotated, head on the pillow; `ART.explorer(..., { mood: 'sleep' })`: eyes shut; `sleepWear`: a
+  striped top, joggers, a bobble-hat nightcap unless in a hijab, nothing carried), `ART.houseQuilt()` over them
+  (`HOUSE.BED`: the bed's place), little z's (`.hs-zzz`). Asleep, nobody walks: the arrows and a tap on the sleeper
+  (`hwakeq`) show the waking duʿā; other taps still work where they are. **Reopening the game**: Continue
+  (`begin`) goes straight into My House, in bed (`houseAsleep()`). Going out (`hout`) wakes them. **Fruit**: the dining
+  table's fruit and dates and the kitchen bowl's (`[data-h=fruit][data-fx=eat]`): the explorer walks over, it's eaten
+  (`houseEat`: `.eaten`, a munch, a 😋), back 5 seconds later. README: three house screenshots (`readme.js` shots
+  `house`, `kitchen`, `sleep`; README shots are taken by day, `__bedtime = false`). Tests: `v2149` (map area).
 - **My House in detail (v2.14.8):** `ART.house(o)` redrawn with more detail throughout (all in one function, shared
   helpers): `wood` (grain along its length, a lit edge, `sheen`: lit top, shaded foot), `panel`/`inset` (raised panels,
   lit top-left, shaded bottom-right), `pull`/`vpull`/`knob`, `tleg` (turned legs), windows (`windowC`: moulded casing,

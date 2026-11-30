@@ -13150,3 +13150,129 @@ body.v-house #bg {
     animation: none !important;
   }
 }
+
+/* ---- v2.14.9 (2026-11-29): My House: asleep in bed (and awake again); fruit to eat ---- */
+.hscr .hs-ex.asleep {
+  bottom: calc(94px * var(--hk, 1));
+  transform: translateX(-50%) rotate(-90deg);
+  pointer-events: auto;
+  cursor: pointer;
+  animation: hsIn 0.6s ease-out;
+}
+.hscr .hs-ex.asleep::before {
+  display: none;
+}
+.hs-strip .hs-quilt.lhq-art {
+  position: absolute;
+  left: calc(var(--qx) * var(--hk, 1) * 1px);
+  top: calc(var(--qy) * var(--hk, 1) * 1px);
+  width: calc(var(--qw) * var(--hk, 1) * 1px);
+  height: calc(var(--qh) * var(--hk, 1) * 1px);
+  z-index: 4;
+  pointer-events: none;
+  animation: hsIn 0.6s ease-out;
+}
+.hs-zzz {
+  position: absolute;
+  left: calc(var(--zx) * var(--hk, 1) * 1px);
+  top: calc(var(--zy) * var(--hk, 1) * 1px);
+  z-index: 5;
+  pointer-events: none;
+  font: 800 calc(30px * var(--hk, 1)) 'Baloo 2', sans-serif;
+  color: #6b63a8;
+  text-shadow: 0 2px 0 #fff;
+}
+.hs-zzz i {
+  position: absolute;
+  font-style: normal;
+  opacity: 0;
+  animation: hsZ 3s ease-out infinite;
+}
+.hs-zzz i:nth-child(2) {
+  animation-delay: 1s;
+  font-size: 1.25em;
+}
+.hs-zzz i:nth-child(3) {
+  animation-delay: 2s;
+  font-size: 1.5em;
+}
+@keyframes hsZ {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(40px * var(--hk, 1)), calc(-90px * var(--hk, 1)));
+  }
+}
+@keyframes hsIn {
+  from {
+    opacity: 0;
+  }
+}
+.hsvg .hx[data-fx='eat'] {
+  transform-origin: 50% 50%;
+  transition:
+    opacity 0.6s,
+    transform 0.4s ease-out;
+}
+.hsvg .hx.eaten {
+  opacity: 0;
+  transform: translateY(-26px) scale(0.3);
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.3s ease-in;
+}
+.hs-ex.munch .hs-exin svg {
+  animation: hsMunch 0.25s ease-in-out 4;
+}
+@keyframes hsMunch {
+  50% {
+    transform: translateY(-3px) scale(1.02, 0.98);
+  }
+}
+.hs-yum {
+  position: absolute;
+  left: 50%;
+  top: -10%;
+  font-size: calc(40px * var(--hk, 1));
+  animation: hsYum 1.4s ease-out forwards;
+}
+@keyframes hsYum {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -8px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -20px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-zzz i,
+  .hs-ex.munch .hs-exin svg {
+    animation: none;
+  }
+  .hs-zzz i {
+    opacity: 1;
+  }
+  .hs-zzz i:nth-child(2) {
+    transform: translate(16px, -36px);
+  }
+  .hs-zzz i:nth-child(3) {
+    transform: translate(34px, -76px);
+  }
+}

@@ -1,7 +1,11 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.14.8",
+ "latest": "2.14.9",
  "versions": [
+  { "v": "2.14.9", "notes": [
+   "My House: put your explorer to bed, wake them up next time",
+   "Eat fruit off the table"
+  ] },
   { "v": "2.14.8", "notes": [
    "My House: more detail; the fridge and cupboards open",
    "A light switch in every room",

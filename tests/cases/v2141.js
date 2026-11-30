@@ -82,7 +82,7 @@
   ok('the picture of My Tree opens My Tree; Back: the bedroom', L.st().view === 'tree' && (await tap('.bar [data-act=back]', 600), L.st().view === 'house' && Math.abs(L.st().x - 2870) < 260));
   L.prefs().theme = 'light';
   await tap('.hsvg .hdua[data-h=bed]', 1000);
-  ok('the bed by day: waking up', /Waking up/.test(card().textContent));
+  ok('the bed (awake, by day too): before sleeping, with 😴 Go to sleep (v2.14.9: sleeping or waking by whether they are in bed)', /Before sleeping/.test(card().textContent) && !!card().querySelector('[data-act=hsleep]'));
   ok('…by day the lights are off; the bedroom’s own switch turns on its lights only (v2.14.8: a switch in each room, none in the bar)', !d.querySelector('.hsvg .hrlit[data-z="3"].on') && (await tap('.hsvg .hsw[data-z="3"]', 300), !!d.querySelector('.hsvg .hrlit[data-z="3"].on') && !d.querySelector('.hsvg .hrlit[data-z="2"].on') && !d.querySelector('[data-act=hlight]')));
   L.prefs().theme = 'dim';
   L.go('house', { x: 2870, face: 1 });

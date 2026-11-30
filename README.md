@@ -57,6 +57,16 @@ recite on their own.
     <td align="center">Fill the journal</td>
     <td align="center">Solve the riddle</td>
   </tr>
+  <tr>
+    <td align="center"><img src="screenshots/house.png" width="200" alt="My House: the front door, a clock, a light switch, and the explorer's walking sticks standing in a stand"></td>
+    <td align="center"><img src="screenshots/kitchen.png" width="200" alt="The kitchen: the fridge open with milk, juice, cheese, eggs and vegetables on its shelves, a cupboard open with jars, spices and fruit"></td>
+    <td align="center"><img src="screenshots/sleep.png" width="200" alt="The bedroom: the explorer asleep in bed in a nightcap under a patchwork quilt, little z's floating up"></td>
+  </tr>
+  <tr>
+    <td align="center">Walk through your house</td>
+    <td align="center">Open the fridge</td>
+    <td align="center">Sleep and wake up</td>
+  </tr>
 </table>
 
 > [!IMPORTANT]
@@ -69,11 +79,11 @@ recite on their own.
 - **World 8, the Hidden Garden:** a gate by the summit leads to Al-Fātiḥah, Āyat al-Kursī, the end of Al-Baqarah, Al-Kahf 1–10, Al-Mulk and Al-Wāqiʿah, with lanterns on the tree and treasures of its own.
 - **Four steps per sūrah:** 👀 Look & Repeat and Word Steps to learn, then 🐸 Stepping Stones and 🧩 Picture Puzzle to review.
 - **Pictures** for every āyah, plus simple meanings, word meanings, transliteration and tajwīd colours (optional).
-- **Bedtime by the campfire:** after sunset in the Hidden Garden, the Teacher and your explorer say the four Quls (three times each) and the duʿā for sleeping.
+- **Bedtime by the campfire:** in the Hidden Garden, the Teacher and your explorer say Āyat al-Kursī, Āmanar-Rasūl and the three Quls.
 - **Campfires** beside memorized sūrahs burn down over three weeks (roaring, strong, steady, low, embers, out).
   Low ones glow on the map, your Teacher comes to test the cold ones, and practising lights them up again.
 - **A journal to fill:** a book of the animals and things to find on the map and in the āyāt's pictures; tap one to add it.
-- **My House:** past the Hidden Garden's pavilion, a home of eight rooms to walk through, with everyday duʿās (coming home, going out, clothes, the mirror, sleeping, waking, eating, the bathroom) and lots to tap.
+- **My House:** past the Hidden Garden's pavilion, a home of eight rooms to walk through, with everyday duʿās (coming home, going out, clothes, the mirror, sleeping, waking, eating, the bathroom). Put your explorer to bed and wake them up next time, eat fruit off the table, open the fridge and cupboards, switch the lights on room by room.
 - **Little daily extras:** riddles from your Teacher (some ask which sūrah an āyah's picture is from), My Tree that grows with every āyah and sūrah (your buddies
   live around it), and garlands and stickers for Ramadan, Eid and Jumuʿah.
 - **Daily streaks** (🏃 days on the trail, a little gift every 7 days in a row), and a welcome from your Teacher, who hands each new explorer their walking stick.

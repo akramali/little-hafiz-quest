@@ -294,6 +294,14 @@
     EF(63, y, rx, n(rx * 0.68), dark ? '#e0607a' : '#ff7f9a', 0.62) + EF(121, y, rx, n(rx * 0.68), dark ? '#e0607a' : '#ff7f9a', 0.62) + CF(n(60 - rx * 0.1), n(y - rx * 0.22), 1.7, '#fff', 0.75) + CF(n(118 - rx * 0.1), n(y - rx * 0.22), 1.7, '#fff', 0.75);
   function face(sk, mood, girl) {
     const dark = sk === SKIN[3] || sk === SKIN[4];
+    if (mood === 'sleep')
+      // (v2.14.9) asleep: eyes shut (two soft arcs, lashes for a girl), calm brows, a little round mouth
+      return (
+        L('M68 105.5Q75 103.5 82 105.5', INK, 2.2) + L('M102 105.5Q109 103.5 116 105.5', INK, 2.2) +
+        L('M68.5 117Q75 122.5 81.5 117M102.5 117Q109 122.5 115.5 117', INK, 2.8) + (girl ? L('M68.5 117L65 119M115.5 117L119 119', INK, 2.2) : '') +
+        (girl ? rosy(131, 8.4, dark) : cheeks(63, 131, 121, 131, 7.6, dark ? '#e0607a' : '#ff8fa3')) +
+        E(92, 134, 3.6, 3, '#c0506a', sw(1.8))
+      );
     if (mood === 'sad')
       // worried brows, a wobbly frown, a little sweat drop and a smudge on the cheek
       return (
@@ -3386,7 +3394,7 @@
     opts = opts || {};
     const back = opts.view === 'back',
       extra = String(opts.cls || '').replace(/[^\w -]/g, '');
-    const mood = opts.mood === 'sad' || opts.mood === 'shine' ? opts.mood : '';
+    const mood = opts.mood === 'sad' || opts.mood === 'shine' || opts.mood === 'sleep' ? opts.mood : '';
     return '<svg class="ex lhq-art ex-' + (back ? 'back' : 'front') + (opts.walk ? ' walk' : '') + (opts.sit ? ' ex-sit' : '') + (mood ? ' ex-' + mood : '') + (extra ? ' ' + extra : '') + '" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
       explorerInner(look, outfit, back, mood, !!opts.sit) + '</svg>';
   }
@@ -5316,7 +5324,7 @@
      groups with data-act="hx" and data-h (their key); the ones with a duʿā carry a small golden 🤲 (class hdua).
      cottage(night, glow): the house from outside. homeYard(cx, T, width, night): its garden, past a gate above the
      pavilion (T: the pavilion's top), only for the explorer and their buddies. */
-  const HOUSE = { ZW: 820, NZ: 8, W: 6560, H: 844, NAMES: ['Front door', 'Wardrobe', 'Study', 'Bedroom', 'Bathroom', 'Kitchen', 'Dining room', 'Play corner'], ICONS: ['🚪', '👕', '📖', '🛏️', '🛁', '🍳', '🍽️', '🧸'] };
+  const HOUSE = { ZW: 820, NZ: 8, W: 6560, H: 844, BED: { x: 2656, top: 632, len: 470 }, NAMES: ['Front door', 'Wardrobe', 'Study', 'Bedroom', 'Bathroom', 'Kitchen', 'Dining room', 'Play corner'], ICONS: ['🚪', '👕', '📖', '🛏️', '🛁', '🍳', '🍽️', '🧸'] };
   function house(o) {
     o = o || {};
     const night = !!o.night,
@@ -5461,7 +5469,7 @@
     const sticks = (o.sticks || []).slice(0, 4),
       bags = (o.bags || []).slice(0, 4),
       SC = 476;
-    g += `${sticks.map((id, j) => hx('stick', `<g transform="rotate(${n(36 + (j - (sticks.length - 1) / 2) * 8)} ${SC} ${FB - 90})">${nest(item(id), SC - 70, FB - 290, 140, 260)}</g>`, 'hop')).join('')}
+    g += `${sticks.map((id, j) => hx('stick', `<g transform="rotate(${n(-40 + (j - (sticks.length - 1) / 2) * 8)} ${SC} ${FB - 90})">${nest(item(id), SC - 32, FB - 290, 140, 260)}</g>`, 'hop')).join('')}
       ${shadow(SC, FB + 2, 44, 6)}${wood(SC - 36, FB - 128, 72, 128, '#8a5a35', 8)}${El(SC, FB - 128, 36, 7, '#5a3a24', ' stroke-width="2.4"')}${[FB - 116, FB - 28].map((y) => R(SC - 40, y, 80, 10, '#e0b84a', 3, ' stroke-width="2"') + Ln(`M${SC - 36} ${y + 3} H${SC + 36}`, '#fff3c4', 1.6)).join('')}
       ${wood(540, 420, 252, 18, '#a8703f', 4)}${[576, 636, 696, 756].map((hk, j) => `${Ln(`M${hk} 438 v12 q0 10 10 10`, '#e0a21f', 4.4)}${Ci(hk, 432, 4, '#e0b84a', ' stroke-width="1.6"')}${bags[j] ? hx('bag', nest(item(bags[j]), hk - 48, 446, 96, 120), 'swing') : j === bags.length ? hx('coat', nest(item('traveller-jacket'), hk - 58, 448, 116, 150), 'swing') : ''}`).join('')}
       ${shadow(666, FB + 2, 128)}${wood(540, FB - 108, 252, 22, '#c98d4e', 5)}${wood(552, FB - 44, 228, 14, '#a8703f', 3)}${leg(546, FB - 86, 86)}${leg(774, FB - 86, 86)}${[0, 1, 2].map((k) => Ln(`M${620 + k * 50} ${FB - 86} V${FB - 44}`, '#a8703f', 5)).join('')}
@@ -5533,7 +5541,7 @@
         ${R(BX + 10, BT, BL - 22, 46, '#fffaf0', 12)}${Ln(`M${BX + 20} ${BT + 23} H${BX + BL - 22}`, '#e6dccb', 2, ' stroke-dasharray="6 5"')}${sheen(BX + 10, BT, BL - 22, 46, 12)}`, 'glow')}
       ${hx('pillow', pillow(BX + 22, BT - 44, 120, 54, '#ffffff', '#ff8fbf'), 'squish')}
       ${hx('bed', `${Pa(`M${BX + 146} ${BT - 12} Q${BX + 300} ${BT - 28} ${BX + BL - 14} ${BT - 10} V${BT + 74} Q${BX + 300} ${BT + 86} ${BX + 136} ${BT + 74}Z`, '#7c5cf0')}${[...Array(14).keys()].map((k) => RF(BX + 152 + (k % 7) * 44, BT - 4 + Math.floor(k / 7) * 38, 40, 34, ['#9b82ff', '#ff8fbf', '#ffd23f', '#7fd8ff', '#9b82ff'][(k + Math.floor(k / 7)) % 5], 4, 0.85)).join('')}${[...Array(14).keys()].map((k) => R(BX + 152 + (k % 7) * 44, BT - 4 + Math.floor(k / 7) * 38, 40, 34, 'none', 4, ' stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"')).join('')}<path d="M${BX + 146} ${BT - 12} Q${BX + 300} ${BT - 28} ${BX + BL - 14} ${BT - 10} V${BT + 74} Q${BX + 300} ${BT + 86} ${BX + 136} ${BT + 74}Z" fill="url(#hsheen)"/>${Pa(`M${BX + 136} ${BT - 12} H${BX + 176} V${BT + 74} H${BX + 136}Z`, '#fffaf0', ' stroke-width="2.4"')}${Ln(`M${BX + 146} ${BT - 4} V${BT + 66}`, '#e6dccb', 2)}`, 'glow')}
-      ${emo('teddy', BX + 226, BT - 14, '🧸', 46, 'squish')}${duaMark('bed', BX + 240, BT - 130)}
+      ${emo('teddy', BX + 226, BT - 14, '🧸', 46, 'squish')}${duaMark('bed', BX + 74, BT - 178)}
       ${shadow(X3 + 102, FB + 2, 62, 7)}${wood(X3 + 44, FB - 132, 118, 114, '#c98d4e', 6)}${drawer(X3 + 52, FB - 124, 102, 46, '#c98d4e', Tx(X3 + 90, FB - 124, '📕', 18))}${drawer(X3 + 52, FB - 72, 102, 46, '#c98d4e', Tx(X3 + 110, FB - 72, '🔦', 18))}${tleg(X3 + 56, FB - 18, 18)}${tleg(X3 + 150, FB - 18, 18)}
       ${hx('bedlamp', `${Pa(`M${X3 + 90} ${FB - 132} Q${X3 + 78} ${FB - 150} ${X3 + 92} ${FB - 168} H${X3 + 114} Q${X3 + 128} ${FB - 150} ${X3 + 116} ${FB - 132}Z`, '#7fc8ff', ' stroke-width="2.4"')}<path d="M${X3 + 90} ${FB - 132} Q${X3 + 78} ${FB - 150} ${X3 + 92} ${FB - 168} H${X3 + 114} Q${X3 + 128} ${FB - 150} ${X3 + 116} ${FB - 132}Z" fill="url(#hsheenx)"/>${Ln(`M${X3 + 103} ${FB - 168} V${FB - 180}`, INK, 3)}${Pa(`M${X3 + 72} ${FB - 178} L${X3 + 84} ${FB - 228} H${X3 + 122} L${X3 + 134} ${FB - 178}Z`, '#ffd6a0')}${Ln([0, 1, 2, 3, 4].map((k) => `M${X3 + 80 + k * 12} ${FB - 180} L${X3 + 88 + k * 7.5} ${FB - 226}`).join(' '), dk('#ffd6a0', 0.15), 1.4)}<path d="M${X3 + 72} ${FB - 178} L${X3 + 84} ${FB - 228} H${X3 + 122} L${X3 + 134} ${FB - 178}Z" fill="url(#hsheenx)"/>`, 'glow')}`;
     LIGHTS.push([X3 + 103, FB - 200, 44], ...bulbs.map(([x, y]) => [x, y, 14]));
@@ -5585,7 +5593,7 @@
       ${R(X5 + 568, KT - 10, 186, 12, '#2b2b38', 4)}${[610, 712].map((x) => `<ellipse cx="${X5 + x}" cy="${KT - 8}" rx="26" ry="3.8" fill="none" stroke="#ef4b4b" stroke-width="2" opacity="${night ? 0.9 : 0.6}"/>`).join('')}
       ${hx('pot', `${Pa(`M${X5 + 578} ${KT - 10} V${KT - 56} Q${X5 + 578} ${KT - 64} ${X5 + 586} ${KT - 64} H${X5 + 638} Q${X5 + 646} ${KT - 64} ${X5 + 646} ${KT - 56} V${KT - 10}Z`, '#c0634a')}<path d="M${X5 + 578} ${KT - 10} V${KT - 56} Q${X5 + 578} ${KT - 64} ${X5 + 586} ${KT - 64} H${X5 + 638} Q${X5 + 646} ${KT - 64} ${X5 + 646} ${KT - 56} V${KT - 10}Z" fill="url(#hsheenx)"/>${El(X5 + 612, KT - 64, 36, 7, '#d9725a', ' stroke-width="2.4"')}${Ln(`M${X5 + 566} ${KT - 48} H${X5 + 578} M${X5 + 646} ${KT - 48} H${X5 + 658}`, INK, 5)}${Ci(X5 + 612, KT - 74, 5.5, '#2b2b38', ' stroke-width="2"')}<g class="hsteam">${[0, 1].map((j) => Ln(`M${X5 + 602 + j * 18} ${KT - 84} q-6 -14 0 -28`, '#c9d2e3', 4)).join('')}</g>`, 'steam')}
       ${hx('kettle', `${Pa(`M${X5 + 690} ${KT - 10} Q${X5 + 684} ${KT - 58} ${X5 + 714} ${KT - 62} Q${X5 + 744} ${KT - 58} ${X5 + 738} ${KT - 10}Z`, '#3fbcd8')}<path d="M${X5 + 690} ${KT - 10} Q${X5 + 684} ${KT - 58} ${X5 + 714} ${KT - 62} Q${X5 + 744} ${KT - 58} ${X5 + 738} ${KT - 10}Z" fill="url(#hsheenx)"/>${Ln(`M${X5 + 694} ${KT - 48} Q${X5 + 714} ${KT - 78} ${X5 + 734} ${KT - 48}`, INK, 3.4)}${Ln(`M${X5 + 738} ${KT - 30} L${X5 + 756} ${KT - 46}`, INK, 4.4)}${Ci(X5 + 714, KT - 64, 4, '#2b2b38', ' stroke-width="1.6"')}<g class="hsteam">${[0, 1, 2].map((j) => Ln(`M${X5 + 758 + j * 7} ${KT - 52} q-6 -14 0 -28`, '#c9d2e3', 4)).join('')}</g>`, 'steam')}
-      ${hx('fruit', `${Pa(`M${X5 + 300} ${KT - 6} Q${X5 + 340} ${KT + 6} ${X5 + 380} ${KT - 6} Z`, '#c98d4e', ' stroke-width="2.4"')}${Tx(X5 + 322, KT - 10, '🍎', 26)}${Tx(X5 + 346, KT - 12, '🍊', 26)}${Tx(X5 + 362, KT - 24, '🍌', 26)}`, 'hop')}${pendant(X5 + 420, 190)}`;
+      ${hx('bowl', Pa(`M${X5 + 300} ${KT - 6} Q${X5 + 340} ${KT + 6} ${X5 + 380} ${KT - 6} Z`, '#c98d4e', ' stroke-width="2.4"'), 'hop')}${[[362, 24, '🍌'], [322, 10, '🍎'], [346, 12, '🍊']].map(([x, y, e]) => emo('fruit', X5 + x, KT - y, e, 26, 'eat')).join('')}${pendant(X5 + 420, 190)}`;
     LIGHTS.push([X5 + 652, KT + 132, 30]);
     // 6 · the dining room: a sideboard (its doors open: plates and glasses) with a teapot and a plant; the Kaʿbah
     // picture; the table (before and after eating): a cloth, plates of food, a glass of milk, dates; chairs at its ends
@@ -5598,8 +5606,8 @@
       ${tleg(X6 + 96, FB - 26, 26)}${tleg(X6 + 284, FB - 26, 26)}${emo('teapot', X6 + 132, FB - 196, '🫖', 44, 'hop')}${emo('plant', X6 + 250, FB - 196, '🪴', 50, 'sway')}
       ${hx('chair', chair(X6 + 348, 1), 'nudge')}${hx('chair', chair(X6 + 758, -1), 'nudge')}
       ${shadow(X6 + 552, FB + 2, 200, 9)}${hx('table', `${wood(X6 + 380, TB, 344, 18, '#c98d4e', 6)}${Pa(`M${X6 + 386} ${TB - 2} H${X6 + 718} L${X6 + 712} ${TB + 60} ${[...Array(12).keys()].map((k) => `Q${n(X6 + 712 - (k + 0.5) * 27)} ${TB + 74} ${n(X6 + 712 - (k + 1) * 27)} ${TB + 60}`).join(' ')} Z`, '#fffaf0', ' stroke-width="2.4"')}${Ln([0, 1, 2, 3].map((k) => `M${X6 + 430 + k * 80} ${TB + 4} q6 26 0 52`).join(' '), '#e6dccb', 2)}${[...Array(15).keys()].map((k) => `<path d="M${X6 + 396 + k * 21} ${TB + 44} l8 9 l8 -9z" fill="#ef4b4b"/>`).join('')}${RF(X6 + 470, TB - 3, 164, 8, '#3fae6a', 2, 0.8)}${tleg(X6 + 402, TB + 62, FB - TB - 62)}${tleg(X6 + 702, TB + 62, FB - TB - 62)}`, 'glow')}
-      ${hx('plate', `${El(X6 + 552, TB - 8, 56, 12, '#fff')}${El(X6 + 552, TB - 10, 46, 7, '#f4f4f8', ' stroke-width="1.6"')}${Tx(X6 + 528, TB - 14, '🍎', 28)}${Tx(X6 + 554, TB - 16, '🍇', 28)}${Tx(X6 + 580, TB - 14, '🍌', 28)}`, 'hop')}
-      ${hx('plate', `${El(X6 + 436, TB - 4, 40, 10, '#fff', ' stroke-width="2.4"')}${Tx(X6 + 436, TB - 10, '🍲', 32)}`, 'hop')}${hx('plate', `${El(X6 + 668, TB - 4, 40, 10, '#fff', ' stroke-width="2.4"')}${Tx(X6 + 668, TB - 10, '🫓', 30)}`, 'hop')}${emo('dates', X6 + 618, TB - 6, '🌴', 24, 'hop')}${emo('milk', X6 + 486, TB - 6, '🥛', 28, 'hop')}
+      ${hx('plate', `${El(X6 + 552, TB - 8, 56, 12, '#fff')}${El(X6 + 552, TB - 10, 46, 7, '#f4f4f8', ' stroke-width="1.6"')}`, 'hop')}${[[528, 14, '🍎'], [554, 16, '🍇'], [580, 14, '🍌']].map(([x, y, e]) => emo('fruit', X6 + x, TB - y, e, 28, 'eat')).join('')}
+      ${hx('plate', `${El(X6 + 436, TB - 4, 40, 10, '#fff', ' stroke-width="2.4"')}${Tx(X6 + 436, TB - 10, '🍲', 32)}`, 'hop')}${hx('plate', `${El(X6 + 668, TB - 4, 40, 10, '#fff', ' stroke-width="2.4"')}${Tx(X6 + 668, TB - 10, '🫓', 30)}`, 'hop')}${emo('fruit', X6 + 618, TB - 6, '🌴', 24, 'eat')}${emo('milk', X6 + 486, TB - 6, '🥛', 28, 'hop')}
       ${duaMark('table', X6 + 552, TB - 76)}${pendant(X6 + 552, 380)}`;
     // 7 · the play corner: a teepee with bunting, a window, shelves of toys, the toy buddies (they drive, fly and launch), a plane on a string, a rug
     const X7 = ZW * 7,
@@ -5633,6 +5641,21 @@
       g += `<rect class="hrdark" data-z="${i}" x="${i * ZW}" y="0" width="${ZW}" height="${H}" fill="#1a1442" pointer-events="none"/><g class="hrlit" data-z="${i}" pointer-events="none"><ellipse cx="${i * ZW + ZW / 2}" cy="${FL - 200}" rx="${ZW * 0.6}" ry="420" fill="url(#hroom)"/>${lamps.map(([x, y]) => `<path d="M${x - 34} ${y + 4} L${x - 170} ${FF} H${x + 170} L${x + 34} ${y + 4}Z" fill="url(#hcone)"/><ellipse cx="${x}" cy="${y + 6}" rx="74" ry="58" fill="url(#hglow)"/>`).join('')}${lights.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r * 1.7}" ry="${r * 1.5}" fill="url(#hglow)"/>`).join('')}</g>`;
     }
     return `<svg class="lhq-art hsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" font-family="'Baloo 2',sans-serif"><defs>${defs}</defs>${g}</svg>`;
+  }
+  // (v2.14.9) the quilt over the explorer asleep in bed: drawn over them (the house's own quilt is under them), puffed
+  // up where they lie, the same patchwork, a folded-back top edge
+  function houseQuilt() {
+    const { x: BX, top: BT, len: BL } = HOUSE.BED,
+      x0 = BX + 100,
+      y0 = BT - 150,
+      w = BL - 100,
+      h = 240,
+      d = `M${BX + 112} ${BT - 6} C${BX + 116} ${BT - 70} ${BX + 150} ${BT - 132} ${BX + 214} ${BT - 130} C${BX + 274} ${BT - 128} ${BX + 296} ${BT - 70} ${BX + 336} ${BT - 32} C${BX + 366} ${BT - 14} ${BX + 420} ${BT - 14} ${BX + BL - 14} ${BT - 10} V${BT + 74} Q${BX + 300} ${BT + 86} ${BX + 116} ${BT + 74} Z`,
+      edge = `M${BX + 112} ${BT - 6} C${BX + 116} ${BT - 70} ${BX + 150} ${BT - 132} ${BX + 214} ${BT - 130}`,
+      cols = ['#9b82ff', '#ff8fbf', '#ffd23f', '#7fd8ff'];
+    let patches = '';
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 9; c++) patches += `<rect x="${BX + 120 + c * 40}" y="${BT - 140 + r * 38}" width="36" height="34" rx="4" fill="${cols[(r + c) % 4]}" opacity=".85"/><rect x="${BX + 120 + c * 40}" y="${BT - 140 + r * 38}" width="36" height="34" rx="4" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+    return `<svg class="hs-quilt lhq-art" viewBox="${x0} ${y0} ${w} ${h}" style="--qx:${x0};--qy:${y0};--qw:${w};--qh:${h}" aria-hidden="true"><defs><clipPath id="hqclip"><path d="${d}"/></clipPath><linearGradient id="hqshade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a2463" stop-opacity=".2"/></linearGradient></defs><path d="${d}" fill="#7c5cf0"/><g clip-path="url(#hqclip)">${patches}<rect x="${BX + 100}" y="${BT - 160}" width="${BL}" height="250" fill="url(#hqshade)"/></g><path d="${d}" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="${edge}" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="${edge}" fill="none" stroke="#fffaf0" stroke-width="15" stroke-linecap="round"/><path d="${edge}" fill="none" stroke="#c9bfa8" stroke-width="1.6" stroke-dasharray="5 5"/></svg>`;
   }
   // the house from outside: a stone base, half-timbering, a shingled roof with a round window, a brick chimney, shuttered windows with flower boxes, a porch with lanterns and steps, ivy
   function cottage(night, glow) {
@@ -5713,6 +5736,7 @@
   window.LHQ_ART = {
     defs,
     house, // (v2.14.1) My House: the inside, its outside, its garden
+    houseQuilt,
     HOUSE,
     cottage,
     homeYard,
