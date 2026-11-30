@@ -21,12 +21,13 @@
   const house = d.querySelector('.mhouse'), pav = d.querySelector('.msummit'), yard = d.querySelector('.mhome');
   ok('the Garden: My House in its garden above the pavilion; the campfire as it was (no circle)', !!house && !!yard && house.getBoundingClientRect().bottom < pav.getBoundingClientRect().top && !!d.querySelector('.mbedfire') && !d.querySelector('.mfirestop'));
   ok('…its garden drawn with the Garden’s own things, each to tap', yard.querySelectorAll('svg > g.yx').length >= 18, yard.querySelectorAll('.yx').length);
-  const yx = yard.querySelector('.yx[data-fx=wiggle]');
+  const yx = yard.querySelector('.yx[data-fx=sway]');
   yx.scrollIntoView({ block: 'center' });
   await click(yx, 150);
-  ok('…tapped, a tree wiggles', yx.classList.contains('fx-wiggle'));
+  ok('…tapped, a tree sways gently', yx.classList.contains('fx-sway'));
   ok('the Garden’s fountain flows, its birdhouse’s bird peeps out, its lamps are lit', /lhq-flow/.test(w.LHQ_ART.props['garden-fountain']) && /lhq-bpeek/.test(w.LHQ_ART.props['garden-birdhouse']) && /lhq-lglow/.test(w.LHQ_ART.props['garden-lamp']) && w.getComputedStyle(yard.querySelector('.lhq-flow')).animationName !== 'none');
   // 2. in: the door glows; inside at the front door, the duʿā for coming home
+  prof.items.push('crystal-staff', 'book-pouch', 'reading-satchel');
   house.scrollIntoView({ block: 'center' });
   await wait(300);
   house.click();
@@ -34,6 +35,8 @@
   ok('tapping the house: its door glows, a warm glow fills the screen', !!d.querySelector('.gtrip.htrip.in') && /#ffd36a/.test(house.innerHTML));
   await wait(2000);
   ok('…inside, at the front door: the duʿā for coming home', L.st().view === 'house' && /Front door/.test(d.querySelector('.hs-ttl').textContent) && !!card() && /Coming home/.test(card().textContent) && /وَلَجْنَا/.test(card().textContent));
+  const newest = (slot) => [...prof.items].reverse().filter((id) => (w.LHQ_ART.ITEMS.find((it) => it.id === id) || {}).slot === slot).slice(0, 4).length;
+  ok('by the front door: the newest sticks in a stand, the newest bags on hooks (v2.14.8)', d.querySelectorAll('.hsvg [data-h=stick]').length === newest('stick') && newest('stick') >= 1 && d.querySelectorAll('.hsvg [data-h=bag]').length === newest('bag') && newest('bag') >= 2, newest('stick') + ' sticks, ' + newest('bag') + ' bags');
   // a tap outside the card closes it
   await click(d.querySelector('.hs-ttl'), 150);
   ok('a tap outside the duʿā card closes it', !card());
@@ -64,7 +67,7 @@
   ok('the mirror: the duʿā for looking in the mirror, no transliteration (switched off)', /Looking in the mirror/.test(card().textContent) && /حَسَّنْتَ/.test(card().textContent) && !card().querySelector('.tr'));
   L.prefs().translit = true;
   // 5. the study: the journal (a real tap lands on it), the muṣḥaf
-  L.go('house', { x: 2050, face: 1 });
+  L.go('house', { x: 1880, face: 1 });
   await wait(700);
   const j = d.querySelector('.hsvg [data-h=journal]'), jr = j.getBoundingClientRect(), under = d.elementFromPoint(jr.left + jr.width / 2, jr.top + jr.height / 2);
   ok('the journal on the desk is what a finger lands on', !!under && !!under.closest('[data-h=journal]'), under && under.tagName);
@@ -80,13 +83,13 @@
   L.prefs().theme = 'light';
   await tap('.hsvg .hdua[data-h=bed]', 1000);
   ok('the bed by day: waking up', /Waking up/.test(card().textContent));
-  ok('…by day the lights are off, the switch turns them on', !d.querySelector('.hscr.lit') && (await tap('[data-act=hlight]', 200), !!d.querySelector('.hscr.lit')));
+  ok('…by day the lights are off; the bedroom’s own switch turns on its lights only (v2.14.8: a switch in each room, none in the bar)', !d.querySelector('.hsvg .hrlit[data-z="3"].on') && (await tap('.hsvg .hsw[data-z="3"]', 300), !!d.querySelector('.hsvg .hrlit[data-z="3"].on') && !d.querySelector('.hsvg .hrlit[data-z="2"].on') && !d.querySelector('[data-act=hlight]')));
   L.prefs().theme = 'dim';
   L.go('house', { x: 2870, face: 1 });
   await wait(700);
   await tap('.hsvg .hdua[data-h=bed]', 1000);
-  ok('…by night: before sleeping (Allāhumma bismika), the lights on', /Before sleeping/.test(card().textContent) && /Allāhumma bismika/.test(card().textContent) && !!d.querySelector('.hscr.night.lit'));
-  ok('…the night lights small and soft (no big beams)', !d.querySelector('.hsvg [fill="url(#hbeam)"]') && d.querySelectorAll('.hsvg .hlights ellipse').length > 15);
+  ok('…by night: before sleeping (Allāhumma bismika), the lights on', /Before sleeping/.test(card().textContent) && /Allāhumma bismika/.test(card().textContent) && !!d.querySelector('.hscr.night .hsvg .hrlit[data-z="3"].on'));
+  ok('…the night lights small and soft (no big beams)', !d.querySelector('.hsvg [fill="url(#hbeam)"]') && d.querySelectorAll('.hsvg .hrlit ellipse').length > 15);
   L.prefs().theme = 'light';
   // 7. the bathroom's doors: shut, open as the explorer walks through, shut again behind
   L.go('house', { x: 2870, face: 1 });
@@ -94,7 +97,7 @@
   const door = d.querySelector('.hdoor[data-door="3280"]');
   ok('the bathroom door is shut', !!door && !door.classList.contains('open'));
   await tap('.hs-arr.r', 300);
-  ok('…walking through, it swings open', door.classList.contains('open'));
+  ok('…walking through, it swings open, flat against the bathroom side (v2.14.8: thin walls, the door edge on when shut)', door.classList.contains('open-r') && !!door.querySelector('.hd-edge') && w.getComputedStyle(door.querySelector('.hd-face.hd-r')).display !== 'none');
   await wait(1800);
   ok('…the bathroom: going in and coming out, at its door', (await tap('.hsvg .hdua[data-h=bathdoor]', 1200), /Going into the bathroom/.test(card().textContent) && /Ghufrānak/.test(card().textContent)));
   const bub = await tap('.hsvg [data-h=bubble]', 150);
@@ -105,11 +108,15 @@
   L.go('house', { x: 4510, face: 1 });
   await wait(700);
   const fr = await tap('.hsvg [data-h=fridge]', 150), ket = await tap('.hsvg [data-h=kettle]', 150);
-  ok('the fridge opens, the kettle steams', fr.classList.contains('fx-open') && ket.classList.contains('fx-steam'));
+  ok('the fridge opens (and stays open: food inside), the kettle steams', fr.classList.contains('isopen') && ket.classList.contains('fx-steam') && d.querySelectorAll('.hsvg [data-h=food]').length >= 12);
+  await click(fr, 150);
+  ok('…tapped again, it shuts', !fr.classList.contains('isopen'));
+  const cb = await tap('.hsvg [data-h=cupboard]', 150), dr = await tap('.hsvg [data-h=drawer]', 150);
+  ok('a cupboard opens (plates, cups inside), a drawer pulls out', cb.classList.contains('isopen') && dr.classList.contains('isopen'));
   L.go('house', { x: 5330, face: 1 });
   await wait(700);
   const plate = await tap('.hsvg [data-h=plate]', 150);
-  ok('a plate spins', plate.classList.contains('fx-spin'));
+  ok('a plate hops a little (no spinning food, v2.14.8)', plate.classList.contains('fx-hop') && !d.querySelector('.hsvg [data-fx=spin], .hsvg [data-fx=flip], .hsvg [data-fx=wiggle]'));
   await tap('.hsvg .hdua[data-h=table]', 1200);
   ok('the table: before eating and after', /Before eating/.test(card().textContent) && /After eating/.test(card().textContent));
   L.go('house', { x: 6150, face: 1 });

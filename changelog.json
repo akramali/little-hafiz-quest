@@ -1,7 +1,12 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.14.7",
+ "latest": "2.14.8",
  "versions": [
+  { "v": "2.14.8", "notes": [
+   "My House: more detail; the fridge and cupboards open",
+   "A light switch in every room",
+   "Your newest sticks and bags by the front door"
+  ] },
   { "v": "2.14.7", "notes": [
    "My House: redrawn life-size, with roomier rooms",
    "Small visual tweaks"

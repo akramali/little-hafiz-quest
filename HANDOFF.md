@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.14.7 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.14.8 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -221,10 +221,32 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   name (the scene dims). The duʿā for lying down (Allāhumma bismika amūtu wa aḥyā, `BT_DUA`) is the bed's in My House
   since v2.14.1 (it was bedtime's last step, v2.13.1–v2.14.0). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
+- **My House in detail (v2.14.8):** `ART.house(o)` redrawn with more detail throughout (all in one function, shared
+  helpers): `wood` (grain along its length, a lit edge, `sheen`: lit top, shaded foot), `panel`/`inset` (raised panels,
+  lit top-left, shaded bottom-right), `pull`/`vpull`/`knob`, `tleg` (turned legs), windows (`windowC`: moulded casing,
+  sky with hills, reflections, glazing bars, sill on brackets, brass rod and rings, pleated curtains with tie-backs;
+  no `cur`: a valance), `frame`, `plant`, `rugR`, `shelf`, `books`. **Walls** (option D, chosen from mockups): thin, cut
+  through (`wall(x)`): solid dark above a lintel; below, the door, shut, seen edge on; `houseWalkTo` opens the doors it
+  passes with `.open` + `.open-r`/`.open-l` (the way the explorer walks): the door then lies flat against the wall on
+  that side, face on (`.hd-face.hd-r`/`.hd-l`), and shuts behind them. **Ceiling** higher (`CE` 70: the upstairs'
+  floor cut through and a cornice, behind the title); the title box smaller. **Things that open** (`data-fx="open"`,
+  `data-hinge="l|r"`; drawers `"slide"` with `.hdin`, their inside): a tap toggles `.isopen` (stays open; tap again to
+  shut): the fridge (freezer and fridge doors; food on its shelves, each `[data-h=food]` hops), kitchen cupboards (plates,
+  cups, jars, pots), the sideboard, drawers (desk, bedside, kitchen). An oven under the hob lights up. **Movements**
+  made sensible: no spin/flip/wiggle in the house (food hops; furniture `nudge`s; plants, curtains, the teepee `sway`;
+  hanging things `swing` gently; the yo-yo `bob`s; the tub `splash`es drops; the plane on its string swings); the home
+  garden likewise (trees and flowers sway, the bench nudges, the fountain glows). **Lights**: no 💡 in the bar; a switch
+  in each room (`[data-h=switch][data-z]`, `.hsw`): `houseLights` (per room; null = on at night, off by day, until
+  switched; reset on going in), `houseLightsShow` sets `.on` on everything with `data-z` (`.hrdark`, a room's night
+  dimness; `.hrlit`, its warm pool of light, a cone under each hanging lamp, glows at its little lights; the lamps'
+  shades and bulbs; the switch's rocker); at night the explorer is dimmed in an unlit room. **By the front door**: the
+  explorer's newest sticks (up to 4, `o.sticks`) in a stand and newest bags (up to 4, `o.bags`) on hooks, a coat on the
+  next free hook (`houseSvg` passes them; its cache key includes them). **The Garden's fountain**: its water arcs into
+  the dish and from the dish into the basin (it flowed into the air), in its art and its moving overlay (`lhq-flow`).
 - **My House to scale (v2.14.7):** redrawn like a side-scrolling game's cut-away house, at real proportions: about 230
   house units to a metre (the explorer, a child, 280 tall). Rooms 820 wide (`HOUSE.ZW`; `W` 6560, `H` 844 as before);
   a shallow floor (the back wall's foot `FL` 740, things stand at `FB` 760, the explorer at the front, `FF` 814); a
-  2.5 m ceiling (`CE` 160) under the upstairs' floor, cut through (joists; the foot of the upstairs' wall above it,
+  2.5 m ceiling (`CE` 160; 70 since v2.14.8) under the upstairs' floor, cut through (joists; the foot of the upstairs' wall above it,
   ready for a second floor); doors 2 m (the front door 460 high; the doorways between rooms 466); a 2 m wardrobe,
   1.8 m fridge, a bed side on (2 m long), a 0.75 m desk and table, a 1.6 m standing mirror, a side-on tub, a 1.5 m
   teepee. Lamps hang from the ceiling (`pendant`, `LAMPS`); wall lights are bigger. The bathroom's doors are

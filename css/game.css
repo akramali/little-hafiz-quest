@@ -12371,18 +12371,18 @@ body.v-house #bg {
   flex: 1;
   text-align: center;
   background: rgba(255, 255, 255, 0.92);
-  border-radius: 16px;
-  padding: 4px 10px;
+  border-radius: 13px;
+  padding: 2px 10px;
   box-shadow: 0 3px 0 rgba(43, 35, 64, 0.15);
   color: #2b2340;
 }
 .hs-ttl b {
   display: block;
-  font-size: 19px;
+  font-size: 16px;
 }
 .hs-ttl small {
   display: block;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
   color: #6b6385;
 }
@@ -12659,46 +12659,6 @@ body.v-house #bg {
   height: calc(280px * var(--hk, 1));
   transform: translateX(-50%);
 }
-.hs-light {
-  width: 46px;
-  height: 46px;
-  border: 0;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 4px 0 rgba(43, 35, 64, 0.2);
-  font-size: 22px;
-  filter: grayscale(1) opacity(0.55);
-}
-.hs-light.on {
-  filter: none;
-  background: #fff4c8;
-}
-/* the lights: off, the lamp shades plain; on, a soft glow at each lamp, wall light and little bulb */
-.hsvg .hlights,
-.hsvg .hshade,
-.hsvg .hbulb {
-  opacity: 0;
-  transition: opacity 0.5s;
-}
-.hscr.lit .hsvg .hlights,
-.hscr.lit .hsvg .hshade,
-.hscr.lit .hsvg .hbulb {
-  opacity: 1;
-}
-.hscr.lit .hsvg [data-h='bulb'] circle,
-.hscr.lit .hsvg [data-h='sconce'] path,
-.hscr.lit .hsvg [data-h='bedlamp'] path {
-  filter: brightness(1.12);
-}
-/* the bathroom's doors: shut, swung open as the explorer passes */
-.hsvg .hdoor {
-  transform-box: fill-box;
-  transform-origin: 0% 50%;
-  transition: transform 0.4s ease-in-out;
-}
-.hsvg .hdoor.open {
-  transform: scaleX(0.16) skewY(-8deg);
-}
 .hsvg .htwinkle {
   animation: hTwinkle 2.6s ease-in-out infinite alternate;
 }
@@ -12962,31 +12922,231 @@ body.v-house #bg {
 .hscr .hs-arr.r {
   right: max(12px, env(safe-area-inset-right, 0px));
 }
-/* the bathroom's door: shut, its edge fills the passage; open, it lies back against the bathroom's wall, seen face on */
-.hsvg .hdoor,
-.hsvg .hdoor.open {
-  transform: none;
-  transition: none;
+
+/* ---- v2.14.8 (2026-11-29): My House: thin walls with doors; a light switch in each room; things that open ---- */
+.hs-sp {
+  width: 46px;
+  flex: none;
 }
+/* the lights, room by room: by day a lit room is a little warmer; at night an unlit room is dim and a lit one bright */
+.hsvg .hrdark,
+.hsvg .hrlit {
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.hscr.night .hsvg .hrdark {
+  opacity: 0.5;
+}
+.hscr.night .hsvg .hrdark.on {
+  opacity: 0.1;
+}
+.hsvg .hrlit.on {
+  opacity: 0.55;
+}
+.hscr.night .hsvg .hrlit.on {
+  opacity: 1;
+}
+.hsvg .hshade,
+.hsvg .hbulb {
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.hsvg .hx.on .hshade,
+.hsvg .hx.on .hbulb,
+.hscr.night .hsvg [data-h='desklamp'] .hbulb {
+  opacity: 1;
+}
+.hsvg .hsw .hsw-t {
+  transform: translateY(12px);
+  transition:
+    transform 0.2s,
+    fill 0.2s;
+}
+.hsvg .hsw.on .hsw-t {
+  transform: none;
+  fill: #ffd23f;
+}
+.hscr .hs-ex {
+  transition: filter 0.45s;
+}
+.hscr .hs-ex.dim {
+  filter: brightness(0.68) saturate(0.9);
+}
+/* the doors in the walls: shut, seen edge on; open, flat against the wall on the side the explorer goes into */
 .hsvg .hdoor .hd-face {
   display: none;
 }
-.hsvg .hdoor.open .hd-face {
+.hsvg .hdoor.open-r .hd-face.hd-r,
+.hsvg .hdoor.open-l .hd-face.hd-l {
   display: inline;
   transform-box: fill-box;
   animation: hdSwing 0.35s ease-out;
 }
-.hsvg .hdoor.open .hd-edge {
+.hsvg .hdoor.open-r .hd-edge,
+.hsvg .hdoor.open-l .hd-edge {
   display: none;
+}
+.hsvg .hd-face.hd-r {
+  transform-origin: 0% 50%;
+}
+.hsvg .hd-face.hd-l {
+  transform-origin: 100% 50%;
 }
 @keyframes hdSwing {
   from {
-    transform: scaleX(0.15);
+    transform: scaleX(0.1);
   }
 }
-.hsvg .hdoor.hd-in .hd-face {
+/* cupboards and the fridge: a tap opens the door on its hinges (what's inside shows), another shuts it */
+.hsvg .hx[data-fx='open'] {
   transform-origin: 0% 50%;
+  transition: transform 0.45s ease-in-out;
 }
-.hsvg .hdoor.hd-out .hd-face {
+.hsvg .hx[data-fx='open'][data-hinge='r'] {
   transform-origin: 100% 50%;
+}
+.hsvg .hx[data-fx='open'].isopen {
+  transform: scaleX(0.12) skewY(-6deg);
+}
+.hsvg .hx[data-fx='open'][data-hinge='r'].isopen {
+  transform: scaleX(0.12) skewY(6deg);
+}
+/* drawers: pulled out toward you (the inside shows above), pushed back with another tap */
+.hsvg .hx[data-fx='slide'] {
+  transform-origin: 50% 100%;
+  transition: transform 0.3s ease-out;
+}
+.hsvg .hx[data-fx='slide'] .hdin {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.hsvg .hx[data-fx='slide'].isopen {
+  transform: translateY(6px) scale(1.04);
+}
+.hsvg .hx[data-fx='slide'].isopen .hdin {
+  opacity: 1;
+}
+/* gentle, sensible movements: a nudge (furniture), a sway (plants, curtains, the teepee), a smaller swing (things
+   hanging), a bob (a yo-yo), a splash (drops from the bath) */
+.hsvg .hx.fx-nudge {
+  animation: hxNudge 0.45s ease-in-out;
+}
+@keyframes hxNudge {
+  25% {
+    transform: translateX(-3px);
+  }
+  55% {
+    transform: translateX(3px);
+  }
+  80% {
+    transform: translateX(-1px);
+  }
+}
+.hsvg .hx.fx-sway {
+  animation: hxSway 1.4s ease-in-out;
+}
+.hsvg .hx[data-fx='sway'][data-o] {
+  transform-origin: 50% 0%;
+}
+@keyframes hxSway {
+  25% {
+    transform: skewX(-4deg);
+  }
+  60% {
+    transform: skewX(3deg);
+  }
+  85% {
+    transform: skewX(-1deg);
+  }
+}
+.hsvg .hx.fx-swing {
+  animation: hxSwing2 1.2s ease-in-out;
+}
+@keyframes hxSwing2 {
+  20% {
+    transform: rotate(5deg);
+  }
+  45% {
+    transform: rotate(-4deg);
+  }
+  70% {
+    transform: rotate(2deg);
+  }
+  90% {
+    transform: rotate(-1deg);
+  }
+}
+.hsvg .hx.fx-bob {
+  animation: hxBob 0.9s ease-in-out;
+}
+@keyframes hxBob {
+  40% {
+    transform: translateY(26px);
+  }
+}
+.hsvg .hx.fx-splash {
+  animation: none;
+}
+.hsvg .hsplash {
+  opacity: 0;
+}
+.hsvg .hx.fx-splash .hsplash {
+  animation: hxSplash 0.9s ease-out;
+}
+@keyframes hxSplash {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+.hsvg .hx.fx-roll {
+  animation: hxRoll2 1s ease-in-out;
+}
+@keyframes hxRoll2 {
+  50% {
+    transform: translateX(-26px) rotate(-200deg);
+  }
+}
+.hsvg .hx.fx-drive {
+  animation: hxDrive2 1.4s ease-in-out;
+}
+@keyframes hxDrive2 {
+  40% {
+    transform: translateX(-44px);
+  }
+  75% {
+    transform: translateX(12px);
+  }
+}
+.hsvg [data-h='oven'].fx-glow .hovenl {
+  animation: hxOven 1.6s ease-in-out;
+}
+@keyframes hxOven {
+  30%,
+  70% {
+    opacity: 0.55;
+  }
+}
+/* the home garden: the same gentle movements */
+.mhome .yx.fx-sway {
+  animation: hxSway 1.4s ease-in-out;
+}
+.mhome .yx.fx-nudge {
+  animation: hxNudge 0.45s ease-in-out;
+}
+.mhome .yx.fx-glow {
+  animation: hxGlow 1s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hsvg .hx[data-fx='open'],
+  .hsvg .hx[data-fx='slide'] {
+    transition: none;
+  }
+  .hsvg .hdoor .hd-face {
+    animation: none !important;
+  }
 }

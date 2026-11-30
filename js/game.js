@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.14.7';
+  const VERSION = '2.14.8';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -5342,16 +5342,6 @@
         sfx.tap();
         go('bag', { tab: 'hat', ret: { view: 'house', x: st.x, face: st.face } });
         break;
-      case 'hlight': {
-        // (v2.14.4) the light switch: the lamps on or off
-        sfx.tap();
-        const scr = $app.querySelector('.hscr');
-        houseLit = !(scr && scr.classList.contains('lit'));
-        if (scr) scr.classList.toggle('lit', houseLit);
-        b.classList.toggle('on', houseLit);
-        b.setAttribute('aria-pressed', houseLit);
-        break;
-      }
       case 'hx':
         houseTap(b);
         break;
@@ -8053,13 +8043,25 @@
   };
   const HOUSE_DUA_AT = { door: 'out', mat: 'in', wardrobe: 'clothes', mirror: 'mirror', bathdoor: 'bath', table: 'eat' };
   // what each kind of thing sounds like when it moves
-  const HOUSE_SND = { hop: 'hop', wiggle: 'rustle', swing: 'whoosh', lampswing: 'bell', spin: 'whoosh', slide: 'tap', open: 'open', squish: 'boop', fly: 'whoosh', drive: 'drum', roll: 'hop', pop: 'pop', steam: 'whoosh', drip: 'splash', splash: 'splash', glow: 'chime', flip: 'rustle', clock: 'bell' };
+  const HOUSE_SND = { hop: 'hop', nudge: 'tap', sway: 'rustle', wiggle: 'rustle', swing: 'whoosh', lampswing: 'bell', bob: 'hop', slide: 'tap', open: 'open', squish: 'boop', fly: 'whoosh', drive: 'drum', roll: 'hop', pop: 'pop', steam: 'whoosh', drip: 'splash', splash: 'splash', glow: 'chime', clock: 'bell' };
   let houseKept = null; // [key, svg] (the house is a big drawing: drawn again only when the night or the tree changes)
-  let houseLit = null; // the lights: on at night, off by day, until the switch is tapped (only while in the house)
+  // (v2.14.8) the lights, room by room: each room's switch (on at night, off by day, until switched; only while in the house)
+  let houseLights = null;
+  const houseLit = (z) => (houseLights ? houseLights[z] : isNight());
+  function houseLightsShow() {
+    const scr = $app.querySelector('.hscr');
+    if (!scr) return;
+    scr.querySelectorAll('.hsvg [data-z]').forEach((el) => el.classList.toggle('on', houseLit(+el.dataset.z)));
+    const ex = scr.querySelector('.hs-ex');
+    if (ex) ex.classList.toggle('dim', isNight() && !houseLit(houseRoom(st.x)));
+  }
   function houseSvg(prof, night) {
     const t = treeArt(treeOpts(prof, treeSeen(prof), night)),
-      key = night + '|' + (treeKept ? treeKept.key : '');
-    if (!houseKept || houseKept[0] !== key) houseKept = [key, ART.house({ night, tree: t })];
+      newest = (slot) => [...prof.items].reverse().filter((id) => ITEM[id] && ITEM[id].slot === slot).slice(0, 4),
+      sticks = newest('stick'),
+      bags = newest('bag'),
+      key = night + '|' + (treeKept ? treeKept.key : '') + '|' + sticks + '|' + bags;
+    if (!houseKept || houseKept[0] !== key) houseKept = [key, ART.house({ night, tree: t, sticks, bags })];
     return houseKept[1];
   }
   const HZ = () => ART.HOUSE.ZW;
@@ -8067,14 +8069,13 @@
   V.house = () => {
     const prof = P(),
       night = isNight(),
-      lit = houseLit == null ? night : houseLit,
       HS = ART.HOUSE,
       x = st.x == null ? HZ() * (st.z || 0) + HZ() / 2 : st.x,
       z = houseRoom(x);
     st.x = x;
-    return `<div class="screen hscr${night ? ' night' : ''}${lit ? ' lit' : ''}">
+    return `<div class="screen hscr${night ? ' night' : ''}">
     <div class="hs-view"><div class="hs-strip">${houseSvg(prof, night)}<div class="hs-ex${st.face < 0 ? ' left' : ''}" style="--ex:${x}"><div class="hs-exin">${explorer({ view: 'front' })}</div></div></div></div>
-    <div class="hs-bar"><button class="icon-btn" data-act="hout" aria-label="Go out">${ICON.back}</button><div class="hs-ttl"><b>${HS.ICONS[z]} ${HS.NAMES[z]}</b><small>My House</small></div><button class="hs-light ${lit ? 'on' : ''}" data-act="hlight" aria-label="The lights" aria-pressed="${lit}">💡</button></div>
+    <div class="hs-bar"><button class="icon-btn" data-act="hout" aria-label="Go out">${ICON.back}</button><div class="hs-ttl"><b>${HS.ICONS[z]} ${HS.NAMES[z]}</b><small>My House</small></div><span class="hs-sp"></span></div>
     <button class="hs-arr l" data-act="hgo" data-d="-1" aria-label="Walk left">‹</button><button class="hs-arr r" data-act="hgo" data-d="1" aria-label="Walk right">›</button>
     <div class="hs-dots" aria-hidden="true">${HS.ICONS.map((ic, j) => `<i class="${j === z ? 'on' : ''}">${ic}</i>`).join('')}</div>
     <div class="hs-dua" role="dialog" hidden></div>
@@ -8096,6 +8097,7 @@
     const k = houseScale();
     v.scrollLeft = Math.max(0, st.x * k - v.clientWidth / 2);
     houseLabel();
+    houseLightsShow();
     v.addEventListener(
       'scroll',
       () => {
@@ -8153,7 +8155,7 @@
     }
     const svg = ex.querySelector('.ex');
     const doors = [...scr.querySelectorAll('.hdoor')].filter((d) => (from - +d.dataset.door) * (x - +d.dataset.door) <= 0 || Math.abs(x - +d.dataset.door) < 60);
-    doors.forEach((d) => d.classList.add('open'));
+    doors.forEach((d) => d.classList.add('open', x > from ? 'open-r' : 'open-l'));
     if (dist > 2 && svg) svg.classList.add('walk');
     ex.style.transition = 'none';
     ex.style.setProperty('--ex', from);
@@ -8165,8 +8167,9 @@
     houseWalkT = setTimeout(() => {
       houseWalkT = 0;
       if (svg) svg.classList.remove('walk');
-      scr.querySelectorAll('.hdoor.open:not(.stay)').forEach((d) => Math.abs(x - +d.dataset.door) > 60 && d.classList.remove('open'));
+      scr.querySelectorAll('.hdoor.open:not(.stay)').forEach((d) => Math.abs(x - +d.dataset.door) > 60 && d.classList.remove('open', 'open-r', 'open-l'));
       houseLabel();
+      houseLightsShow();
       if (then && st.view === 'house') then();
     }, ms + 20);
   }
@@ -8206,7 +8209,18 @@
       v = $app.querySelector('.hs-view'),
       strip = v && v.querySelector('.hs-strip');
     houseDuaHide();
-    if (!HOUSE_DUA_AT[k] && !['journal', 'mushaf', 'tree'].includes(k) && k !== 'bed') {
+    if (k === 'switch') {
+      // (v2.14.8) a room's light switch: that room's lights on or off
+      const z = +b.dataset.z;
+      if (!houseLights) houseLights = ART.HOUSE.NAMES.map((_, j) => houseLit(j));
+      houseLights[z] = !houseLights[z];
+      sfx.tap();
+      houseLightsShow();
+    } else if (fx === 'open' || fx === 'slide') {
+      // (v2.14.8) a door or a drawer: open (what's inside shows), and shut again with another tap
+      (sfx[HOUSE_SND[fx]] || sfx.tap)();
+      b.classList.toggle('isopen');
+    } else if (!HOUSE_DUA_AT[k] && !['journal', 'mushaf', 'tree'].includes(k) && k !== 'bed') {
       (sfx[HOUSE_SND[fx]] || sfx.tap)();
       if (fx === 'pop') {
         b.classList.add('fx-pop');
@@ -8239,7 +8253,7 @@
     sfx.whoosh();
     houseDuaHide();
     const swap = () => {
-      houseLit = null;
+      houseLights = null;
       if (into) go('house', { x: 250, face: 1, enter: true });
       else {
         spot = 'home';
