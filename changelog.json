@@ -1,7 +1,11 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.14.4",
+ "latest": "2.14.5",
  "versions": [
+  { "v": "2.14.5", "notes": [
+   "My House: real walls and doorways between rooms",
+   "Small visual tweaks"
+  ] },
   { "v": "2.14.4", "notes": [
    "Bedtime: Āyat al-Kursī and Āmanar-Rasūl, then the three Quls",
    "My House: swipe around, tap anything to walk there, more duʿās",

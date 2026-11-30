@@ -12944,3 +12944,49 @@ body.v-house #bg {
     transform: translateY(-6px);
   }
 }
+
+/* ---------- v2.14.5: the house's arrows smaller, down on the floor by the explorer's feet (clear of the things on the
+   walls and furniture) ---------- */
+.hscr .hs-arr {
+  top: auto;
+  bottom: calc(54px + env(safe-area-inset-bottom, 0px));
+  width: 46px;
+  height: 46px;
+  font-size: 28px;
+  padding-bottom: 3px;
+  background: rgba(255, 255, 255, 0.9);
+}
+.hscr .hs-arr.l {
+  left: max(12px, env(safe-area-inset-left, 0px));
+}
+.hscr .hs-arr.r {
+  right: max(12px, env(safe-area-inset-right, 0px));
+}
+/* the bathroom's door: shut, its edge fills the passage; open, it lies back against the bathroom's wall, seen face on */
+.hsvg .hdoor,
+.hsvg .hdoor.open {
+  transform: none;
+  transition: none;
+}
+.hsvg .hdoor .hd-face {
+  display: none;
+}
+.hsvg .hdoor.open .hd-face {
+  display: inline;
+  transform-box: fill-box;
+  animation: hdSwing 0.35s ease-out;
+}
+.hsvg .hdoor.open .hd-edge {
+  display: none;
+}
+@keyframes hdSwing {
+  from {
+    transform: scaleX(0.15);
+  }
+}
+.hsvg .hdoor[data-door='1560'] .hd-face {
+  transform-origin: 0% 50%;
+}
+.hsvg .hdoor[data-door='1950'] .hd-face {
+  transform-origin: 100% 50%;
+}

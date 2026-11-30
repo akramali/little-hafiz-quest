@@ -5368,7 +5368,9 @@
     for (let i = 0; i < NZ; i++) g += `<rect x="${i * ZW}" y="0" width="${ZW}" height="${FL}" fill="url(#${i === 4 ? 'htiles' : 'hwp' + i})"/>` + (i === 4 ? '' : `${RF(i * ZW, 420, ZW, FL - 420, WALL[i][1])}${[...Array(6).keys()].map((k) => R(i * ZW + 12 + k * 63, 436, 54, FL - 452, WALL[i][0], 4, ' stroke-width="2"') + RF(i * ZW + 16 + k * 63, 440, 46, 4, lt(WALL[i][0], 0.6))).join('')}${R(i * ZW - 2, 414, ZW + 4, 10, '#fffaf0', 3, ' stroke-width="2"')}`);
     g += `<rect x="0" y="${FL}" width="${W}" height="${H - FL}" fill="url(#hplanks)"/><rect x="${ZW * 4}" y="${FL}" width="${ZW}" height="${H - FL}" fill="url(#hftiles)"/><rect x="0" y="${FL}" width="${W}" height="${H - FL}" fill="url(#hfloorfade)"/>`;
     g += `${R(-4, FL - 14, W + 8, 18, '#fffaf0', 0, ' stroke-width="2.4"')}${RF(-4, FL - 1, W + 8, 3, '#d9c9a8')}`;
-    g += `<rect x="0" y="0" width="${W}" height="30" fill="#2fb8a8"/>${R(-4, 28, W + 8, 16, '#fffaf0', 0, ' stroke-width="2"')}${RF(-4, 40, W + 8, 3, '#e8dcc0')}` + [...Array(NZ * 20).keys()].map((i) => `<path d="M${i * 19.5 + 10} 30 l5 5 -5 5 -5 -5z" fill="#e0a21f"/>`).join('');
+    g += `${R(-4, H - 30, W + 8, 36, '#6b4426', 0, ' stroke-width="2.6"')}${RF(-4, H - 30, W + 8, 4, '#8a5a35')}${[...Array(Math.ceil(W / 130)).keys()].map((i) => R(i * 130 + 40, H - 22, 26, 16, '#8a5a35', 2, ' stroke-width="1.8"')).join('')}`;
+    // (v2.14.5) the ceiling: boards and a long beam (the house cut open: wood above, like the floor below)
+    g += `<rect x="0" y="0" width="${W}" height="40" fill="#7a4e2a"/>${[...Array(Math.ceil(W / 60)).keys()].map((i) => `<path d="M${i * 60} 0V26" stroke="#5f3c20" stroke-width="2"/>`).join('')}${R(-4, 24, W + 8, 18, '#a8703f', 0, ' stroke-width="2.6"')}${RF(-4, 28, W + 8, 3, '#c98d4e')}`;
     // 0 · the front door (going out), the mat (entering), the Bismillāh frame, a clock, a coat rack, a shoe bench, a plant
     g += `${hx('door', `${R(52, 196, 176, 368, '#e0b07a', 6)}${R(66, 210, 148, 354, '#8a5a35', 6)}${wood(74, 218, 132, 346, '#a8703f', 4)}${Pa('M90 300 Q140 236 190 300Z', night ? '#1d2559' : '#bfe6ff')}${Ln('M140 262V300M112 286H168', '#8a5a35', 3)}${night ? '' : Ln('M110 292 q8 -14 20 -18', '#fff', 3)}
       ${R(92, 320, 96, 96, '#b8834a', 4, ' stroke-width="2.4"')}${R(102, 330, 76, 76, 'none', 3, ' stroke-width="1.6"')}${R(92, 432, 96, 112, '#b8834a', 4, ' stroke-width="2.4"')}${R(102, 442, 76, 92, 'none', 3, ' stroke-width="1.6"')}${knob(184, 420)}${R(180, 380, 12, 18, '#e0b84a', 3, ' stroke-width="2"')}`, 'glow')}
@@ -5475,10 +5477,27 @@
       ${[[200, 470, 116, 92, 'toy-train', 'drive'], [298, 486, 96, 76, 'fire-truck', 'drive'], [150, 520, 76, 60, 'toy-car', 'drive']].map(([x, y, wd, ht, id, fx]) => hx('ride', shadow(X7 + x + wd / 2, y + ht - 6, wd * 0.42, 6) + nest(item(id), X7 + x, y, wd, ht), fx)).join('')}${hx('ride', nest(item('toy-rocket'), X7 + 304, 250, 66, 110), 'fly')}${hx('ride', nest(item('toy-plane'), X7 + 206, 260, 86, 66), 'fly')}${sconce(X7 + 214, 150)}`;
     LIGHTS.push([X7 + 214, 160, 30], [X7 + 196, 60, 0]);
     // the doorways between rooms; the bathroom has a real door each side (shut; it swings open as the explorer walks through)
-    const doorway = (x, door) => `<path d="M${x - 30} ${FL - 12} V190 Q${x} 156 ${x + 30} 190 V${FL - 12}Z" fill="#e2cda8"/><path d="M${x - 30} ${FL - 12} V190 Q${x} 156 ${x + 30} 190 V${FL - 12}Z" fill="#3a2463" opacity=".1"/>${Pa(`M${x - 40} ${FL - 8} V184 Q${x} 140 ${x + 40} 184 V${FL - 8} H${x + 30} V192 Q${x} 160 ${x - 30} 192 V${FL - 8}Z`, '#e0b07a')}${R(x - 44, FL - 10, 88, 10, '#c9b79a', 2, ' stroke-width="2"')}
-      ${door ? `<g class="hdoor" data-door="${x}"><rect x="${x - 30}" y="192" width="0" height="0" fill="none" stroke="none"/>${Pa(`M${x - 30} ${FL - 12} V192 Q${x} 162 ${x + 30} 192 V${FL - 12}Z`, '#a8703f')}${Fi(`M${x + 18} 186 Q${x + 26} 188 ${x + 30} 192 V${FL - 12} H${x + 18}Z`, dk('#a8703f', 0.18))}${R(x - 22, 214, 44, 120, 'none', 4, ' stroke-width="2"')}${R(x - 22, 350, 44, 180, 'none', 4, ' stroke-width="2"')}${knob(x + 20, 400)}${RF(x - 30, 232, 5, 18, '#e0b84a', 1)}${RF(x - 30, 480, 5, 18, '#e0b84a', 1)}</g>` : ''}`;
-    for (let i = 1; i < NZ; i++) g += doorway(i * ZW, i === 4 || i === 5);
-    g += duaMark('bathdoor', ZW * 4 + 4, 300);
+    // (v2.14.5) the walls between rooms, seen end on (the house cut open like a doll's house): from the ceiling down to a
+    // header beam over a passage at floor level, timber edges, plaster between, knee braces up to the ceiling beam, a
+    // threshold; the bathroom's passage has a door: shut, its edge fills the passage; open, it lies back flat against
+    // the bathroom's wall, seen face on
+    const WT = 22,
+      GAP = 214;
+    const wall = (x, door, into) => {
+      let o = `${R(x - WT, 38, WT * 2, GAP - 38, '#efe0c4', 0, ' stroke-width="2.6"')}${RF(x - WT, 38, 7, GAP - 38, '#8a5a35')}${RF(x + WT - 7, 38, 7, GAP - 38, '#8a5a35')}${Ln(`M${x - WT + 9} ${80} H${x + WT - 9} M${x - WT + 9} ${140} H${x + WT - 9}`, '#e2cfaa', 2)}
+        ${wood(x - WT - 10, GAP - 18, WT * 2 + 20, 18, '#8a5a35', 3)}${[-1, 1].map((sd) => Pa(`M${x + sd * WT} ${96} L${x + sd * (WT + 46)} 40 L${x + sd * (WT + 58)} 40 L${x + sd * WT} ${112}Z`, '#8a5a35', ' stroke-width="2.4"')).join('')}
+        ${[x - WT - 2, x + WT - 6].map((jx) => R(jx, GAP - 2, 8, FL - GAP - 2, '#9a6538', 2, ' stroke-width="2.2"')).join('')}${R(x - WT - 8, FL - 6, WT * 2 + 16, 12, '#a8703f', 3, ' stroke-width="2.4"')}`;
+      if (door) {
+        const fx = into > 0 ? x + WT + 2 : x - WT - 80;
+        o += `<g class="hdoor" data-door="${x}"><g class="hd-edge">${R(x - 7, GAP, 14, FL - GAP - 6, '#a8703f', 2, ' stroke-width="2.6"')}${RF(x - 2, GAP + 10, 4, FL - GAP - 26, dk('#a8703f', 0.2))}${Ci(x + (into > 0 ? -9 : 9), 400, 4, '#e0b84a', ' stroke-width="2"')}</g>
+          <g class="hd-face">${R(fx, GAP + 4, 78, FL - GAP - 10, '#a8703f', 4)}${R(fx + 10, GAP + 18, 58, 120, 'none', 4, ' stroke-width="2"')}${R(fx + 10, GAP + 152, 58, FL - GAP - 180, 'none', 4, ' stroke-width="2"')}${knob(into > 0 ? fx + 66 : fx + 12, 400)}${RF(into > 0 ? fx : fx + 74, GAP + 24, 4, 18, '#e0b84a', 1)}${RF(into > 0 ? fx : fx + 74, FL - 70, 4, 18, '#e0b84a', 1)}</g></g>`;
+      }
+      return o;
+    };
+    for (let i = 1; i < NZ; i++) g += wall(i * ZW, i === 4 || i === 5, i === 4 ? 1 : -1);
+    // the house's ends: thick outside walls
+    g += `${R(-6, 30, 30, FL - 24, '#d9c4a0', 0)}${RF(14, 30, 8, FL - 24, '#8a5a35')}${R(W - 24, 30, 30, FL - 24, '#d9c4a0', 0)}${RF(W - 22, 30, 8, FL - 24, '#8a5a35')}`;
+    g += duaMark('bathdoor', ZW * 4, 160);
     // night: the rooms a little darker; the lights: small soft glows at each lamp, wall light and little bulb (shown while the lights are on)
     if (night) g += `<rect class="hnight" width="${W}" height="${H}" fill="#241c55" opacity=".26" pointer-events="none"/>`;
     const LAMPS = [146, ZW + 172, ZW * 2 + 290, ZW * 3 + 172, ZW * 4 + 290, ZW * 5 + 70, ZW * 7 + 300];

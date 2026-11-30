@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.14.4';
+  const VERSION = '2.14.5';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8165,7 +8165,7 @@
     houseWalkT = setTimeout(() => {
       houseWalkT = 0;
       if (svg) svg.classList.remove('walk');
-      scr.querySelectorAll('.hdoor.open').forEach((d) => Math.abs(x - +d.dataset.door) > 60 && d.classList.remove('open'));
+      scr.querySelectorAll('.hdoor.open:not(.stay)').forEach((d) => Math.abs(x - +d.dataset.door) > 60 && d.classList.remove('open'));
       houseLabel();
       if (then && st.view === 'house') then();
     }, ms + 20);
