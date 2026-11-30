@@ -12984,9 +12984,9 @@ body.v-house #bg {
     transform: scaleX(0.15);
   }
 }
-.hsvg .hdoor[data-door='1560'] .hd-face {
+.hsvg .hdoor.hd-in .hd-face {
   transform-origin: 0% 50%;
 }
-.hsvg .hdoor[data-door='1950'] .hd-face {
+.hsvg .hdoor.hd-out .hd-face {
   transform-origin: 100% 50%;
 }

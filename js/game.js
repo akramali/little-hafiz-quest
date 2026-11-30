@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.14.6';
+  const VERSION = '2.14.7';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8146,7 +8146,7 @@
     const from = houseWalkT ? parseFloat(getComputedStyle(ex).left) / k : st.x;
     clearTimeout(houseWalkT);
     const dist = Math.abs(x - from),
-      ms = reduceMotion ? 0 : Math.round(Math.max(300, Math.min(2600, dist * 2.2)));
+      ms = reduceMotion ? 0 : Math.round(Math.max(300, Math.min(2600, dist * 1.7)));
     if (dist > 2) {
       st.face = x < from ? -1 : 1;
       ex.classList.toggle('left', st.face < 0);
@@ -8240,7 +8240,7 @@
     houseDuaHide();
     const swap = () => {
       houseLit = null;
-      if (into) go('house', { x: 140, face: 1, enter: true });
+      if (into) go('house', { x: 250, face: 1, enter: true });
       else {
         spot = 'home';
         inGarden = true;

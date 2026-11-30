@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.14.6 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.14.7 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -221,6 +221,16 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   name (the scene dims). The duʿā for lying down (Allāhumma bismika amūtu wa aḥyā, `BT_DUA`) is the bed's in My House
   since v2.14.1 (it was bedtime's last step, v2.13.1–v2.14.0). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
+- **My House to scale (v2.14.7):** redrawn like a side-scrolling game's cut-away house, at real proportions: about 230
+  house units to a metre (the explorer, a child, 280 tall). Rooms 820 wide (`HOUSE.ZW`; `W` 6560, `H` 844 as before);
+  a shallow floor (the back wall's foot `FL` 740, things stand at `FB` 760, the explorer at the front, `FF` 814); a
+  2.5 m ceiling (`CE` 160) under the upstairs' floor, cut through (joists; the foot of the upstairs' wall above it,
+  ready for a second floor); doors 2 m (the front door 460 high; the doorways between rooms 466); a 2 m wardrobe,
+  1.8 m fridge, a bed side on (2 m long), a 0.75 m desk and table, a 1.6 m standing mirror, a side-on tub, a 1.5 m
+  teepee. Lamps hang from the ceiling (`pendant`, `LAMPS`); wall lights are bigger. The bathroom's doors are
+  `.hdoor.hd-in` / `.hd-out` (css swings each from its own side). Coming in, the explorer stands at the front door
+  (x 250). Walking: 1.7 ms a unit (rooms are wider). On a phone a room is about two screens wide (scroll); a tablet
+  or desktop shows a room or more. Not tappable under the walls (`.hwalls`).
 - **My House, walls between rooms (v2.14.5):** the rooms are parted by real walls drawn end on, as in a cut-away
   dollhouse (`wall(x, door, into)` in `ART.house`, `.hwalls`, not tappable). v2.14.6: each wall comes forward to the
   front of the floor (`FF` = H − 30, where the explorer stands), not just to the back wall's foot (`FL`), so none floats
