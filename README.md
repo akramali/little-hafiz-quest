@@ -58,9 +58,9 @@ recite on their own.
     <td align="center">Solve the riddle</td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/house.png" width="200" alt="My House: the front door, a clock, a light switch, and the explorer's walking sticks standing in a stand"></td>
+    <td align="center"><img src="screenshots/house.png" width="200" alt="My House: the hall, with the Bismillāh frame, the explorer's bags on hooks and walking sticks standing in a stand"></td>
     <td align="center"><img src="screenshots/kitchen.png" width="200" alt="The kitchen: the fridge open with milk, juice, cheese, eggs and vegetables on its shelves, a cupboard open with jars, spices and fruit"></td>
-    <td align="center"><img src="screenshots/sleep.png" width="200" alt="The bedroom: the explorer asleep in bed in a nightcap under a patchwork quilt, little z's floating up"></td>
+    <td align="center"><img src="screenshots/sleep.png" width="200" alt="The bedroom: the explorer asleep in bed under a patchwork quilt, little z's floating up"></td>
   </tr>
   <tr>
     <td align="center">Walk through your house</td>

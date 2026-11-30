@@ -40,7 +40,7 @@
   // a tap outside the card closes it
   await click(d.querySelector('.hs-ttl'), 150);
   ok('a tap outside the duʿā card closes it', !card());
-  ok('…a long space of eight rooms; only the duʿā places marked (🤲); lots of things to tap', d.querySelectorAll('.hs-dots i').length === 8 && d.querySelectorAll('.hsvg .hdua').length === 7 && d.querySelectorAll('.hsvg .hx').length > 150);
+  ok('…a long space of eight rooms; only the duʿā places marked (🤲); lots of things to tap', d.querySelectorAll('.hs-dots i').length === 8 && d.querySelectorAll('.hsvg .hdua').length === 8 && d.querySelectorAll('.hsvg .hx').length > 150);
   // 3. the arrows: the explorer walks to the next room (the view follows), facing that way
   await tap('.hs-arr.r', 120);
   const walking = !!d.querySelector('.hs-ex svg.ex.walk');
@@ -102,8 +102,14 @@
   ok('…the bathroom: going in and coming out, at its door', (await tap('.hsvg .hdua[data-h=bathdoor]', 1200), /Going into the bathroom/.test(card().textContent) && /Ghufrānak/.test(card().textContent)));
   const bub = await tap('.hsvg [data-h=bubble]', 150);
   ok('a bubble pops', bub.classList.contains('fx-pop'));
-  const drip = await tap('.hsvg [data-h=sink]', 150);
-  ok('the sink drips', drip.classList.contains('fx-drip'));
+  const drip = await tap('.hsvg [data-h=sink]', 400);
+  ok('the sink’s tap runs (water flowing into the basin; v2.14.10)', drip.classList.contains('fx-flow') && w.getComputedStyle(drip.querySelector('.hflow')).opacity === '1');
+  const br = await tap('.hsvg [data-h=brush]', 150), pa = await tap('.hsvg [data-h=paste]', 150);
+  ok('…a toothbrush scrubs, the toothpaste squeezes', br.classList.contains('fx-scrub') && pa.classList.contains('fx-squish'));
+  await tap('.hsvg .hdua[data-h=bmirror]', 1500);
+  ok('…the bathroom mirror has its duʿā too', /Looking in the mirror/.test(card().textContent));
+  const tub = await tap('.hsvg [data-h=tub]', 200);
+  ok('…the tub splashes and its bubbles bob', tub.classList.contains('fx-splash') && w.getComputedStyle(d.querySelector('.hsvg [data-h=bubble]:not(.fx-pop)')).animationName === 'hxBubBob');
   // 8. the kitchen, the dining room, the play corner
   L.go('house', { x: 4510, face: 1 });
   await wait(700);

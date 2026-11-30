@@ -12941,10 +12941,10 @@ body.v-house #bg {
   opacity: 0.1;
 }
 .hsvg .hrlit.on {
-  opacity: 0.55;
+  opacity: 0.35;
 }
 .hscr.night .hsvg .hrlit.on {
-  opacity: 1;
+  opacity: 0.8;
 }
 .hsvg .hshade,
 .hsvg .hbulb {
@@ -13274,5 +13274,51 @@ body.v-house #bg {
   }
   .hs-zzz i:nth-child(3) {
     transform: translate(34px, -76px);
+  }
+}
+
+/* ---- v2.14.10 (2026-11-29): My House: softer light (behind the furniture); the bathroom's water runs, a toothbrush scrubs; the tub's bubbles bob ---- */
+.hsvg .hflow {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.hsvg .hx.fx-flow .hflow {
+  opacity: 1;
+}
+.hsvg .hx.fx-flow .hflowd {
+  animation: hxFlowD 0.4s linear infinite;
+}
+@keyframes hxFlowD {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+.hsvg .hx.fx-scrub {
+  animation: hxScrub 0.9s ease-in-out;
+}
+@keyframes hxScrub {
+  15%,
+  45%,
+  75% {
+    transform: translateX(-4px) rotate(-4deg);
+  }
+  30%,
+  60%,
+  90% {
+    transform: translateX(4px) rotate(4deg);
+  }
+}
+.hsvg .hx[data-h='tub'].fx-splash ~ .hx[data-h='bubble'] {
+  animation: hxBubBob 0.9s ease-in-out;
+}
+.hsvg .hx[data-h='tub'].fx-splash ~ .hx[data-h='duck'] {
+  animation: hxHop 0.6s ease-out 2;
+}
+@keyframes hxBubBob {
+  35% {
+    transform: translateY(-8px) scale(1.12);
+  }
+  70% {
+    transform: translateY(2px) scale(0.96);
   }
 }

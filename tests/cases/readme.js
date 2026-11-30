@@ -73,7 +73,7 @@
     prof.items.push('crystal-staff', 'star-staff', 'reading-satchel', 'book-pouch');
     if (shot === 'sleep') L.prefs().asleep = [prof.id];
     L.garden(true);
-    L.go('house', { x: { house: 360, kitchen: 4380, sleep: 2770 }[shot], face: 1 });
+    L.go('house', { x: { house: 640, kitchen: 4380, sleep: 2770 }[shot], face: 1 });
     await wait(1200);
     if (shot === 'kitchen') d.querySelectorAll('.hsvg [data-h=fridge]')[1].classList.add('isopen'), d.querySelector('.hsvg [data-h=cupboard][data-hinge=r]').classList.add('isopen');
   }

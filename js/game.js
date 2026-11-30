@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.14.9';
+  const VERSION = '2.14.10';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8069,11 +8069,11 @@
     eat: [['Before eating', 'بِسْمِ اللَّهِ', 'Bismillāh', 'In the name of Allah.'], ['After eating', 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ', 'Alḥamdu lillāhil-ladhī aṭʿamanī hādhā wa razaqanīhi min ghayri ḥawlin minnī wa lā quwwah', 'Praise be to Allah, who fed me this and gave it to me, without any power or strength of mine.']],
     bath: [['Going into the bathroom', 'بِسْمِ اللَّهِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ', 'Bismillāh. Allāhumma innī aʿūdhu bika minal-khubuthi wal-khabāʾith', 'In the name of Allah. O Allah, I seek Your protection from all evil and bad things.'], ['Coming out', 'غُفْرَانَكَ', 'Ghufrānak', 'I ask for Your forgiveness.']],
   };
-  const HOUSE_DUA_AT = { door: 'out', mat: 'in', wardrobe: 'clothes', mirror: 'mirror', bathdoor: 'bath', table: 'eat' };
+  const HOUSE_DUA_AT = { door: 'out', mat: 'in', wardrobe: 'clothes', mirror: 'mirror', bmirror: 'mirror', bathdoor: 'bath', table: 'eat' };
   // what each kind of thing sounds like when it moves
-  const HOUSE_SND = { hop: 'hop', nudge: 'tap', sway: 'rustle', wiggle: 'rustle', swing: 'whoosh', lampswing: 'bell', bob: 'hop', slide: 'tap', open: 'open', squish: 'boop', fly: 'whoosh', drive: 'drum', roll: 'hop', pop: 'pop', steam: 'whoosh', drip: 'splash', splash: 'splash', glow: 'chime', clock: 'bell' };
+  const HOUSE_SND = { flow: 'splash', scrub: 'rustle', hop: 'hop', nudge: 'tap', sway: 'rustle', wiggle: 'rustle', swing: 'whoosh', lampswing: 'bell', bob: 'hop', slide: 'tap', open: 'open', squish: 'boop', fly: 'whoosh', drive: 'drum', roll: 'hop', pop: 'pop', steam: 'whoosh', drip: 'splash', splash: 'splash', glow: 'chime', clock: 'bell' };
   let houseKept = null; // [key, svg] (the house is a big drawing: drawn again only when the night or the tree changes)
-  // (v2.14.9) asleep in bed (this explorer, on this phone); comfy clothes for bed (a nightcap unless in a hijab)
+  // (v2.14.9) asleep in bed (this explorer, on this phone); comfy clothes for bed: the ones every explorer starts with
   const houseAsleep = () => !!store && prefs.asleep.includes(P().id);
   function houseSleep(on) {
     const id = P().id;
@@ -8083,7 +8083,7 @@
   }
   function sleepWear(prof) {
     const o = Object.assign({}, drawnOutfit(prof), pinned(prof));
-    return Object.assign(o, { top: 'striped-tee', pants: 'joggers', shoes: 'basic-shoes', hat: o.hijab ? 'none' : 'beanie', glasses: 'none', bag: 'none', stick: 'none', shield: 'none', cape: 'none', watch: 'none', pet: 'none' });
+    return Object.assign(o, { top: 'basic-shirt', pants: 'basic-pants', shoes: 'basic-shoes', hat: 'none', glasses: 'none', bag: 'none', stick: 'none', shield: 'none', cape: 'none', watch: 'none', pet: 'none' });
   }
   // (v2.14.9) a fruit eaten off the table: gone into the explorer (a munch, a smile), back on the table a few seconds later
   function houseEat(b) {

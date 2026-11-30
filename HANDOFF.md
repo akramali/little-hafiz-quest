@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.14.9 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.14.10 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -221,12 +221,20 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   name (the scene dims). The duʿā for lying down (Allāhumma bismika amūtu wa aḥyā, `BT_DUA`) is the bed's in My House
   since v2.14.1 (it was bedtime's last step, v2.13.1–v2.14.0). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
+- **Softer light, the bathroom, sticks upright (v2.14.10):** a room's light (`.hrlit`: the warm pool, the cones, the
+  glows) is drawn behind the furniture (the `<!--HLIT-->` place after the walls and floor; only `.hrdark`, the night's
+  dimness, stays on top) and softer (`hroom`, `hcone`, opacity .35 by day, .8 at night). The stick stand shows each
+  stick's own upright drawing (`ART[id].ex()`, as held; the icons are tilted, `rot`), 1.15×, in a lower barrel.
+  Comfy clothes for bed are the starter ones (`sleepWear`: basic shirt, pants and shoes; no hat). The bathroom: the
+  mirror's duʿā (`bmirror`, the same as the wardrobe mirror's; 8 🤲 now); the sink's and the tub's taps run
+  (`data-fx="flow"`, `.hflow`); two toothbrushes (`scrub`) and a tube of toothpaste (`squish`); splashing the tub
+  bobs its bubbles and the duck (css sibling `~`).
 - **Asleep in bed; fruit to eat (v2.14.9):** the bed's duʿā goes by whether the explorer is in bed, not the time of
   day: awake, before sleeping with 😴 Go to sleep (`hsleep`); asleep, waking up with ☀️ Wake up (`hwake`). Going to
   sleep: `prefs.asleep` (explorer ids asleep, on this phone: a device setting in `cleanPrefs`, not a profile field, so
   not in backups or sync) gets their id and the bedroom's light goes off; `V.house` then draws them lying in bed
-  (`.hs-ex.asleep`: rotated, head on the pillow; `ART.explorer(..., { mood: 'sleep' })`: eyes shut; `sleepWear`: a
-  striped top, joggers, a bobble-hat nightcap unless in a hijab, nothing carried), `ART.houseQuilt()` over them
+  (`.hs-ex.asleep`: rotated, head on the pillow; `ART.explorer(..., { mood: 'sleep' })`: eyes shut; `sleepWear`: the
+  starter clothes since v2.14.10, nothing carried), `ART.houseQuilt()` over them
   (`HOUSE.BED`: the bed's place), little z's (`.hs-zzz`). Asleep, nobody walks: the arrows and a tap on the sleeper
   (`hwakeq`) show the waking duʿā; other taps still work where they are. **Reopening the game**: Continue
   (`begin`) goes straight into My House, in bed (`houseAsleep()`). Going out (`hout`) wakes them. **Fruit**: the dining
