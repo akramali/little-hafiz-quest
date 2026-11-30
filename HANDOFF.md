@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.14.3 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.14.4 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -221,6 +221,26 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   name (the scene dims). The duʿā for lying down (Allāhumma bismika amūtu wa aḥyā, `BT_DUA`) is the bed's in My House
   since v2.14.1 (it was bedtime's last step, v2.13.1–v2.14.0). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
+- **My House, one space (v2.14.4):** the inside is one horizontal space to swipe (`.hs-view`, native horizontal scroll;
+  the house's height fills the screen, `--hk` = its height / 844, set by `houseScale` on mount and resize: the explorer
+  is placed with it, not with vh/dvh, which differ from the real height in places). The explorer has a place in it
+  (`st.x`, house units 0–3120, `st.face`): tapping anything walks them there (`houseWalkTo`: they stop beside it, the
+  view follows, they keep facing the way they walked), then its duʿā or the screen it opens; the arrows walk to the
+  middle of the next room; the title and dots follow the scroll (`houseLabel`). Every thing in `ART.house` is a
+  `[data-act=hx][data-h][data-fx]` group (167 of them): `data-fx` is what it does at once (hop, wiggle, swing, lampswing,
+  spin, slide, open, squish, fly, drive, roll, pop, steam, drip, splash, glow, flip, clock; css `.fx-*`, a sound each,
+  `HOUSE_SND`). The duʿās (`HOUSE_DUA`, 🤲 marks): coming home (the mat; shown by itself on coming in), going out (the
+  door, then 🚪 Go out), wearing clothes (the wardrobe, then 👕 Get dressed: My Explorer), the mirror (Allāhumma anta
+  ḥassanta khalqī…), sleeping/waking (the bed), the bathroom (its door: going in, Ghufrānak), eating (the table, before and
+  after); no transliteration line while it's switched off; a tap anywhere outside the card closes it. The bathroom has a
+  real door each side (`.hdoor`, shut; `.open` swings it while the explorer walks through). 💡 in the bar is the light
+  switch (`houseLit`; on at night, off by day, until tapped): small soft glows at each lamp, wall light (`sconce`) and the
+  bedroom's string of bulbs (`.hlights`), no beams. The muṣḥaf on its rehal is drawn from a little above (both pages
+  showing). Shoes stand on the floor or shelf (`shoe()`: an icon's sole is 84% down its box). The home garden's things
+  are `[data-act=yx]` (they move like the house's). The Garden's fountain flows, its birdhouse's bird peeps out and flies a
+  little loop, its lamps glow (css/art.css `lhq-flow`, `lhq-ripple`, `lhq-drop`, `lhq-bpeek`, `lhq-lglow`; still in
+  stickers). The map's moon is 76 px and bobs a little quicker. **Bedtime**: Āyat al-Kursī and Āmanar-Rasūl (the Garden's
+  stops 202 and 203, once each, no Basmalah before them) before the three Quls (`BT_STEPS`, `once`).
 - **Watches that move (v2.14.3):** six everyday surprises (tier 2, shiny) whose faces move on the wrist (moving parts,
   only on the explorer, css/art.css): blinking, the LED watch (its colon and corner lights in turn, `wblink`/`wblink2`)
   and the firefly watch (its tail, `wblink`); glowing, the lantern watch (its flame's glow) and the star watch (the star),

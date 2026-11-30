@@ -12630,3 +12630,317 @@ body.v-house #bg {
 .gtrip.htrip b {
   color: #ffd23f;
 }
+
+/* ---------- v2.14.4: My House as one space to swipe through; the explorer walks to what is tapped (facing the way
+   they go); everything reacts; the bathroom's doors swing as you pass; a light switch; softer, smaller lights ---------- */
+.hs-view {
+  position: absolute;
+  inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pinch-zoom;
+  -webkit-overflow-scrolling: touch;
+}
+.hs-view::-webkit-scrollbar {
+  display: none;
+}
+.hscr .hs-strip {
+  position: relative;
+  height: 100%;
+  width: max-content;
+  transform: none;
+  transition: none;
+}
+.hscr .hs-ex {
+  left: calc(var(--ex) * var(--hk, 1) * 1px);
+  bottom: calc(50px * var(--hk, 1));
+  height: calc(280px * var(--hk, 1));
+  transform: translateX(-50%);
+}
+.hs-light {
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 0 rgba(43, 35, 64, 0.2);
+  font-size: 22px;
+  filter: grayscale(1) opacity(0.55);
+}
+.hs-light.on {
+  filter: none;
+  background: #fff4c8;
+}
+/* the lights: off, the lamp shades plain; on, a soft glow at each lamp, wall light and little bulb */
+.hsvg .hlights,
+.hsvg .hshade,
+.hsvg .hbulb {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.hscr.lit .hsvg .hlights,
+.hscr.lit .hsvg .hshade,
+.hscr.lit .hsvg .hbulb {
+  opacity: 1;
+}
+.hscr.lit .hsvg [data-h='bulb'] circle,
+.hscr.lit .hsvg [data-h='sconce'] path,
+.hscr.lit .hsvg [data-h='bedlamp'] path {
+  filter: brightness(1.12);
+}
+/* the bathroom's doors: shut, swung open as the explorer passes */
+.hsvg .hdoor {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  transition: transform 0.4s ease-in-out;
+}
+.hsvg .hdoor.open {
+  transform: scaleX(0.16) skewY(-8deg);
+}
+.hsvg .htwinkle {
+  animation: hTwinkle 2.6s ease-in-out infinite alternate;
+}
+@keyframes hTwinkle {
+  to {
+    opacity: 0.3;
+  }
+}
+/* what things do when tapped */
+.hsvg .hx {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.hsvg .hx[data-fx='swing'],
+.hsvg .hx[data-fx='lampswing'] {
+  transform-origin: 50% 0%;
+}
+.hsvg .hx:is([data-fx='spin'], [data-fx='glow'], [data-fx='pop'], [data-fx='flip']) {
+  transform-origin: 50% 50%;
+}
+.hsvg .hx[data-fx='open'] {
+  transform-origin: 0% 50%;
+}
+.hsvg .hx.fx-hop {
+  animation: hxHop 0.5s ease-out;
+}
+.hsvg .hx.fx-wiggle {
+  animation: hxWiggle 0.6s ease-in-out;
+}
+@keyframes hxWiggle {
+  20%,
+  60% {
+    transform: rotate(-6deg);
+  }
+  40%,
+  80% {
+    transform: rotate(6deg);
+  }
+}
+.hsvg .hx.fx-swing,
+.hsvg .hx.fx-lampswing {
+  animation: hxSwing 1.2s ease-in-out;
+}
+@keyframes hxSwing {
+  15% {
+    transform: rotate(9deg);
+  }
+  40% {
+    transform: rotate(-7deg);
+  }
+  65% {
+    transform: rotate(4deg);
+  }
+  85% {
+    transform: rotate(-2deg);
+  }
+}
+.hsvg .hx.fx-lampswing .hbulb {
+  animation: hxFlash 1.2s ease-in-out;
+}
+@keyframes hxFlash {
+  30% {
+    opacity: 1;
+  }
+}
+.hsvg .hx.fx-spin {
+  animation: hxSpin 0.8s ease-in-out;
+}
+@keyframes hxSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.hsvg .hx.fx-slide {
+  animation: hxSlide 1s ease-in-out;
+}
+@keyframes hxSlide {
+  30%,
+  60% {
+    transform: translate(10px, 3px);
+  }
+}
+.hsvg .hx.fx-open {
+  animation: hxOpen 1.3s ease-in-out;
+}
+@keyframes hxOpen {
+  30%,
+  65% {
+    transform: scaleX(0.35) skewY(-6deg);
+  }
+}
+.hsvg .hx.fx-squish {
+  animation: hxSquish 0.6s ease-out;
+}
+@keyframes hxSquish {
+  35% {
+    transform: scale(1.08, 0.84);
+  }
+  70% {
+    transform: scale(0.97, 1.04);
+  }
+}
+.hsvg .hx.fx-fly {
+  animation: hxFly 1.5s ease-in-out;
+}
+@keyframes hxFly {
+  45% {
+    transform: translate(-30px, -120px) rotate(-12deg);
+  }
+  70% {
+    transform: translate(20px, -60px) rotate(10deg);
+  }
+}
+.hsvg .hx.fx-drive {
+  animation: hxDrive 1.6s ease-in-out;
+}
+@keyframes hxDrive {
+  40% {
+    transform: translateX(-60px);
+  }
+  75% {
+    transform: translateX(20px);
+  }
+}
+.hsvg .hx.fx-roll {
+  animation: hxRoll 1.2s ease-in-out;
+  transform-origin: 50% 50%;
+}
+@keyframes hxRoll {
+  50% {
+    transform: translateX(-40px) rotate(-360deg);
+  }
+}
+.hsvg .hx.fx-pop {
+  opacity: 0;
+  transform: scale(1.6);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.hsvg .hx[data-fx='pop'] {
+  transition: opacity 0.8s;
+}
+.hsvg .hsteam {
+  opacity: 0;
+}
+.hsvg .hx.fx-steam .hsteam {
+  animation: hsSteam 1.6s ease-out;
+}
+.hsvg .hdrop {
+  opacity: 0;
+}
+.hsvg .hx.fx-drip .hdrop {
+  animation: hxDrip 1.2s ease-in 2;
+}
+@keyframes hxDrip {
+  10% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+.hsvg .hx.fx-splash {
+  animation: hxSquish 0.7s ease-out;
+}
+.hsvg .hx.fx-glow {
+  animation: hxGlow 1s ease-in-out;
+}
+@keyframes hxGlow {
+  40% {
+    filter: brightness(1.18) drop-shadow(0 0 6px #ffe38a);
+  }
+}
+.hsvg .hx.fx-flip {
+  animation: hxFlip 0.7s ease-in-out;
+}
+@keyframes hxFlip {
+  50% {
+    transform: scaleX(-1);
+  }
+}
+.hsvg .hhand {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.hsvg .hx.fx-clock .hhand {
+  animation: hxSpin 1s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hsvg .hx[class*='fx-'] {
+    animation: none !important;
+  }
+  .hsvg .htwinkle {
+    animation: none;
+  }
+}
+/* the home garden's things on the map: tap them (the house's reactions) */
+.mhome .yx {
+  pointer-events: auto;
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.mhome .yx[data-fx='open'] {
+  transform-origin: 0% 50%;
+}
+.mhome .yx[data-fx='lampswing'] {
+  transform-origin: 50% 0%;
+}
+.mhome .yx.fx-hop {
+  animation: hxHop 0.5s ease-out;
+}
+.mhome .yx.fx-wiggle {
+  animation: hxWiggle 0.6s ease-in-out;
+}
+.mhome .yx.fx-squish,
+.mhome .yx.fx-splash {
+  animation: hxSquish 0.6s ease-out;
+}
+.mhome .yx.fx-lampswing {
+  animation: hxSwing 1.2s ease-in-out;
+}
+.mhome .yx.fx-open {
+  animation: hxOpen 1.3s ease-in-out;
+}
+/* the map's bedtime moon: a little bigger, bobbing a little quicker */
+.mmoon {
+  width: 76px;
+  height: 76px;
+}
+.mmoon .mm-moon {
+  inset: 9px;
+  animation-duration: 2.2s;
+}
+@keyframes mmbob {
+  from {
+    transform: translateY(3px);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}

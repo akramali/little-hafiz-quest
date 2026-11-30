@@ -1459,3 +1459,103 @@ svg.lhq-art {
     animation: none;
   }
 }
+
+/* ---------- v2.14.4: the Garden's fountain flows (water along its jets, ripples, drops), its birdhouse's bird peeps out
+   and flies a little loop now and then, its lamps glow (lhq-*: still in stickers) ---------- */
+.lhq-flow {
+  animation: lhqFlow 0.9s linear infinite;
+}
+@keyframes lhqFlow {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+.lhq-ripple {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: lhqRipple 2.4s ease-out infinite;
+}
+.lhq-ripple.r2 {
+  animation-delay: -1.2s;
+}
+@keyframes lhqRipple {
+  from {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+.lhq-drop {
+  animation: lhqDrop 1.1s ease-in infinite;
+}
+.lhq-drop.r2 {
+  animation-delay: -0.55s;
+}
+@keyframes lhqDrop {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+.lhq-bpeek {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: lhqPeek 11s ease-in-out infinite;
+}
+@keyframes lhqPeek {
+  0%,
+  30% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+  36%,
+  52% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  60% {
+    transform: translate(18px, -26px) scale(1) rotate(10deg);
+    opacity: 1;
+  }
+  68% {
+    transform: translate(-10px, -34px) scale(1) rotate(-8deg);
+    opacity: 1;
+  }
+  76%,
+  84% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  92%,
+  100% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+}
+.lhq-lglow {
+  animation: lhqLamp 3s ease-in-out infinite alternate;
+}
+@keyframes lhqLamp {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lhq-flow,
+  .lhq-ripple,
+  .lhq-drop,
+  .lhq-bpeek,
+  .lhq-lglow {
+    animation: none;
+  }
+}
