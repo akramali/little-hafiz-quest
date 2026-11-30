@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.14.5 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.14.6 (2026-11-29) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -222,11 +222,14 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   since v2.14.1 (it was bedtime's last step, v2.13.1–v2.14.0). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
 - **My House, walls between rooms (v2.14.5):** the rooms are parted by real walls drawn end on, as in a cut-away
-  dollhouse (`wall(x, door, into)` in `ART.house`): plaster above a framed doorway (header beam, jambs, knee braces to a
-  wooden ceiling, a threshold), thick outside walls at both ends, a floor beam along the bottom. The bathroom's two
+  dollhouse (`wall(x, door, into)` in `ART.house`, `.hwalls`, not tappable). v2.14.6: each wall comes forward to the
+  front of the floor (`FF` = H − 30, where the explorer stands), not just to the back wall's foot (`FL`), so none floats
+  over the explorer: plaster from the ceiling down to a doorway (`GAP` = 470; the explorer's head is at 514), its jambs
+  down to a threshold at the front edge, knee braces to a wooden ceiling; thick outside walls at both ends, a floor beam
+  along the bottom. Nothing tappable sits under a wall (the study's mirror is slimmer, its desk 20 to the right). The bathroom's two
   doorways have doors: shut, the door's edge fills the passage (`.hd-edge`); open (`.hdoor.open`, while the explorer
   walks through; `.stay` keeps one open) it lies back flat against the bathroom's wall, seen face on (`.hd-face`,
-  swings in, `hdSwing`). Its 🤲 sits on the wall above the first door. The ‹ › arrows are smaller and sit low in the
+  swings in, `hdSwing`). Its 🤲 sits on the wall above the first door (y 300). The ‹ › arrows are smaller and sit low in the
   corners, beside the explorer, out of the room's way. **Next:** a second floor up a staircase (the cottage has two).
 - **My House, one space (v2.14.4):** the inside is one horizontal space to swipe (`.hs-view`, native horizontal scroll;
   the house's height fills the screen, `--hk` = its height / 844, set by `houseScale` on mount and resize: the explorer

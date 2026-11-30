@@ -5395,7 +5395,7 @@
       ${hx('wdoor', `${Pa(`M${X1 + 52} 124 L${X1 + 22} 140 V572 L${X1 + 52} 588Z`, '#e0a96a')}${R(X1 + 30, 170, 16, 160, 'none', 3, ' stroke-width="2"')}${R(X1 + 30, 360, 16, 180, 'none', 3, ' stroke-width="2"')}${knob(X1 + 46, 352)}`, 'open')}
       ${hx('wdoor', `${Pa(`M${X1 + 292} 124 L${X1 + 322} 140 V572 L${X1 + 292} 588Z`, '#e0a96a')}${R(X1 + 298, 170, 16, 160, 'none', 3, ' stroke-width="2"')}${R(X1 + 298, 360, 16, 180, 'none', 3, ' stroke-width="2"')}${knob(X1 + 298, 352)}`, 'open')}
       ${leg(X1 + 58, FB - 4, 10)}${leg(X1 + 276, FB - 4, 10)}${duaMark('wardrobe', X1 + 172, 92)}
-      ${hx('mirror', `${shadow(X1 + 358, FB + 2, 30, 6)}${leg(X1 + 340, 520, FB - 520)}${leg(X1 + 366, 520, FB - 520)}${El(X1 + 358, 400, 30, 112, '#e0b84a')}${El(X1 + 358, 400, 22, 102, night ? '#9fb3d8' : '#dff3ff', ' stroke-width="2"')}${Ln(`M${X1 + 346} 340 Q${X1 + 350} 322 ${X1 + 362} 316`, '#fff', 4)}`, 'glow')}${duaMark('mirror', X1 + 358, 278)}`;
+      ${hx('mirror', `${shadow(X1 + 344, FB + 2, 24, 6)}${leg(X1 + 330, 520, FB - 520)}${leg(X1 + 350, 520, FB - 520)}${El(X1 + 344, 400, 21, 112, '#e0b84a')}${El(X1 + 344, 400, 14, 102, night ? '#9fb3d8' : '#dff3ff', ' stroke-width="2"')}${Ln(`M${X1 + 337} 340 Q${X1 + 339} 322 ${X1 + 347} 316`, '#fff', 3)}`, 'glow')}${duaMark('mirror', X1 + 344, 270)}`;
     LIGHTS.push([X1 + 172, 60, 0]);
     // 2 · the study: the desk (drawers, the journal, pencils, a lamp); a majlis with the muṣḥaf open on its rehal; a window; the "Iqraʾ" frame
     const X2 = ZW * 2;
@@ -5409,13 +5409,13 @@
       ${Pa(`M${MX - 46} ${MY - 6} L${MX} ${MY + 4} L${MX} ${MY - 36} L${MX - 41} ${MY - 44}Z`, '#fffaf0', ' stroke-width="2"')}${Pa(`M${MX + 46} ${MY - 6} L${MX} ${MY + 4} L${MX} ${MY - 36} L${MX + 41} ${MY - 44}Z`, '#fffaf0', ' stroke-width="2"')}
       ${[0, 1, 2, 3, 4].map((k) => Ln(`M${MX - 40 + k * 1.2} ${MY - 36 + k * 7} L${MX - 6} ${MY - 30 + k * 7} M${MX + 6} ${MY - 30 + k * 7} L${MX + 40 - k * 1.2} ${MY - 36 + k * 7}`, '#9b8fb8', 1.6)).join('')}${R(MX - 44, MY - 47, 6, 6, '#e0b84a', 1, ' stroke-width="1.4"')}${R(MX + 38, MY - 47, 6, 6, '#e0b84a', 1, ' stroke-width="1.4"')}${Ln(`M${MX} ${MY - 36} V${MY + 4}`, '#e0b84a', 2.4)}${Ln(`M${MX + 6} ${MY - 36} q4 18 0 40`, '#ef4b4b', 2)}`;
     g += `${windowC(X2 + 52, 116, 96, 112, '#7fc8a0')}${frame('frame', X2 + 222, 150, 132, 84, Tx(X2 + 288, 200, '﴿ ٱقۡرَأۡ ﴾', 22, ' font-family="Amiri Quran, serif" fill="#2a7a4e"'))}
-      ${shadow(X2 + 92, FB + 2, 86)}${hx('desk', wood(X2 + 8, 398, 172, 18, '#c98d4e', 5), 'wiggle')}${[0, 1, 2].map((k) => hx('drawer', `${R(X2 + 14, 416 + k * 53, 70, 53, '#e0a96a', 3)}${knob(X2 + 49, 442 + k * 53)}`, 'slide')).join('')}${R(X2 + 10, 574, 78, 30, '#e0a96a', 4)}${leg(X2 + 160, 416, FB - 416)}
+      <g transform="translate(20 0)">${shadow(X2 + 92, FB + 2, 86)}${hx('desk', wood(X2 + 8, 398, 172, 18, '#c98d4e', 5), 'wiggle')}${[0, 1, 2].map((k) => hx('drawer', `${R(X2 + 14, 416 + k * 53, 70, 53, '#e0a96a', 3)}${knob(X2 + 49, 442 + k * 53)}`, 'slide')).join('')}${R(X2 + 10, 574, 78, 30, '#e0a96a', 4)}${leg(X2 + 160, 416, FB - 416)}
       ${hx('journal', BOOK(X2 + 50, 330, 1.75), 'flip')}${hx('pencils', `${R(X2 + 18, 364, 22, 34, '#7fc8ff', 4)}${Ln(`M${X2 + 22} 364 l-4 -20 M${X2 + 29} 364 l2 -24 M${X2 + 36} 364 l6 -18`, '#ffd23f', 3)}`, 'wiggle')}
-      ${hx('desklamp', `${Ln(`M${X2 + 160} 398 V352 L${X2 + 142} 330`, INK, 4)}${R(X2 + 146, 392, 30, 8, '#8a5a35', 3)}${Pa(`M${X2 + 124} 338 L${X2 + 152} 318 L${X2 + 164} 342Z`, '#ff8a3d')}`, 'swing')}
+      ${hx('desklamp', `${Ln(`M${X2 + 160} 398 V352 L${X2 + 142} 330`, INK, 4)}${R(X2 + 146, 392, 30, 8, '#8a5a35', 3)}${Pa(`M${X2 + 124} 338 L${X2 + 152} 318 L${X2 + 164} 342Z`, '#ff8a3d')}`, 'swing')}</g>
       ${rugR('rug', X2 + 196, FB - 26, 190, 50, '#b3473f', '#ffd23f')}
       ${hx('cushion', `${cushion(X2 + 200, 458, 88, 52, '#2a7a4e')}${tassel(X2 + 204, 506)}`, 'squish')}${hx('cushion', `${cushion(X2 + 292, 458, 88, 52, '#2a7a4e')}${tassel(X2 + 376, 506)}`, 'squish')}${hx('cushion', cushion(X2 + 198, 504, 184, 30, '#3fa86a'), 'squish')}
       ${hx('mushaf', mushaf, 'glow')}${sconce(X2 + 186, 140)}`;
-    LIGHTS.push([X2 + 186, 150, 30], [X2 + 144, 352, 26], [X2 + 290, 60, 0]);
+    LIGHTS.push([X2 + 186, 150, 30], [X2 + 164, 352, 26], [X2 + 290, 60, 0]);
     // 3 · the bedroom: the bed (sleeping or waking up), pillows, a teddy, a bedside table with drawers and a lamp, the window, My Tree's picture; a string of little lights
     const X3 = ZW * 3;
     const pillow = (x, y, wd, ht, c, dots) => `${Pa(`M${x + 6} ${y + 4} Q${x + wd / 2} ${y - 6} ${x + wd - 6} ${y + 4} Q${x + wd + 6} ${y + ht / 2} ${x + wd - 6} ${y + ht - 2} Q${x + wd / 2} ${y + ht + 8} ${x + 6} ${y + ht - 2} Q${x - 6} ${y + ht / 2} ${x + 6} ${y + 4}Z`, c)}${Ln(`M${x + 14} ${y + 8} Q${x + wd / 2} ${y + 2} ${x + wd - 14} ${y + 8} Q${x + wd - 6} ${y + ht / 2} ${x + wd - 14} ${y + ht - 6} Q${x + wd / 2} ${y + ht} ${x + 14} ${y + ht - 6} Q${x + 6} ${y + ht / 2} ${x + 14} ${y + 8}`, dk(c, 0.15), 1.6, ' stroke-dasharray="4 3"')}${dots ? [0, 1, 2].map((k) => `<circle cx="${x + wd * (0.3 + k * 0.2)}" cy="${y + ht / 2 + (k % 2 ? 4 : -2)}" r="3" fill="${dots}"/>`).join('') : ''}${Fi(`M${x + 12} ${y + 10} q10 -4 22 -2 q-12 4 -16 10z`, '#fff', 0.7)}`;
@@ -5481,23 +5481,27 @@
     // header beam over a passage at floor level, timber edges, plaster between, knee braces up to the ceiling beam, a
     // threshold; the bathroom's passage has a door: shut, its edge fills the passage; open, it lies back flat against
     // the bathroom's wall, seen face on
+    // the walls between rooms, cut away like a dollhouse's: each comes forward to the front of the floor, plaster from the
+    // ceiling down to a doorway tall enough to walk through (the explorer's head is at 514), its frame down to the floor's front edge
     const WT = 22,
-      GAP = 214;
+      GAP = 470,
+      FF = H - 30;
     const wall = (x, door, into) => {
-      let o = `${R(x - WT, 38, WT * 2, GAP - 38, '#efe0c4', 0, ' stroke-width="2.6"')}${RF(x - WT, 38, 7, GAP - 38, '#8a5a35')}${RF(x + WT - 7, 38, 7, GAP - 38, '#8a5a35')}${Ln(`M${x - WT + 9} ${80} H${x + WT - 9} M${x - WT + 9} ${140} H${x + WT - 9}`, '#e2cfaa', 2)}
-        ${wood(x - WT - 10, GAP - 18, WT * 2 + 20, 18, '#8a5a35', 3)}${[-1, 1].map((sd) => Pa(`M${x + sd * WT} ${96} L${x + sd * (WT + 46)} 40 L${x + sd * (WT + 58)} 40 L${x + sd * WT} ${112}Z`, '#8a5a35', ' stroke-width="2.4"')).join('')}
-        ${[x - WT - 2, x + WT - 6].map((jx) => R(jx, GAP - 2, 8, FL - GAP - 2, '#9a6538', 2, ' stroke-width="2.2"')).join('')}${R(x - WT - 8, FL - 6, WT * 2 + 16, 12, '#a8703f', 3, ' stroke-width="2.4"')}`;
+      let o = `${R(x - WT, 38, WT * 2, GAP - 38, '#efe0c4', 0, ' stroke-width="2.6"')}${RF(x - WT, 38, 7, GAP - 38, '#8a5a35')}${RF(x + WT - 7, 38, 7, GAP - 38, '#8a5a35')}${Ln([90, 170, 250, 330, 410].map((y) => `M${x - WT + 9} ${y} H${x + WT - 9}`).join(' '), '#e2cfaa', 2)}
+        ${[-1, 1].map((sd) => Pa(`M${x + sd * WT} ${96} L${x + sd * (WT + 46)} 40 L${x + sd * (WT + 58)} 40 L${x + sd * WT} ${112}Z`, '#8a5a35', ' stroke-width="2.4"')).join('')}
+        ${[x - WT - 2, x + WT - 6].map((jx) => R(jx, GAP - 2, 8, FF - GAP + 2, '#9a6538', 2, ' stroke-width="2.2"')).join('')}${wood(x - WT - 10, GAP - 18, WT * 2 + 20, 18, '#8a5a35', 3)}${R(x - WT - 8, FF - 8, WT * 2 + 16, 12, '#a8703f', 3, ' stroke-width="2.4"')}`;
       if (door) {
-        const fx = into > 0 ? x + WT + 2 : x - WT - 80;
-        o += `<g class="hdoor" data-door="${x}"><g class="hd-edge">${R(x - 7, GAP, 14, FL - GAP - 6, '#a8703f', 2, ' stroke-width="2.6"')}${RF(x - 2, GAP + 10, 4, FL - GAP - 26, dk('#a8703f', 0.2))}${Ci(x + (into > 0 ? -9 : 9), 400, 4, '#e0b84a', ' stroke-width="2"')}</g>
-          <g class="hd-face">${R(fx, GAP + 4, 78, FL - GAP - 10, '#a8703f', 4)}${R(fx + 10, GAP + 18, 58, 120, 'none', 4, ' stroke-width="2"')}${R(fx + 10, GAP + 152, 58, FL - GAP - 180, 'none', 4, ' stroke-width="2"')}${knob(into > 0 ? fx + 66 : fx + 12, 400)}${RF(into > 0 ? fx : fx + 74, GAP + 24, 4, 18, '#e0b84a', 1)}${RF(into > 0 ? fx : fx + 74, FL - 70, 4, 18, '#e0b84a', 1)}</g></g>`;
+        const fx = into > 0 ? x + WT + 2 : x - WT - 92,
+          dh = FF - GAP - 10;
+        o += `<g class="hdoor" data-door="${x}"><g class="hd-edge">${R(x - 7, GAP, 14, dh, '#a8703f', 2, ' stroke-width="2.6"')}${RF(x - 2, GAP + 10, 4, dh - 20, dk('#a8703f', 0.2))}${Ci(x + (into > 0 ? -9 : 9), GAP + dh / 2, 4, '#e0b84a', ' stroke-width="2"')}</g>
+          <g class="hd-face">${R(fx, GAP + 2, 90, dh, '#a8703f', 4)}${R(fx + 11, GAP + 16, 68, 120, 'none', 4, ' stroke-width="2"')}${R(fx + 11, GAP + 150, 68, dh - 166, 'none', 4, ' stroke-width="2"')}${knob(into > 0 ? fx + 76 : fx + 14, GAP + dh / 2)}${RF(into > 0 ? fx : fx + 86, GAP + 22, 4, 18, '#e0b84a', 1)}${RF(into > 0 ? fx : fx + 86, GAP + dh - 40, 4, 18, '#e0b84a', 1)}</g></g>`;
       }
       return o;
     };
-    for (let i = 1; i < NZ; i++) g += wall(i * ZW, i === 4 || i === 5, i === 4 ? 1 : -1);
-    // the house's ends: thick outside walls
-    g += `${R(-6, 30, 30, FL - 24, '#d9c4a0', 0)}${RF(14, 30, 8, FL - 24, '#8a5a35')}${R(W - 24, 30, 30, FL - 24, '#d9c4a0', 0)}${RF(W - 22, 30, 8, FL - 24, '#8a5a35')}`;
-    g += duaMark('bathdoor', ZW * 4, 160);
+    g += `<g class="hwalls" pointer-events="none">${[...Array(NZ - 1).keys()].map((i) => wall((i + 1) * ZW, i === 3 || i === 4, i === 3 ? 1 : -1)).join('')}</g>`;
+    // the house's ends: thick outside walls, down to the floor's front edge
+    g += `${R(-6, 30, 30, FF - 26, '#d9c4a0', 0)}${RF(14, 30, 8, FF - 26, '#8a5a35')}${R(W - 24, 30, 30, FF - 26, '#d9c4a0', 0)}${RF(W - 22, 30, 8, FF - 26, '#8a5a35')}`;
+    g += duaMark('bathdoor', ZW * 4, 300);
     // night: the rooms a little darker; the lights: small soft glows at each lamp, wall light and little bulb (shown while the lights are on)
     if (night) g += `<rect class="hnight" width="${W}" height="${H}" fill="#241c55" opacity=".26" pointer-events="none"/>`;
     const LAMPS = [146, ZW + 172, ZW * 2 + 290, ZW * 3 + 172, ZW * 4 + 290, ZW * 5 + 70, ZW * 7 + 300];
