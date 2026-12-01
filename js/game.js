@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.14.12';
+  const VERSION = '2.14.13';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -7360,13 +7360,27 @@
     if (gap > 0 && cr.left < nr.right - 8) sun.setAttribute('transform', `translate(0 ${Math.round(gap / m.d)})`);
   }
   addEventListener('resize', () => st.view === 'tree' && placeSun());
-  // (v2.14.12) pinched in (zoomed): moving parts of the drawings stand still, so nothing drops out of them (phones can
-  // lose a moving part, like an explorer's hair and hat, while zoomed in); they move again when zoomed back out
+  // (v2.14.13) pinched in (zoomed): everything keeps moving (children like to look closely), but a phone can leave
+  // parts of a moving drawing (an explorer's hair, hat) unpainted at the new size until zoomed back out: so once the
+  // zoom settles, and every couple of seconds while zoomed in, each explorer is nudged (an invisible change) to be
+  // painted again in full
   if (window.visualViewport) {
-    const vv = window.visualViewport,
-      zz = () => document.documentElement.classList.toggle('vvzoom', vv.scale > 1.02);
-    vv.addEventListener('resize', zz);
-    zz();
+    const vv = window.visualViewport;
+    let zt = 0,
+      zi = 0;
+    const repaint = () =>
+      document.querySelectorAll('svg.ex').forEach((x) => {
+        x.style.opacity = '0.995';
+        requestAnimationFrame(() => (x.style.opacity = ''));
+      });
+    vv.addEventListener('resize', () => {
+      clearTimeout(zt);
+      zt = setTimeout(() => {
+        repaint();
+        clearInterval(zi);
+        zi = vv.scale > 1.02 ? setInterval(repaint, 2000) : 0;
+      }, 220);
+    });
   }
   // (v2.14.4) the house: placed again by its new height, the explorer kept in the middle
   addEventListener('resize', () => {

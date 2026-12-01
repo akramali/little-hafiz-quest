@@ -12308,7 +12308,7 @@ body.v-house #bg {
   overflow: hidden;
   padding: 0;
   background: #d9a46a;
-  touch-action: pan-y pinch-zoom;
+  touch-action: pan-x pan-y pinch-zoom;
 }
 .hs-strip {
   position: absolute;
@@ -12641,7 +12641,7 @@ body.v-house #bg {
   overflow-y: hidden;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
-  touch-action: pan-x pinch-zoom;
+  touch-action: pan-x pan-y pinch-zoom; /* (v2.14.13: zoomed in, the page pans every way) */
   -webkit-overflow-scrolling: touch;
 }
 .hs-view::-webkit-scrollbar {
@@ -13364,10 +13364,6 @@ body.v-house #bg {
 }
 
 /* ---- v2.14.12 (2026-11-30): My House: curtains open and shut; the teepee's buddy; brushing teeth; food to the mouth; bubbles that float; the garden's surprises; still while zoomed ---- */
-.vvzoom .lhq-art,
-.vvzoom .lhq-art * {
-  animation: none !important;
-}
 .hsvg .hx[data-h='curtain'] .cu-shut {
   display: none;
 }

@@ -2,7 +2,7 @@
 // teepee's flaps open on a buddy (a different one each time); a toothbrush: paste, then brushing teeth; anything to eat
 // flies to the explorer's mouth; a stick or a bag by the door taken; the reading/bedside lamps switch their room's
 // light; bath bubbles pop or float up; the home garden lets things out (fruit falls, a butterfly rises); zoomed in, the
-// drawings' moving parts stand still
+// drawings keep moving (v2.14.13: nothing paused), the house pans every way
 (async () => {
   fixture();
   const { w, d, L } = await openGame();
@@ -78,11 +78,12 @@
   ok('the home garden: a fruit tree drops a fruit', !!d.querySelector('.hpop.fall'));
   await click(fl, 200);
   ok('…flowers let out a butterfly', [...d.querySelectorAll('.hpop.rise')].some((p) => p.textContent === '🦋'));
-  // zoomed in: the moving parts stand still
-  const head = d.querySelector('.mex .ex-head, .ex .ex-head');
-  d.documentElement.classList.add('vvzoom');
-  ok('zoomed in, the explorer’s moving parts stand still', !head || w.getComputedStyle(head).animationName === 'none');
-  d.documentElement.classList.remove('vvzoom');
+  // (v2.14.13) zoomed in: everything keeps moving (no pause); the house pans every way
+  const head = d.querySelector('svg.ex .ex-head');
+  ok('the explorer’s moving parts keep moving (nothing paused for zooming)', !!head && w.getComputedStyle(head).animationName !== 'none' && !d.documentElement.classList.contains('vvzoom'));
+  L.go('house', { x: 400, face: 1 });
+  await wait(600);
+  ok('in My House, a zoomed-in page can pan up and down as well as sideways', /^(manipulation|auto)$|pan-x pan-y/.test(w.getComputedStyle(d.querySelector('.hs-view')).touchAction));
   ok('no game errors', errs.length === 0, errs.join(' | '));
   done();
 })();
