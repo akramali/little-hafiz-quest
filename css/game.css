@@ -13223,11 +13223,8 @@ body.v-house #bg {
 }
 .hsvg .hx.eaten {
   opacity: 0;
-  transform: translateY(-26px) scale(0.3);
   pointer-events: none;
-  transition:
-    opacity 0.3s,
-    transform 0.3s ease-in;
+  transition: opacity 0.12s;
 }
 .hs-ex.munch .hs-exin svg {
   animation: hsMunch 0.25s ease-in-out 4;
@@ -13363,5 +13360,222 @@ body.v-house #bg {
   .hsvg .hx[data-fx='doors'] .wd-open,
   .hsvg .hdoor.closing .hd-face {
     animation: none !important;
+  }
+}
+
+/* ---- v2.14.12 (2026-11-30): My House: curtains open and shut; the teepee's buddy; brushing teeth; food to the mouth; bubbles that float; the garden's surprises; still while zoomed ---- */
+.vvzoom .lhq-art,
+.vvzoom .lhq-art * {
+  animation: none !important;
+}
+.hsvg .hx[data-h='curtain'] .cu-shut {
+  display: none;
+}
+.hsvg .hx[data-h='curtain'].shut .cu-shut {
+  display: inline;
+}
+.hsvg .hx[data-h='curtain'].shut .cu-open {
+  display: none;
+}
+.hsvg .hx[data-h='curtain'] .cu-shut,
+.hsvg .hx[data-h='curtain'] .cu-open {
+  transform-box: fill-box;
+}
+.hsvg .hx[data-h='curtain'][data-o='l'] .cu-shut,
+.hsvg .hx[data-h='curtain'][data-o='t'] .cu-shut {
+  transform-origin: 0% 50%;
+}
+.hsvg .hx[data-h='curtain'][data-o='r'] .cu-shut {
+  transform-origin: 100% 50%;
+}
+.hsvg .hx[data-h='curtain'].tog.shut .cu-shut {
+  animation: cuDraw 0.45s ease-out;
+}
+.hsvg .hx[data-h='curtain'].tog:not(.shut) .cu-open {
+  animation: hsIn 0.35s ease-out;
+}
+@keyframes cuDraw {
+  from {
+    transform: scaleX(0.25);
+  }
+}
+.hsvg .htf {
+  transform-box: fill-box;
+  transition: transform 0.45s ease-in-out;
+}
+.hsvg .htf-l {
+  transform-origin: 0% 50%;
+}
+.hsvg .htf-r {
+  transform-origin: 100% 50%;
+}
+.hsvg .hx[data-h='teepee'].open .htf {
+  transform: scaleX(0.2);
+}
+.hsvg .htent-pal {
+  opacity: 0;
+  transition: opacity 0.3s 0.15s;
+}
+.hsvg .hx[data-h='teepee'].open .htent-pal {
+  opacity: 1;
+}
+.hsvg .hx[data-h='teepee'].open .htent-pal svg {
+  animation: hxHop 0.6s ease-out 0.4s 2;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.hsvg .hpaste {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.hsvg .hx.pasted .hpaste {
+  opacity: 1;
+}
+.hs-brushing {
+  position: absolute;
+  left: 44%;
+  top: 41%;
+  width: 34%;
+  pointer-events: none;
+  z-index: 2;
+  animation: hsBrush 0.22s ease-in-out infinite alternate;
+}
+.hs-brushing.left {
+  left: auto;
+  right: 44%;
+  transform: scaleX(-1);
+  animation-name: hsBrushL;
+}
+.hs-brushing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hs-brushing i {
+  position: absolute;
+  left: 4%;
+  top: 30%;
+  width: 14%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid #bfe6ff;
+  animation: hsFoam 0.9s ease-out infinite;
+}
+.hs-brushing i:nth-child(3) {
+  animation-delay: 0.3s;
+  left: 12%;
+}
+.hs-brushing i:nth-child(4) {
+  animation-delay: 0.6s;
+  left: -2%;
+}
+@keyframes hsBrush {
+  from {
+    transform: translateX(-6%);
+  }
+  to {
+    transform: translateX(6%);
+  }
+}
+@keyframes hsBrushL {
+  from {
+    transform: scaleX(-1) translateX(-6%);
+  }
+  to {
+    transform: scaleX(-1) translateX(6%);
+  }
+}
+@keyframes hsFoam {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-40%, -160%) scale(1);
+  }
+}
+.hs-bite {
+  position: absolute;
+  z-index: 6;
+  line-height: 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 0.45s ease-in,
+    opacity 0.45s ease-in;
+}
+.hsvg .hx.fx-float {
+  animation: hxFloat 1.3s ease-in forwards;
+  pointer-events: none;
+}
+@keyframes hxFloat {
+  80% {
+    opacity: 1;
+    transform: translateY(-130px) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-140px) scale(1.7);
+  }
+}
+.hpop {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  font-size: 28px;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+.hpop.rise {
+  animation: hpopRise 1.6s ease-out forwards;
+}
+.hpop.fall {
+  animation: hpopFall 1.2s ease-in forwards;
+}
+@keyframes hpopRise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(calc(-50% + 18px), calc(-50% - 50px));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% - 10px), calc(-50% - 110px));
+  }
+}
+@keyframes hpopFall {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, calc(-50% + var(--fd, 60px)));
+  }
+  85% {
+    transform: translate(-50%, calc(-50% + var(--fd, 60px) - 8px));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + var(--fd, 60px)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-brushing,
+  .hs-brushing i,
+  .hpop,
+  .hsvg .hx.fx-float {
+    animation: none !important;
+  }
+  .hs-bite {
+    transition: none;
   }
 }

@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.14.11';
+  const VERSION = '2.14.12';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -5382,6 +5382,7 @@
         b.classList.add('fx-' + fx);
         clearTimeout(b._fxT);
         b._fxT = setTimeout(() => b.classList.remove('fx-' + fx), 1800);
+        if (b.dataset.pop) housePop(b, b.dataset.pop, b.dataset.pd);
         break;
       }
       case 'hdx':
@@ -7359,6 +7360,14 @@
     if (gap > 0 && cr.left < nr.right - 8) sun.setAttribute('transform', `translate(0 ${Math.round(gap / m.d)})`);
   }
   addEventListener('resize', () => st.view === 'tree' && placeSun());
+  // (v2.14.12) pinched in (zoomed): moving parts of the drawings stand still, so nothing drops out of them (phones can
+  // lose a moving part, like an explorer's hair and hat, while zoomed in); they move again when zoomed back out
+  if (window.visualViewport) {
+    const vv = window.visualViewport,
+      zz = () => document.documentElement.classList.toggle('vvzoom', vv.scale > 1.02);
+    vv.addEventListener('resize', zz);
+    zz();
+  }
   // (v2.14.4) the house: placed again by its new height, the explorer kept in the middle
   addEventListener('resize', () => {
     if (st.view !== 'house') return;
@@ -8085,23 +8094,112 @@
     const o = Object.assign({}, drawnOutfit(prof), pinned(prof));
     return Object.assign(o, { top: 'basic-shirt', pants: 'basic-pants', shoes: 'basic-shoes', hat: 'none', glasses: 'none', bag: 'none', stick: 'none', shield: 'none', cape: 'none', watch: 'none', pet: 'none' });
   }
-  // (v2.14.9) a fruit eaten off the table: gone into the explorer (a munch, a smile), back on the table a few seconds later
+  // (v2.14.9) something eaten (v2.14.12: anything to eat in the house): it flies to the explorer's mouth (a munch, a
+  // smile) and is back where it was a few seconds later
+  const houseMouth = (ex, strip) => {
+    const er = ex.getBoundingClientRect(),
+      sr = strip.getBoundingClientRect();
+    return [er.left - sr.left + er.width * (st.face < 0 ? 0.54 : 0.46), er.top - sr.top + er.height * 0.44];
+  };
+  function houseYum(e) {
+    const ex = $app.querySelector('.hs-ex');
+    if (!ex) return;
+    const y = document.createElement('div');
+    y.className = 'hs-yum';
+    y.textContent = e;
+    ex.appendChild(y);
+    setTimeout(() => y.remove(), 1500);
+  }
   function houseEat(b) {
     if (b.classList.contains('eaten') || houseAsleep()) return;
-    const ex = $app.querySelector('.hs-ex');
-    sfx.boop();
+    const ex = $app.querySelector('.hs-ex'),
+      strip = $app.querySelector('.hs-strip');
+    if (!ex || !strip) return;
+    const r = b.getBoundingClientRect(),
+      sr = strip.getBoundingClientRect(),
+      x0 = r.left - sr.left + r.width / 2,
+      y0 = r.top - sr.top + r.height / 2,
+      [mx, my] = houseMouth(ex, strip),
+      bite = document.createElement('div');
+    bite.className = 'hs-bite';
+    bite.textContent = b.textContent.trim() || '🍎';
+    bite.style.cssText = `left:${x0}px;top:${y0}px;font-size:${Math.max(18, r.height * 0.9)}px`;
+    strip.appendChild(bite);
     b.classList.add('eaten');
-    if (ex) {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      bite.style.transform = `translate(-50%, -50%) translate(${mx - x0}px, ${my - y0}px) scale(.3)`;
+      bite.style.opacity = '.3';
+    }));
+    setTimeout(() => {
+      bite.remove();
+      sfx.boop();
       ex.classList.remove('munch');
       void ex.offsetWidth;
       ex.classList.add('munch');
-      const y = document.createElement('div');
-      y.className = 'hs-yum';
-      y.textContent = '😋';
-      ex.appendChild(y);
-      setTimeout(() => (y.remove(), ex.classList.remove('munch')), 1500);
-    }
+      houseYum('😋');
+      setTimeout(() => ex.classList.remove('munch'), 1100);
+    }, reduceMotion ? 0 : 460);
     setTimeout(() => b.classList.remove('eaten'), 5000);
+  }
+  // (v2.14.12) brushing teeth: the toothbrush (with its paste) at the explorer's mouth, scrubbing, a little foam; a sparkle
+  function houseBrush(b) {
+    const ex = $app.querySelector('.hs-ex');
+    if (!ex || houseAsleep() || ex.querySelector('.hs-brushing')) return;
+    const c = (b.querySelector('rect') || {}).getAttribute ? b.querySelector('rect').getAttribute('fill') : '#ff6b8a',
+      t = document.createElement('div');
+    t.className = 'hs-brushing' + (st.face < 0 ? ' left' : '');
+    t.innerHTML = `<svg viewBox="0 0 64 22" aria-hidden="true"><rect x="16" y="8" width="46" height="7" rx="3.5" fill="${c}" stroke="#2b2340" stroke-width="1.8"/><rect x="3" y="6" width="16" height="11" rx="3" fill="#fff" stroke="#2b2340" stroke-width="1.8"/><path d="M3 6 q2 -6 7 -3 q4 -5 8 1 z" fill="#fff" stroke="#7fd8ff" stroke-width="1.4"/></svg><i></i><i></i><i></i>`;
+    ex.appendChild(t);
+    [0, 450, 900, 1350].forEach((ms) => setTimeout(() => sfx.rustle(), ms));
+    setTimeout(() => {
+      t.remove();
+      b.classList.remove('pasted');
+      sfx.chime();
+      houseYum('✨');
+    }, reduceMotion ? 300 : 1800);
+  }
+  // (v2.14.12) a stick from the stand or a bag from its hook: the explorer takes it (wears it)
+  function houseWear(id) {
+    const it = ITEM[id],
+      prof = P();
+    if (!it || !prof.items.includes(id) || houseAsleep()) return;
+    prof.outfit[it.slot] = id;
+    save();
+    const exin = $app.querySelector('.hs-ex .hs-exin');
+    if (exin) exin.innerHTML = explorer({ view: 'front' });
+    sfx.chime();
+    houseYum('✨');
+  }
+  // (v2.14.12) the teepee: its flaps open on a buddy inside (a different one each time), and close again
+  function houseTent(b) {
+    const open = !b.classList.contains('open');
+    if (open) {
+      const slot = b.querySelector('.htent-pal'),
+        prof = P(),
+        pals = ITEMS.filter((it) => it.slot === 'pet' && /buddy/.test(it.id) && !it.vof && !it.base),
+        mine = pals.filter((it) => prof.items.includes(it.id)),
+        list = mine.length >= 2 ? mine : pals;
+      let pick = list[Math.floor(Math.random() * list.length)].id;
+      if (list.length > 1 && pick === b.dataset.last) pick = list[(list.findIndex((it) => it.id === pick) + 1) % list.length].id;
+      b.dataset.last = pick;
+      if (slot) slot.innerHTML = ART.item(pick).replace('<svg ', `<svg x="${slot.dataset.x}" y="${slot.dataset.y}" width="${slot.dataset.s}" height="${slot.dataset.s}" `);
+    }
+    b.classList.add('tog');
+    b.classList.toggle('open', open);
+    (open ? sfx.open : sfx.tap)();
+  }
+  // (v2.14.12) something let out of a thing tapped (in the home garden): it rises (a butterfly, a bird, a splash, a
+  // leaf) or falls to the ground (fruit from a tree)
+  function housePop(el, e, dir) {
+    const r = el.getBoundingClientRect(),
+      p = document.createElement('div');
+    p.className = 'hpop ' + (dir === 'fall' ? 'fall' : 'rise');
+    p.textContent = e;
+    p.style.left = r.left + r.width / 2 + 'px';
+    p.style.top = r.top + r.height * (dir === 'fall' ? 0.35 : 0.3) + 'px';
+    p.style.setProperty('--fd', Math.round(r.height * 0.6) + 'px');
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1700);
   }
   // (v2.14.8) the lights, room by room: each room's switch (on at night, off by day, until switched; only while in the house)
   let houseLights = null;
@@ -8276,26 +8374,40 @@
       v = $app.querySelector('.hs-view'),
       strip = v && v.querySelector('.hs-strip');
     houseDuaHide();
-    if (k === 'switch') {
-      // (v2.14.8) a room's light switch: that room's lights on or off
+    if (k === 'switch' || k === 'bedlamp' || k === 'desklamp') {
+      // (v2.14.8) a room's light switch: that room's lights on or off (v2.14.12: its reading or bedside lamp too)
       const z = +b.dataset.z;
       if (!houseLights) houseLights = ART.HOUSE.NAMES.map((_, j) => houseLit(j));
       houseLights[z] = !houseLights[z];
       sfx.tap();
       houseLightsShow();
+    } else if (fx === 'curtain') {
+      // (v2.14.12) curtains: drawn across, or open again (both of a window's together)
+      const shut = !b.classList.contains('shut');
+      $app.querySelectorAll(`.hsvg [data-h=curtain][data-w="${b.dataset.w}"]`).forEach((c) => (c.classList.add('tog'), c.classList.toggle('shut', shut)));
+      sfx.rustle();
+    } else if (fx === 'tent') {
+      houseTent(b);
+    } else if (fx === 'eat') {
+      sfx.tap();
+    } else if (k === 'brush') {
+      // (v2.14.12) a toothbrush: toothpaste on it, and the explorer brushes their teeth (when they get there)
+      sfx.rustle();
+      b.classList.add('pasted', 'fx-scrub');
+      setTimeout(() => b.classList.remove('fx-scrub'), 900);
     } else if (fx === 'open' || fx === 'slide' || fx === 'doors') {
       // (v2.14.8) a door or a drawer: open (what's inside shows), and shut again with another tap (v2.14.11: the
       // wardrobe's doors too: open at first, shut with a tap)
       (sfx[HOUSE_SND[fx]] || sfx.tap)();
       if (fx === 'doors') b.classList.add('tog'), b.classList.toggle('shut');
       else b.classList.toggle('isopen');
-    } else if (fx === 'eat') {
-      sfx.tap();
     } else if (!HOUSE_DUA_AT[k] && !['journal', 'mushaf', 'tree'].includes(k) && k !== 'bed') {
       (sfx[HOUSE_SND[fx]] || sfx.tap)();
       if (fx === 'pop') {
-        b.classList.add('fx-pop');
-        setTimeout(() => b.classList.remove('fx-pop'), 5000);
+        // (v2.14.12) a bubble pops, or floats up first and pops up there
+        const up = Math.random() < 0.5;
+        b.classList.add(up ? 'fx-float' : 'fx-pop');
+        setTimeout(() => b.classList.remove('fx-float', 'fx-pop'), 5000);
       } else {
         b.classList.remove('fx-' + fx);
         void b.getBoundingClientRect();
@@ -8312,6 +8424,8 @@
     const ret = () => ({ view: 'house', x: st.x, face: st.face });
     const then = () => {
       if (fx === 'eat') return houseEat(b);
+      if (k === 'brush') return houseBrush(b);
+      if (k === 'stick' || k === 'bag') return houseWear(b.dataset.id);
       if (k === 'bed') return houseDua(houseAsleep() ? 'wake' : 'sleep', b);
       if (HOUSE_DUA_AT[k]) return houseDua(HOUSE_DUA_AT[k], b);
       if (k === 'journal') return go('journal', { w: inGarden ? GARDEN_W : Math.max(0, worldOf(S[P().at] || S[0])), ret: ret() });

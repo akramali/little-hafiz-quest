@@ -103,7 +103,7 @@
   await wait(1800);
   ok('…the bathroom: going in and coming out, at its door', (await tap('.hsvg .hdua[data-h=bathdoor]', 1200), /Going into the bathroom/.test(card().textContent) && /Ghufrānak/.test(card().textContent)));
   const bub = await tap('.hsvg [data-h=bubble]', 150);
-  ok('a bubble pops', bub.classList.contains('fx-pop'));
+  ok('a bubble pops, or floats up and pops (v2.14.12)', bub.classList.contains('fx-pop') || bub.classList.contains('fx-float'));
   const drip = await tap('.hsvg [data-h=sink]', 400);
   ok('the sink’s tap runs (water flowing into the basin; v2.14.10)', drip.classList.contains('fx-flow') && w.getComputedStyle(drip.querySelector('.hflow')).opacity === '1');
   const br = await tap('.hsvg [data-h=brush]', 150), pa = await tap('.hsvg [data-h=paste]', 150);

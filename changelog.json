@@ -1,7 +1,12 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.14.11",
+ "latest": "2.14.12",
  "versions": [
+  { "v": "2.14.12", "notes": [
+   "My House: curtains, a buddy in the teepee, brushing teeth",
+   "Eat anything tasty around the house",
+   "The explorer stays whole when you zoom in"
+  ] },
   { "v": "2.14.11", "notes": [
    "My House: the wardrobe doors open and close",
    "Small visual tweaks"

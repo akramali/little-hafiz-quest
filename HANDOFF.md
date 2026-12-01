@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.14.11 (2026-11-30) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.14.12 (2026-11-30) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -221,6 +221,20 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   name (the scene dims). The duʿā for lying down (Allāhumma bismika amūtu wa aḥyā, `BT_DUA`) is the bed's in My House
   since v2.14.1 (it was bedtime's last step, v2.13.1–v2.14.0). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
+- **More to do in My House (v2.14.12):** curtains (`data-fx="curtain"`, `data-w`: a window's two, or the shower
+  curtain) toggle `.shut` (`.cu-shut` drawn across / `.cu-open` tied back). The teepee (`tent`): its flaps (`.htf`)
+  open on a buddy (`.htent-pal`, filled by `houseTent` with a random buddy, the explorer's own if they have two or
+  more, never the same twice running). A toothbrush (`[data-h=brush]`): toothpaste on it (`.pasted`, `.hpaste`), then
+  at the sink the explorer brushes (`houseBrush`: a brush at the mouth, `.hs-brushing`, foam), a sparkle. Everything
+  edible (`food()`'s `EAT` set: the fridge, cupboards, a pie and cookies in the oven, the table's food and milk, the
+  fruit) is `data-fx="eat"`: `houseEat` sends a copy flying to the mouth (`.hs-bite`, `houseMouth`), a munch, 😋;
+  back after 5 s. The hall's sticks and bags (`data-id`) are taken: worn (`houseWear`). The reading and bedside lamps
+  (`data-z`) switch their room's light like its switch. Bath bubbles pop or float up first (`fx-float`). The home
+  garden lets things out (`data-pop`, `data-pd`, `housePop`: fruit falls from the fruit trees; butterflies, a bird,
+  a splash, leaves, a carrot rise). **Zoomed in** (pinch: `visualViewport.scale` > 1.02, `html.vvzoom`), the drawings'
+  moving parts stand still (`animation: none`): phones dropped moving parts, like the explorer's hair and hat (its
+  head group moves), while zoomed. Not testable here (no pinch in headless Chrome): checked on a phone by the user.
+  Tests: `v21412` (map area).
 - **Wardrobe doors, gentler doors (v2.14.11):** the wardrobe's doors are one thing to tap (`[data-h=wdoor]`,
   `data-fx="doors"`): open at first (`.wd-open`, as before), a tap shuts them (`.shut`: two panelled doors over the
   front, `.wd-shut`, swinging in), another opens them. The doors between rooms swing shut as they swung open
