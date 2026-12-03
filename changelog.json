@@ -1,7 +1,12 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.15.3",
+ "latest": "2.15.4",
  "versions": [
+  { "v": "2.15.4", "notes": [
+   "My House: sit on the sofa, play with toys, cook, drink water, water the plants",
+   "The backyard looks like My Tree, with birds at the birdbath",
+   "Your drawing stays on the easel"
+  ] },
   { "v": "2.15.3", "notes": [
    "My House: a sliding glass door from the dining room to the backyard",
    "Duʿās for going up and down the stairs",

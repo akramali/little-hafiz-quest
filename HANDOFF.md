@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.15.3 (2026-12-02) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.15.4 (2026-12-03) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -266,7 +266,24 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   button) as the explorer climbs. The easel stands on three board legs with rubber feet and a brace. A tap on a window
   or the glass door is measured by its frame (the wide picture inside would throw it off). The in-game notes: the
   2.15.0–2.15.2 entries had never gone into `changelog.json` (an insert that didn't match): `v2150` now checks the
-  newest entry is this version; just updated, the notes are fetched at once (`loadChangelog` at start). Tests: `v2150` (and `v2141`,
+  newest entry is this version; just updated, the notes are fetched at once (`loadChangelog` at start).
+  **v2.15.4:** the house shows only its inside (`HOUSE.IN`: wall to wall, the roof's base to the floor's front; the
+  svg's viewBox and `.hs-strip` are that box, everything placed from its corner: `--ox`/`--oy` in CSS, `IN.x`/`IN.y` in
+  `houseCam`, `houseLabel`, `houseWalkTo`, `houseTap`); every window has curtains or a roller blind (`data-h=curtain`
+  `data-o=b`, the same tap as curtains; the outer side-wall windows one in perspective; the loft window `windowC`);
+  the living room's switch lowered. New things to do: the stove (`data-h=stove`, `.on`: burners lit, knobs turned),
+  a glass of water (`data-fx=drink`: `houseEat(b, '💧')`), sitting (`houseSit`: sofa, armchairs, chairs; `.sitting`,
+  the explorer's `sit` pose on the seat, up again on the next walk), playing with a toy (`housePlay`: `.play` jumps),
+  watering a plant (`houseWaterPlant`: `.hs-wcan`). Panning stopped: the explorer repainted (asleep in bed a phone
+  could lose them). The easel: its bar and buttons like every other screen's, tools and colours in two rows; the
+  drawing kept on this phone (`localStorage` `lhq_easel_<explorer id>`, not in the save or backups; a blank page keeps
+  none, and the easel shows the house). The map: the backyard has My Tree's own sky above its hills (`tree().sky`),
+  `HOME_H` 850, and the fixed horizon (`.mhz`) fades out over it (`horizon()`). **The backyard screen** is My Tree's
+  view made wide (`YARD_VB` -780…1180): its back, tree and front (buddies, tufts) without their taps, no fences; the
+  back of the house shows the dining room and the play corner as drawn in the house (`ART.houseParts()`, the rooms of
+  the last `house()`, parsed by the HTML parser: the drawings have repeated attributes XML refuses); the bench, the
+  birdbath (`ybath2`: ripples, a bird dipping to drink, another fluttering off and back), stepping stones, the tap;
+  wet earth an uneven patch with drops round it. Sky taps don't water. Tests: `v2150` (and `v2141`,
   `v2149`, `v21412` use `at(stripX)` to place the explorer).
 - **Zooming (v2.14.13):** pinched in, everything keeps moving (children zoom in to see moving things; never pause
   them). A phone can leave parts of a moving drawing (an explorer's hair, hat: the head group moves) unpainted at the

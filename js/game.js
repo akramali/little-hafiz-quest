@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.15.3';
+  const VERSION = '2.15.4';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -5418,7 +5418,7 @@
         if (!p) break;
         sfx.tap();
         if (b.dataset.t === 'tree') yardWater(200, 606, true);
-        else yardWater(Math.max(-400, Math.min(1300, p.x)), Math.max(560, p.y), false);
+        else if (p.y > 560) yardWater(Math.max(-400, Math.min(1150, p.x)), p.y, false); // (not the sky)
         break;
       }
       case 'yin':
@@ -8189,7 +8189,7 @@
     ex.appendChild(y);
     setTimeout(() => y.remove(), 1500);
   }
-  function houseEat(b) {
+  function houseEat(b, what) {
     if (b.classList.contains('eaten') || houseAsleep()) return;
     const ex = $app.querySelector('.hs-ex'),
       strip = $app.querySelector('.hs-strip');
@@ -8201,7 +8201,7 @@
       [mx, my] = houseMouth(ex, strip),
       bite = document.createElement('div');
     bite.className = 'hs-bite';
-    bite.textContent = b.textContent.trim() || '🍎';
+    bite.textContent = what || b.textContent.trim() || '🍎';
     bite.style.cssText = `left:${x0}px;top:${y0}px;font-size:${Math.max(18, r.height * 0.9)}px`;
     strip.appendChild(bite);
     b.classList.add('eaten');
@@ -8248,6 +8248,62 @@
     if (exin) exin.innerHTML = explorer({ view: 'front' });
     sfx.chime();
     houseYum('✨');
+  }
+  // (v2.15.4) sitting down on the sofa, an armchair or a chair: onto its seat, cross-legged (up again when they walk)
+  function houseSit(b) {
+    const ex = $app.querySelector('.hs-ex'),
+      v = $app.querySelector('.hs-view'),
+      strip = v && v.querySelector('.hs-strip');
+    if (!ex || !strip || houseAsleep()) return;
+    const HS = ART.HOUSE,
+      k = v.clientHeight / HS.H,
+      r = b.getBoundingClientRect(),
+      sr = strip.getBoundingClientRect(),
+      x = (r.left + r.width / 2 - sr.left) / k + HS.IN.x,
+      y = (r.top + r.height * 0.56 - sr.top) / k + HS.IN.y;
+    ex.style.transition = reduceMotion ? 'none' : 'left 0.3s ease-out, top 0.3s ease-out';
+    ex.style.setProperty('--ex', x.toFixed(1));
+    ex.style.setProperty('--ey', (y + 16).toFixed(1));
+    ex.classList.add('sitting');
+    ex.querySelector('.hs-exin').innerHTML = explorer({ view: 'front', sit: true });
+    st.x = Math.round(x);
+    sfx.boop();
+    houseYum('😊');
+  }
+  // (v2.15.4) playing with a toy: a happy jump or two, the toy goes again
+  function housePlay(b) {
+    const ex = $app.querySelector('.hs-ex');
+    if (!ex || houseAsleep()) return;
+    const fx = b.dataset.fx || 'hop';
+    ex.classList.remove('play');
+    void ex.offsetWidth;
+    ex.classList.add('play');
+    b.classList.remove('fx-' + fx);
+    void b.getBoundingClientRect();
+    b.classList.add('fx-' + fx);
+    (sfx[HOUSE_SND[fx]] || sfx.hop)();
+    houseYum('🎉');
+    setTimeout(() => ex.classList.remove('play'), 1300);
+    setTimeout(() => b.classList.remove('fx-' + fx), 1800);
+  }
+  // (v2.15.4) watering a plant indoors: a little watering can tipped over it, drops, the plant sways, a sparkle
+  function houseWaterPlant(b) {
+    const ex = $app.querySelector('.hs-ex');
+    if (!ex || houseAsleep() || ex.querySelector('.hs-wcan')) return;
+    const t = document.createElement('div');
+    t.className = 'hs-wcan' + (st.face < 0 ? ' left' : '');
+    t.innerHTML = `<svg viewBox="-30 -56 92 76" aria-hidden="true"><path d="M-22 -30 Q0 -52 22 -30" fill="none" stroke="#2b2340" stroke-width="7"/><path d="M-22 -30 Q0 -52 22 -30" fill="none" stroke="#3fae6a" stroke-width="4"/><path d="M20 -14 L52 -40" stroke="#2b2340" stroke-width="8" stroke-linecap="round"/><path d="M20 -14 L52 -40" stroke="#3fae6a" stroke-width="4.4" stroke-linecap="round"/><ellipse cx="55" cy="-43" rx="7" ry="10" transform="rotate(-50 55 -43)" fill="#ffd23f" stroke="#2b2340" stroke-width="2.4"/><rect x="-26" y="-30" width="50" height="46" rx="8" fill="#3fae6a" stroke="#2b2340" stroke-width="3"/><rect x="-22" y="-24" width="6" height="30" rx="3" fill="#fff" opacity=".35"/></svg><i></i><i></i><i></i><i></i>`;
+    ex.appendChild(t);
+    [0, 500, 1000].forEach((ms) => setTimeout(() => sfx.splash(), ms));
+    setTimeout(() => {
+      t.remove();
+      b.classList.remove('fx-sway');
+      void b.getBoundingClientRect();
+      b.classList.add('fx-sway');
+      setTimeout(() => b.classList.remove('fx-sway'), 1800);
+      sfx.chime();
+      houseYum('✨');
+    }, reduceMotion ? 300 : 1500);
   }
   // (v2.14.12) the teepee: its flaps open on a buddy inside (a different one each time), and close again
   function houseTent(b) {
@@ -8306,12 +8362,26 @@
     const ex = scr.querySelector('.hs-ex');
     if (ex) ex.classList.toggle('dim', isNight() && !houseLit(houseArea(st.x, st.fl)));
   }
-  // (v2.15.0) the drawing on the loft's easel: the one drawn this time the game is open (not kept), else the house
-  let easelPic = '';
+  // (v2.15.0) the drawing on the loft's easel (v2.15.4: kept on this phone, each explorer their own; not in the save
+  // or a backup); none (or a blank page): the child's house
+  let easelPic = '',
+    easelFor = null;
+  const EASEL_KEY = () => 'lhq_easel_' + P().id;
+  function easelGet() {
+    if (easelFor !== P().id) {
+      easelFor = P().id;
+      try {
+        easelPic = localStorage.getItem(EASEL_KEY()) || '';
+      } catch (e) {
+        easelPic = '';
+      }
+    }
+    return easelPic;
+  }
   function houseEasel() {
     const e = $app.querySelector('.hsvg [data-h=easel]'),
       im = e && e.querySelector('.easel-img');
-    if (!im || !easelPic) return;
+    if (!im || !easelGet()) return;
     im.setAttribute('href', easelPic);
     e.classList.add('drawn');
   }
@@ -8367,7 +8437,7 @@
     const z = houseArea(st.x, st.fl),
       bed = houseBedAt();
     return `<div class="screen hscr${night ? ' night' : ''}">
-    <div class="hs-view"><div class="hs-strip" style="--ww:${HS.WW};--wh:${HS.WH}">${houseSvg(prof, night)}${
+    <div class="hs-view"><div class="hs-strip" style="--ww:${HS.IN.w};--wh:${HS.IN.h};--ox:${HS.IN.x};--oy:${HS.IN.y}">${houseSvg(prof, night)}${
       houseAsleep()
         ? `<div class="hs-ex asleep" data-act="hwakeq" role="button" aria-label="Wake up" style="--ex:${bed.ex.toFixed(1)};--ey:${bed.ey.toFixed(1)};--es:${bed.s.toFixed(4)}"><div class="hs-exin">${ART.explorer(prof.look, sleepWear(prof), { view: 'front', mood: 'sleep' })}</div></div>${ART.houseQuilt()}<div class="hs-zzz" style="--zx:${bed.zx.toFixed(1)};--zy:${bed.zy.toFixed(1)}"><i>z</i><i>z</i><i>Z</i></div>`
         : `<div class="hs-ex${st.face < 0 ? ' left' : ''}" style="--ex:${st.x};--ey:${houseFeet(st.fl)}"><div class="hs-exin">${explorer({ view: 'front' })}</div></div>`
@@ -8379,7 +8449,8 @@
   </div>`;
   };
   // after drawing: the view on the explorer; the room's name and dots follow the view; a duʿā when coming in
-  let houseScrollT = 0;
+  let houseScrollT = 0,
+    houseRepaintT = 0;
   function houseScale() {
     const scr = $app.querySelector('.hscr'),
       v = scr && scr.querySelector('.hs-view');
@@ -8390,7 +8461,8 @@
   }
   // the view on a spot (the explorer's feet): their floor top to bottom, them in the middle
   function houseCam(v, k, x, y, behavior) {
-    v.scrollTo({ left: Math.max(0, x * k - v.clientWidth / 2), top: Math.max(0, (y - 784) * k), behavior });
+    const IN = ART.HOUSE.IN; // (the view is the inside only: from IN.x, IN.y)
+    v.scrollTo({ left: Math.max(0, (x - IN.x) * k - v.clientWidth / 2), top: Math.max(0, (y - 784 - IN.y) * k), behavior });
   }
   function houseMount() {
     const v = $app.querySelector('.hs-view');
@@ -8411,6 +8483,12 @@
           houseScrollT = 0;
           houseLabel();
         });
+        // (v2.15.4) once the panning stops: the explorer painted afresh (asleep in bed, phones could lose them)
+        clearTimeout(houseRepaintT);
+        houseRepaintT = setTimeout(() => $app.querySelectorAll('.hs-ex svg.ex').forEach((x) => {
+          x.style.opacity = '0.995';
+          requestAnimationFrame(() => (x.style.opacity = ''));
+        }), 160);
       },
       { passive: true },
     );
@@ -8429,8 +8507,8 @@
     if (!v) return;
     const HS = ART.HOUSE,
       k = v.clientHeight / HS.H,
-      cx = (v.scrollLeft + v.clientWidth / 2) / k,
-      cy = (v.scrollTop + v.clientHeight / 2) / k,
+      cx = (v.scrollLeft + v.clientWidth / 2) / k + HS.IN.x,
+      cy = (v.scrollTop + v.clientHeight / 2) / k + HS.IN.y,
       fl = cy < HS.Yg ? 1 : 0,
       z = houseArea(cx, fl),
       t = scr.querySelector('.hs-ttl b'),
@@ -8504,6 +8582,11 @@
       v = scr && scr.querySelector('.hs-view'),
       ex = scr && scr.querySelector('.hs-ex');
     if (!ex) return;
+    if (ex.classList.contains('sitting')) {
+      // (v2.15.4) up off the sofa first
+      ex.classList.remove('sitting');
+      ex.querySelector('.hs-exin').innerHTML = explorer({ view: 'front' });
+    }
     const HS = ART.HOUSE,
       k = v.clientHeight / HS.H,
       A = houseAreas(fl);
@@ -8514,8 +8597,8 @@
       py = houseFeet(st.fl);
     if (houseWalkT) {
       const cs = getComputedStyle(ex);
-      px = parseFloat(cs.left) / k;
-      py = parseFloat(cs.top) / k + 280;
+      px = parseFloat(cs.left) / k + HS.IN.x;
+      py = parseFloat(cs.top) / k + 280 + HS.IN.y;
     }
     clearTimeout(houseWalkT);
     const pts = houseRoute(px, py, x, fl);
@@ -8636,6 +8719,13 @@
       sfx.rustle();
     } else if (fx === 'tent') {
       houseTent(b);
+    } else if (k === 'stove') {
+      // (v2.15.4) the hob: its burners on (blue flames, a glow) or off, the knobs turned
+      sfx.tap();
+      b.classList.toggle('on');
+      if (b.classList.contains('on')) sfx.whoosh();
+    } else if (fx === 'drink') {
+      sfx.tap();
     } else if (k === 'patio') {
       // (v2.15.3) the sliding glass door: it slides open, and the explorer goes out into the backyard
       sfx.open();
@@ -8674,14 +8764,19 @@
       sr = strip.getBoundingClientRect(),
       HS = ART.HOUSE,
       k2 = v.clientHeight / HS.H,
-      ox = (r.left + r.width / 2 - sr.left) / k2,
-      oy = (r.top + r.height / 2 - sr.top) / k2,
+      ox = (r.left + r.width / 2 - sr.left) / k2 + HS.IN.x,
+      oy = (r.top + r.height / 2 - sr.top) / k2 + HS.IN.y,
       fl = oy < HS.Yg ? 1 : 0,
       from = fl === st.fl ? st.x : fl ? HS.STAIRS.cx1 : HS.STAIRS.cx0,
-      to = fl === st.fl && Math.abs(ox - st.x) < 70 ? st.x : ox > from ? ox - 64 : ox + 64;
+      seat = ['sofa', 'armchair', 'chair'].includes(k),
+      to = seat ? ox : fl === st.fl && Math.abs(ox - st.x) < 70 ? st.x : ox > from ? ox - 64 : ox + 64;
     const ret = () => ({ view: 'house', x: st.x, fl: st.fl, face: st.face });
     const then = () => {
       if (fx === 'eat') return houseEat(b);
+      if (fx === 'drink') return houseEat(b, '💧'); // (v2.15.4: a drink of water)
+      if (k === 'plant') return houseWaterPlant(b);
+      if (seat) return houseSit(b);
+      if (k === 'ride' || k === 'toy') return housePlay(b);
       if (k === 'brush') return houseBrush(b);
       if (k === 'stick' || k === 'bag') return houseWear(b.dataset.id);
       if (k === 'bed') return houseDua(houseAsleep() ? 'wake' : 'sleep', b);
@@ -8730,7 +8825,7 @@
     const g = cv.getContext('2d');
     g.fillStyle = EZ_PAPER;
     g.fillRect(0, 0, cv.width, cv.height);
-    if (easelPic) {
+    if (easelGet()) {
       const im = new Image();
       im.onload = () => g.drawImage(im, 0, 0, cv.width, cv.height);
       im.src = easelPic;
@@ -8822,7 +8917,18 @@
   }
   function easelSave() {
     const cv = $app.querySelector('.ez-cv');
-    if (cv) easelPic = cv.toDataURL('image/png');
+    if (!cv) return;
+    // (a blank page: nothing kept, the easel shows the child's house again)
+    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data,
+      pc = [1, 3, 5].map((j) => parseInt(EZ_PAPER.slice(j, j + 2), 16));
+    let blank = true;
+    for (let i = 0; i < d.length && blank; i += 16) if (Math.abs(d[i] - pc[0]) + Math.abs(d[i + 1] - pc[1]) + Math.abs(d[i + 2] - pc[2]) > 12) blank = false;
+    easelGet();
+    easelPic = blank ? '' : cv.toDataURL('image/png');
+    try {
+      if (easelPic) localStorage.setItem(EASEL_KEY(), easelPic);
+      else localStorage.removeItem(EASEL_KEY());
+    } catch (e) {} // (storage full: it stays on the easel while the game is open)
   }
   /* ================= THE BACKYARD (v2.15.0) =================
      Behind My House, fenced all round: My Tree in its own world (as in My Tree), the back of the house, the tap on its
@@ -8833,23 +8939,52 @@
   function yardLayers(prof, night) {
     const t = treeArt(treeOpts(prof, treeSeen(prof), night)),
       off = (h) => h.replace(/ data-act="[^"]*"/g, '');
-    return { far: t.far, near: off(t.near), hills: t.hills, bushes: t.bushes, flowers: off(t.flowers), tree: off(t.tree), front: off(t.front) };
+    return { far: t.far, near: off(t.near), sky: t.sky, hills: t.hills, bushes: t.bushes, flowers: off(t.flowers), tree: off(t.tree), front: off(t.front) };
   }
-  const YARD_VB = [-760, -150, 2180, 900];
+  const YARD_VB = [-780, -200, 1960, 900];
   let yardSt = null, // where the explorer is, which way they face, how full the can is, whether they hold it
     yardBusy = 0,
     yardRunT = 0;
+  // (v2.15.4) the rooms as drawn in the house, seen from the backyard: the dining room through the glass door, the play
+  // corner through the window upstairs (without their own taps; the glass door itself left out)
+  let yardRoomsKept = null;
+  function yardRooms(night) {
+    const H = ART.houseParts();
+    if (!H) return {};
+    if (yardRoomsKept && yardRoomsKept[0] === H) return yardRoomsKept[1];
+    const clean = (z) => {
+      const tp = document.createElement('template'); // (the HTML parser: forgiving, as the page itself is)
+      tp.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${H.rooms[z]}</svg>`;
+      const sv = tp.content.firstElementChild;
+      sv.querySelectorAll('[data-h=patio]' + (night ? '' : ', .hrlit')).forEach((e) => e.remove());
+      sv.querySelectorAll('[data-act]').forEach((e) => e.removeAttribute('data-act'));
+      return sv.innerHTML;
+    };
+    const ZW = ART.HOUSE.ZW,
+      r = { din: { vb: `${6 * ZW + 330} 300 450 490`, svg: `<defs>${H.defs}</defs><g class="hsvg">${clean(6)}</g>` }, play: { vb: `${7 * ZW + 60} 300 470 480`, svg: `<g class="hsvg">${clean(7)}</g>` } };
+    yardRoomsKept = [H, r];
+    return r;
+  }
   V.yard = () => {
     const prof = P(),
       night = isNight(),
-      Y = ART.yardScene(yardLayers(prof, night), night),
+      info = treeInfo(prof),
+      off = (h) => h.replace(/ data-act="[^"]*"/g, '');
+    houseSvg(prof, night); // (the house drawn, for its rooms through the glass)
+    const t = treeArt(treeOpts(prof, treeSeen(prof), night)),
+      Y = ART.yardScene(null, night, yardRooms(night)),
       GY = Y.GY;
-    if (!yardSt) yardSt = { x: -230, face: -1, lvl: 0.2, hold: false };
-    const pals = ITEMS.filter((it) => it.slot === 'pet' && /buddy/.test(it.id) && !it.vof && !it.base && prof.items.includes(it.id)).slice(0, 3);
-    const buds = pals.map((it, j) => { const x = [30, 470, 860][j], sz = 84; return `<g class="yx" data-act="yx" data-fx="hop">${ART.item(it.id).replace('<svg ', `<svg x="${x - sz / 2}" y="${GY + 10 - sz}" width="${sz}" height="${sz}" `)}</g>`; }).join('');
+    if (!yardSt) yardSt = { x: -300, face: 1, lvl: 0.2, hold: false };
+    // My Tree's own world, as in My Tree: its sky, far hills, ground and sūrah flowers; the tree; its buddies (some in
+    // the bushes), its tufts of grass
+    const buds = pickBuds(prof),
+      spots = budSpots(buds.length, info.size, buds),
+      order = buds.map((id, j) => j).sort((p, q) => spots[p].y - spots[q].y),
+      hide = [...new Set(spots.filter((sp) => sp.at != null).map((sp) => sp.at))];
+    const front = off(`${t.front}${order.filter((j) => spots[j].at != null).map((j) => treeBuddy(prof, buds[j], spots[j])).join('')}<g class="tbushfront" pointer-events="none">${hide.map((i) => ART.treeBush(i, info.size, night)).join('')}</g>${order.filter((j) => spots[j].at == null).map((j) => ({ y: spots[j].y, svg: treeBuddy(prof, buds[j], spots[j]) })).concat(t.tufts).sort((p, q) => p.y - q.y).map((e) => e.svg).join('')}`);
     const can = (cls, lvl) => `<g class="${cls}">${Y.can(lvl)}</g>`;
     return `<div class="screen yscr${night ? ' night' : ''}">${bar('🌳 Backyard', 'Tap the tap, then a plant', 'map')}
-    <div class="ys-view"><svg class="lhq-art ysvg" viewBox="${YARD_VB.join(' ')}" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">${Y.far}${Y.back}<g data-act="ywater">${Y.near}</g>${Y.sides}${Y.house}<g data-act="ywater">${Y.bits}</g>${Y.tap}<g class="ytree" data-act="ywater" data-t="tree">${Y.tree}</g><g data-act="ywater">${Y.front}</g>${buds}${Y.fence}<g class="ywet"></g>
+    <div class="ys-view"><svg class="lhq-art ysvg" viewBox="${YARD_VB.join(' ')}" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg"><g class="tsvg" data-act="ywater">${off(t.back)}</g>${Y.house}${Y.tap}<g data-act="ywater">${Y.bits}</g><g class="ywet"></g><g class="ytree" data-act="ywater" data-t="tree">${off(t.tree)}</g><g class="tsvg" data-act="ywater">${front}</g>
     <g class="ycan-t${yardSt.hold ? ' gone' : ''}" transform="translate(-344 ${GY + 30}) scale(.8)">${can('', yardSt.lvl)}</g>
     <g class="yex" style="transform:translate(${yardSt.x}px,${GY + 40}px)"><g class="yexf"${yardSt.face < 0 ? ' transform="scale(-1 1)"' : ''}>${explorer({ view: 'front' }).replace('<svg ', '<svg x="-50" y="-150" width="100" height="150" ')}<g class="yhold${yardSt.hold ? '' : ' gone'}" transform="translate(34 -40) scale(.7)"><g class="ypour">${Y.can(yardSt.lvl)}</g></g></g></g>
     <g class="yfx"></g></svg></div>
@@ -8962,7 +9097,7 @@
     yardBusy = 1;
     const left = wx - 110 < -420,
       sx = left ? wx + 110 : wx - 110,
-      sy = Math.max(660, Math.min(880, wy + 40));
+      sy = Math.max(656, Math.min(692, wy + 40)); // (the lawn in view: the explorer's feet on it)
     yardWalk(sx, sy, () => {
       const svg = $app.querySelector('.ysvg'),
         ex = svg.querySelector('.yex');
@@ -8978,13 +9113,23 @@
       drops.innerHTML = [0, 1, 2, 3, 4, 5].map((j) => `<path style="--j:${j}" d="M${sx + sp * (80 + (j % 3) * 7)} ${sy - 44} q-4 9 0 12 q4 -3 0 -12z" fill="#7fd8ff" stroke="#3d7be0" stroke-width="1.4"/>`).join('');
       fx.appendChild(drops);
       [0, 450, 900].forEach((ms) => setTimeout(() => sfx.splash(), ms));
-      const wet = document.createElementNS(ns, 'ellipse');
+      // (v2.15.4) the earth darkened where the water soaks in: an uneven patch, darker in the middle, a few drops
+      // round it, a glint of water
+      const wet = document.createElementNS(ns, 'g'),
+        wy2 = tree ? 612 : Math.max(612, wy),
+        rx = tree ? 74 : 50,
+        ry = tree ? 12 : 9,
+        blob = (cx, cy, ax, ay, j) => {
+          const pts = [...Array(12).keys()].map((i) => {
+            const a = (i / 12) * Math.PI * 2,
+              q = 0.72 + Math.random() * 0.5 * j;
+            return [cx + Math.cos(a) * ax * q, cy + Math.sin(a) * ay * q];
+          });
+          const mid = (a, b) => `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`;
+          return `M${mid(pts[11], pts[0])}` + pts.map((p, i) => ` Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid(p, pts[(i + 1) % 12])}`).join('') + 'Z';
+        };
       wet.setAttribute('class', 'ywetp');
-      wet.setAttribute('cx', wx);
-      wet.setAttribute('cy', tree ? 612 : Math.max(612, wy));
-      wet.setAttribute('rx', tree ? 70 : 46);
-      wet.setAttribute('ry', tree ? 10 : 8);
-      wet.setAttribute('fill', '#6b4426');
+      wet.innerHTML = `<path d="${blob(wx, wy2, rx, ry, 1)}" fill="#6b4426" opacity=".32"/><path d="${blob(wx + (Math.random() - 0.5) * 12, wy2, rx * 0.6, ry * 0.6, 1)}" fill="#4a2e1a" opacity=".3"/>${[0, 1, 2].map(() => { const a = Math.random() * Math.PI * 2; return `<ellipse cx="${(wx + Math.cos(a) * rx * 1.15).toFixed(1)}" cy="${(wy2 + Math.sin(a) * ry * 1.2).toFixed(1)}" rx="${(4 + Math.random() * 5).toFixed(1)}" ry="${(1.6 + Math.random() * 1.6).toFixed(1)}" fill="#6b4426" opacity=".3"/>`; }).join('')}<path d="M${(wx - rx * 0.3).toFixed(1)} ${(wy2 - ry * 0.25).toFixed(1)} q${(rx * 0.2).toFixed(1)} -3 ${(rx * 0.4).toFixed(1)} 0" stroke="#bfe6ff" stroke-width="2.2" fill="none" opacity=".7" stroke-linecap="round"/>`;
       svg.querySelector('.ywet').appendChild(wet);
       setTimeout(() => {
         ex.classList.remove('pour');

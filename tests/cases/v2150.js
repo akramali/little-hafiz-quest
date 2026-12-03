@@ -13,16 +13,19 @@
   const click = async (el, ms = 400, o = {}) => { el.dispatchEvent(new w.MouseEvent('click', Object.assign({ bubbles: true }, o))); await wait(ms); return el; };
   const tap = async (sel, ms) => click(d.querySelector(sel), ms);
   const title = () => d.querySelector('.hs-ttl b').textContent;
-  const feet = () => { const ex = d.querySelector('.hs-ex'), k = +getComputedStyle(d.querySelector('.hscr')).getPropertyValue('--hk'); return (parseFloat(getComputedStyle(ex).top) / k) + 280; };
+  const feet = () => { const ex = d.querySelector('.hs-ex'), k = +getComputedStyle(d.querySelector('.hscr')).getPropertyValue('--hk'); return (parseFloat(getComputedStyle(ex).top) / k) + 280 + HS.IN.y; };
   L.garden(true);
   // 1. the house: two floors, ten rooms
   L.go('house', { x: HS.ENTRY.x, fl: 0, face: 1 });
   await wait(900);
   const svg = d.querySelector('.hsvg');
   ok('two floors of five: upstairs the bedroom, play corner, loft, wardrobe, bathroom; downstairs the kitchen, dining room, foyer, living room, study', HS.AREAS.filter((a) => a.fl).map((a) => a.id).join() === 'bedroom,play,loft,wardrobe,bathroom' && HS.AREAS.filter((a) => !a.fl).map((a) => a.id).join() === 'kitchen,dining,foyer,living,study');
-  ok('…the whole house in one drawing, panned every way', svg.getAttribute('viewBox') === `0 0 ${HS.WW} ${HS.WH}` && getComputedStyle(d.querySelector('.hs-view')).overflowY === 'auto');
+  ok('…the whole house in one drawing, panned every way', getComputedStyle(d.querySelector('.hs-view')).overflowY === 'auto');
   ok('each room a box (its drawing clipped into it), the rooms beside the foyer with a door in their side wall; 8 doors, all shut', svg.querySelectorAll('clipPath[id^=hc]').length === 9 && svg.querySelectorAll('.hdoor').length === 8 && !svg.querySelector('.hdoor.open'));
-  ok('the living room: a fireplace (a fire), a sofa, a bookcase; a chimney over it', !!svg.querySelector('[data-h=fireplace] .hflame') && !!svg.querySelector('[data-h=sofa]') && !!svg.querySelector('[data-h=bookcase]') && !!svg.querySelector('.hsmoke'));
+  ok('the living room: a fireplace (a fire), a sofa, a bookcase', !!svg.querySelector('[data-h=fireplace] .hflame') && !!svg.querySelector('[data-h=sofa]') && !!svg.querySelector('[data-h=bookcase]'));
+  const IN = HS.IN;
+  ok('only the inside is shown (v2.15.4): wall to wall, ceiling to floor (no roof, sky or lawn)', svg.getAttribute('viewBox') === `${IN.x} ${IN.y} ${IN.w} ${IN.h}` && !svg.querySelector('.hsmoke'));
+  ok('every window has curtains or a blind (v2.15.4)', svg.querySelectorAll('[data-h=window]').length <= new Set([...svg.querySelectorAll('[data-h=curtain]')].map((c) => c.dataset.w)).size && svg.querySelectorAll('[data-h=curtain][data-o=b]').length >= 6, svg.querySelectorAll('[data-h=curtain][data-o=b]').length);
   ok('the loft: two armchairs, the easel (a child’s house drawn on it), a floor lamp; plants about the house', svg.querySelectorAll('[data-h=armchair]').length === 2 && !!svg.querySelector('[data-h=easel] .easel-def') && !!svg.querySelector('[data-h=floorlamp]') && svg.querySelectorAll('[data-h=plant]').length >= 10);
   await wait(1500);
   const pics = [...svg.querySelectorAll('.hyimg')];
@@ -55,6 +58,34 @@
   const on0 = !!d.querySelector('.hsvg .hrlit[data-z="9"].on');
   await tap('.hsvg [data-h=floorlamp]', 300);
   ok('the loft’s floor lamp switches the loft’s light', !!d.querySelector('.hsvg .hrlit[data-z="9"].on') !== on0);
+  // 6b. (v2.15.4) a blind rolls down and up; the stove's burners; a drink of water; a seat; a plant watered
+  const bl = svg.isConnected ? d.querySelector('.hsvg [data-h=curtain][data-o=b]') : null;
+  await click(bl, 300);
+  ok('a blind rolls down with a tap', bl.classList.contains('shut'));
+  L.go('house', { x: 650, fl: 0, face: 1 });
+  await wait(800);
+  const stove = d.querySelector('.hsvg [data-h=stove]');
+  await click(stove, 400);
+  ok('the stove: its burners on (a glow, blue flames), and off again', stove.classList.contains('on') && getComputedStyle(stove.querySelector('.hob-fire')).opacity !== '0' && (await click(stove, 400), !stove.classList.contains('on')));
+  const gl = d.querySelector('.hsvg [data-h=glass]');
+  await click(gl, 50);
+  let drank = false;
+  for (let t = 0; t < 30 && !drank; t++) (await wait(100), (drank = gl.classList.contains('eaten') || !!d.querySelector('.hs-bite')));
+  ok('the glass of water: a drink (it flies to the explorer’s mouth)', drank);
+  L.go('house', { x: 3790, fl: 0, face: 1 });
+  await wait(800);
+  await click(d.querySelector('.hsvg [data-h=sofa]'), 1800);
+  ok('the sofa: the explorer sits on it, cross-legged', !!d.querySelector('.hs-ex.sitting .ex-sit'));
+  await tap('.hs-arr.r', 300);
+  ok('…and gets up to walk on', !d.querySelector('.hs-ex.sitting') && !d.querySelector('.hs-ex .ex-sit'));
+  L.go('house', { x: 3500, fl: 0, face: 1 });
+  await wait(800);
+  const near = (el) => { const r = el.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - w.innerWidth / 2, r.top - w.innerHeight / 2); };
+  const pl = [...d.querySelectorAll('.hsvg [data-h=plant]')].sort((a, b) => near(a) - near(b))[0];
+  await click(pl, 1200);
+  ok('a plant: the explorer waters it with a little can', !!d.querySelector('.hs-ex .hs-wcan') || pl.classList.contains('fx-sway'));
+  L.go('house', { x: 2400, fl: 1, face: 1 });
+  await wait(800);
   // 7. the easel: full screen, drawing tools and colours; the drawing stays on the easel
   await tap('.hsvg [data-h=easel]', 3000);
   ok('the easel: full screen, a page; marker, brush, crayon, pencil, eraser, fill; 12 colours; a fresh page', L.st().view === 'easel' && !!d.querySelector('.ez-cv') && [...d.querySelectorAll('.ez-t small')].map((x) => x.textContent).join() === 'Marker,Brush,Crayon,Pencil,Eraser,Fill' && d.querySelectorAll('.ez-c').length === 12 && !!d.querySelector('[data-act=ezclear]'));
@@ -71,6 +102,11 @@
   await tap('.bar [data-act=back]', 1200);
   const ez = d.querySelector('.hsvg [data-h=easel]');
   ok('…back in the loft: the drawing on the easel', L.st().view === 'house' && L.st().fl === 1 && ez.classList.contains('drawn') && /^data:image\/png/.test(ez.querySelector('.easel-img').getAttribute('href')));
+  ok('…kept on this phone for next time (v2.15.4)', /^data:image\/png/.test(w.localStorage.getItem('lhq_easel_ptest1') || ''));
+  await tap('.hsvg [data-h=easel]', 3000);
+  await tap('[data-act=ezclear]', 100);
+  await tap('.bar [data-act=back]', 1200);
+  ok('…a blank page kept: none, the easel’s house drawing again', !w.localStorage.getItem('lhq_easel_ptest1') && !d.querySelector('.hsvg [data-h=easel].drawn'));
   // 7b. (v2.15.3) the dining room's sliding glass door: it slides open and the explorer goes out into the backyard;
   // Back: the dining room; the backyard's glass door: in, in the dining room
   L.go('house', { x: 1470, fl: 0, face: 1 });
@@ -100,6 +136,8 @@
   await wait(1500);
   await click(d.querySelector('.mback .mb-yard'), 1200);
   ok('…its lawn: the backyard, close up (My Tree’s world, the house behind, the tap)', L.st().view === 'yard' && !!d.querySelector('.ysvg .ytap') && !!d.querySelector('.ysvg .ytree') && !!d.querySelector('.ysvg [data-act=yin]'));
+  ok('…My Tree’s own sky, hills and buddies; no fences; the dining room and the play corner through the glass (v2.15.4)', !!d.querySelector('.ysvg .tsun') && !!d.querySelector('.ysvg .tfar') && !d.querySelector('.ysvg [data-act=tbud]') && !!d.querySelector('.ysvg .ydoor .hsvg [data-h=table]') && !d.querySelector('.ysvg .ydoor [data-h=patio]'));
+  ok('…the birdbath’s birds drink and flutter off', getComputedStyle(d.querySelector('.ysvg .ybb-head')).animationName === 'ybbDrink' && getComputedStyle(d.querySelector('.ysvg .ybb-b2')).animationName === 'ybbFly');
   // 9. watering: the tap fills the can; a flower watered
   await tap('.ysvg [data-act=ytap]', 2600);
   const lvl = () => +d.querySelector('.ysvg .yhold .ywl').style.getPropertyValue('--l');

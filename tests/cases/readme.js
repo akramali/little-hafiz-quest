@@ -93,17 +93,21 @@
     L.garden(true);
     L.go('yard');
     await wait(1200);
+    // (framed by its viewBox, not by scrolling: screenshots don't scroll reliably)
     const v = d.querySelector('.ys-view'), svg = v.querySelector('.ysvg'), ex = svg.querySelector('.yex');
-    const cx = -760 + (v.scrollLeft + v.clientWidth / 2) / (v.clientHeight / 900) - 70;
+    svg.setAttribute('viewBox', '-40 -200 400 900');
+    svg.setAttribute('preserveAspectRatio', 'xMidYMax slice');
+    svg.style.cssText = 'width:100%;height:100%';
+    const cx = 40;
     svg.querySelector('.yhold').classList.remove('gone');
     svg.querySelector('.ycan-t').classList.add('gone');
     ex.style.transition = 'none';
-    ex.style.transform = `translate(${cx}px,690px)`;
+    ex.style.transform = `translate(${cx}px,676px)`;
     svg.querySelector('.ypour').setAttribute('transform', 'rotate(36)');
     svg.querySelector('.yexf').removeAttribute('transform');
     svg.querySelectorAll('.ywl').forEach((e) => e.style.setProperty('--l', '.7'));
-    svg.querySelector('.yfx').innerHTML = `<g>${[0, 1, 2, 3, 4, 5].map((j) => `<path d="M${cx + 82 + (j % 3) * 7} ${646 + j * 8} q-4 9 0 12 q4 -3 0 -12z" fill="#7fd8ff" stroke="#3d7be0" stroke-width="1.4"/>`).join('')}</g><text x="${cx + 110}" y="590" font-size="44" text-anchor="middle">✨</text>`;
-    svg.querySelector('.ywet').innerHTML = `<ellipse cx="${cx + 104}" cy="700" rx="46" ry="8" fill="#6b4426" opacity=".4"/>`;
+    svg.querySelector('.yfx').innerHTML = `<g>${[0, 1, 2, 3, 4, 5].map((j) => `<path d="M${cx + 82 + (j % 3) * 7} ${634 + j * 8} q-4 9 0 12 q4 -3 0 -12z" fill="#7fd8ff" stroke="#3d7be0" stroke-width="1.4"/>`).join('')}</g><text x="${cx + 120}" y="590" font-size="40" text-anchor="middle">✨</text>`;
+    svg.querySelector('.ywet').innerHTML = `<path d="M${cx + 70} 650 q20 -9 46 -6 q22 2 18 8 q-6 7 -34 7 q-30 0 -30 -9z" fill="#6b4426" opacity=".34"/><path d="M${cx + 84} 650 q14 -4 26 -2 q8 3 -4 6 q-18 2 -22 -4z" fill="#4a2e1a" opacity=".3"/>`;
   }
   await wait(shot === 'summit' ? 9000 : 1500);
   done();

@@ -13924,3 +13924,279 @@ body.v-house #bg {
 .hsvg [data-h='patio'].isopen .hpatio-r {
   transform: translateX(-144px);
 }
+
+/* ---- v2.15.4 (2026-12-03): the easel and the backyard: the bar as on every other screen; the easel's tools and
+   colours in two rows of bigger buttons ---- */
+.ezscr > .bar,
+.yscr > .bar {
+  position: relative;
+  top: 0;
+  z-index: 2;
+  margin: 0;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 10px max(14px, env(safe-area-inset-left, 0px));
+}
+.ez-tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.ez-t {
+  max-width: none;
+  flex-direction: row;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 4px;
+  font-size: 14px;
+}
+.ez-t svg {
+  width: 34px;
+  height: 34px;
+}
+.ez-cols {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  max-width: 420px;
+}
+.ez-c {
+  max-width: 44px;
+}
+/* My House: the view only the inside (v2.15.4): everything placed from the inside's corner (--ox, --oy) */
+.hscr .hs-ex {
+  left: calc((var(--ex) - var(--ox, 0)) * var(--hk, 1) * 1px);
+}
+.hscr .hs-ex,
+.hscr .hs-ex.asleep {
+  top: calc((var(--ey) - 280 * var(--es, 1) - var(--oy, 0)) * var(--hk, 1) * 1px);
+}
+.hs-strip .hs-quilt.lhq-art {
+  left: calc((var(--qx) - var(--ox, 0)) * var(--hk, 1) * 1px);
+  top: calc((var(--qy) - var(--oy, 0)) * var(--hk, 1) * 1px);
+}
+.hs-zzz {
+  left: calc((var(--zx) - var(--ox, 0)) * var(--hk, 1) * 1px);
+  top: calc((var(--zy) - var(--oy, 0)) * var(--hk, 1) * 1px);
+}
+/* roller blinds (v2.15.4): rolled down from the top */
+.hsvg .hx[data-h='curtain'][data-o='b'] .cu-shut {
+  transform-origin: 50% 0%;
+}
+.hsvg .hx[data-h='curtain'][data-o='b'].tog.shut .cu-shut {
+  animation: blDraw 0.45s ease-out;
+}
+@keyframes blDraw {
+  from {
+    transform: scaleY(0.12);
+  }
+}
+/* My House (v2.15.4): the stove's burners; sitting on a seat; a happy jump with a toy; watering a plant */
+.hsvg [data-h='stove'] .hob-fire {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.hsvg [data-h='stove'].on .hob-fire {
+  opacity: 1;
+  animation: hFlame 0.5s ease-in-out infinite alternate;
+}
+.hsvg [data-h='stove'] .hob-knob {
+  transition: transform 0.3s;
+}
+.hsvg [data-h='stove'].on .hob-knob {
+  transform: rotate(90deg);
+}
+.hscr .hs-ex.sitting::before {
+  display: none;
+}
+.hscr .hs-ex.play .hs-exin {
+  animation: hsPlay 0.42s ease-in-out 3;
+}
+@keyframes hsPlay {
+  50% {
+    transform: translateY(-14%);
+  }
+}
+.hscr .hs-ex.left.play .hs-exin {
+  animation-name: hsPlayL;
+}
+@keyframes hsPlayL {
+  from,
+  to {
+    transform: scaleX(-1);
+  }
+  50% {
+    transform: scaleX(-1) translateY(-14%);
+  }
+}
+.hs-wcan {
+  position: absolute;
+  left: 52%;
+  top: 34%;
+  width: 46%;
+  pointer-events: none;
+  z-index: 2;
+  transform: rotate(24deg);
+  transform-origin: 20% 60%;
+  animation: hsTip 0.5s ease-out;
+}
+.hs-wcan.left {
+  left: auto;
+  right: 52%;
+  transform: scaleX(-1) rotate(24deg);
+}
+.hs-wcan svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hs-wcan i {
+  position: absolute;
+  left: 92%;
+  top: 30%;
+  width: 7%;
+  aspect-ratio: 0.7;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: #7fd8ff;
+  border: 1px solid #3d7be0;
+  animation: hsDrop 0.55s linear infinite;
+}
+.hs-wcan i:nth-child(3) {
+  animation-delay: 0.14s;
+  left: 98%;
+}
+.hs-wcan i:nth-child(4) {
+  animation-delay: 0.28s;
+  left: 88%;
+}
+.hs-wcan i:nth-child(5) {
+  animation-delay: 0.42s;
+  left: 95%;
+}
+@keyframes hsTip {
+  from {
+    transform: rotate(0deg);
+  }
+}
+@keyframes hsDrop {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(260%);
+    opacity: 0.2;
+  }
+}
+.hscr .hs-ex.asleep {
+  will-change: transform;
+}
+/* the backyard (v2.15.4): My Tree's sky behind (its own colours by day and night); the bar over it as in My Tree; the
+   birdbath's birds drinking, fluttering off and back, its ripples */
+.yscr {
+  background: #8fd0ff;
+}
+.yscr.night {
+  background: #141a3f;
+}
+.yscr > .bar {
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.yscr.night > .bar .bar-title,
+.yscr.night > .bar .bar-title small {
+  color: #fff;
+}
+.ysvg .ybb-head {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: ybbDrink 3.8s ease-in-out infinite;
+}
+.ysvg .ybb-b2 .ybb-head {
+  animation-delay: -1.7s;
+}
+@keyframes ybbDrink {
+  0%,
+  55%,
+  72%,
+  100% {
+    transform: none;
+  }
+  60%,
+  67% {
+    transform: rotate(48deg) translate(2px, 4px);
+  }
+}
+.ysvg .ybb-b2 {
+  animation: ybbFly 13s ease-in-out infinite;
+}
+@keyframes ybbFly {
+  0%,
+  30%,
+  36%,
+  52%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+  33% {
+    transform: translateY(-14px);
+  }
+  58% {
+    transform: translate(-20px, -40px);
+  }
+  68% {
+    transform: translate(-220px, -260px);
+    opacity: 0;
+  }
+  80% {
+    transform: translate(200px, -240px);
+    opacity: 0;
+  }
+  92% {
+    transform: translate(10px, -30px);
+    opacity: 1;
+  }
+}
+.ysvg .ybb-wing {
+  transform-box: fill-box;
+  transform-origin: 30% 80%;
+  animation: ybbFlap 0.16s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.ysvg .ybb-b2 .ybb-wing {
+  animation-play-state: running;
+  animation-duration: 0.22s;
+}
+@keyframes ybbFlap {
+  to {
+    transform: scaleY(-0.6);
+  }
+}
+.ysvg .ybb-rip {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ybbRip 2.6s ease-out infinite;
+}
+.ysvg .ybb-rip.b {
+  animation-delay: -1.3s;
+}
+@keyframes ybbRip {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ysvg .ybb-head,
+  .ysvg .ybb-b2,
+  .ysvg .ybb-wing,
+  .ysvg .ybb-rip {
+    animation: none;
+  }
+}
