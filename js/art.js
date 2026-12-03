@@ -5361,8 +5361,37 @@
     const tO = (STAIRS.gF - (Yu + OB)) / (STAIRS.gF - STAIRS.uB), cO = cx0 + (STAIRS.cx1 - cx0) * tO, wO = STAIRS.w0 + (STAIRS.w1 - STAIRS.w0) * tO;
     const HOLE = [Math.min(STAIRS.cx1 - STAIRS.w1 / 2, cO - wO / 2) - 56, Math.max(STAIRS.cx1 + STAIRS.w1 / 2, cO + wO / 2) + 56];
     const byZ = [...AREAS].sort((a, b) => a.z - b.z);
-    return { ZW, H, AT, AB, OT, OB, FW, MX, RY, HW, WW, Yu, Yg, WH, VP, COL, AREAS, XF, STAIRS, HOLE, BED, at, ENTRY: { x: Math.round(at(0, 250, 0)[0]), fl: 0 }, NAMES: byZ.map((a) => a.name), ICONS: byZ.map((a) => a.icon), NA: AREAS.length };
+    return { ZW, H, AT, AB, OT, OB, FW, MX, RY, HW, WW, Yu, Yg, WH, VP, COL, AREAS, XF, STAIRS, HOLE, BED, at, ENTRY: { x: Math.round(at(0, 250, 0)[0]), fl: 0 }, PATIO: Math.round(at(6, 6 * ZW + 554, 0)[0]), NAMES: byZ.map((a) => a.name), ICONS: byZ.map((a) => a.icon), NA: AREAS.length };
   })();
+  // (v2.15.0) the backyard behind My House, in the house's units (v2.15.3: its own function: drawn into the house
+  // without My Tree, behind it; and with My Tree once as a picture for the windows, ART.houseYard)
+  function houseYardArt(o) {
+    const night = !!o.night,
+      { MX, HW, Yu, Yg, WW, WH, VP } = HOUSE;
+    // the backyard: the sky (the sun, or the moon and stars), the hills, My Tree behind the middle of the house (further
+    // off), bushes, a picket fence, the lawn
+    const YB = Yg + 300,
+      TH = 1000,
+      TWd = (TH * 480) / 702;
+    const bush = (x, y, r) => `<path d="M${x - r} ${y} q0 -${r} ${n(r * 0.6)} -${n(r * 0.9)} q${n(r * 0.4)} -${n(r * 0.6)} ${n(r * 0.9)} -${n(r * 0.1)} q${n(r * 0.7)} -${n(r * 0.3)} ${n(r * 0.9)} ${n(r * 0.5)} q${n(r * 0.4)} ${n(r * 0.3)} ${n(r * 0.2)} ${n(r * 0.5)}Z" fill="${night ? '#2f6a44' : '#4caf50'}" stroke="${INK}" stroke-width="4"/>`;
+    const picket = (x0, x1, y) => `<path d="M${x0} ${y - 40} H${x1} M${x0} ${y - 14} H${x1}" stroke="${night ? '#a8a0b8' : '#e8dcc0'}" stroke-width="9"/>${[...Array(Math.ceil((x1 - x0) / 34)).keys()].map((k) => `<path d="M${x0 + k * 34} ${y} V${y - 60} l8 -10 l8 10 V${y}Z" fill="${night ? '#c9c2d8' : '#fffaf0'}" stroke="#a8977a" stroke-width="2"/>`).join('')}`;
+    let yard = `<rect x="-3000" y="-3000" width="${WW + 6000}" height="${WH + 6000}" fill="${night ? '#232c66' : '#bfe6ff'}"/>`;
+    yard += night
+      ? `${[...Array(70).keys()].map((k) => `<circle${k % 3 ? '' : ' class="htwinkle"'} cx="${(k * 977) % (WW + 2000) - 1000}" cy="${Yu - 700 + ((k * 613) % (YB - Yu + 400))}" r="${2 + (k % 3)}" fill="#fff8d8"/>`).join('')}<circle cx="${WW - 700}" cy="${Yu - 260}" r="74" fill="#fff3c4"/><circle cx="${WW - 668}" cy="${Yu - 284}" r="64" fill="#232c66"/>`
+      : `<circle cx="${WW - 700}" cy="${Yu - 260}" r="92" fill="#ffd23f"/><circle cx="${WW - 700}" cy="${Yu - 260}" r="130" fill="#ffd23f" opacity=".25"/>`;
+    yard += `<path d="M-3000 ${YB - 160} Q${MX + HW * 0.25} ${YB - 330} ${MX + HW * 0.55} ${YB - 150} T${WW + 3000} ${YB - 220} V${YB + 400} H-3000Z" fill="${night ? '#3b5a6a' : '#b9e3a2'}"/><rect x="-3000" y="${YB - 20}" width="${WW + 6000}" height="1400" fill="${night ? '#2f5a4a' : '#9bd987'}"/>`;
+    yard += [-300, 500, 1300, 3400, 4200, 5000].map((x, k) => bush(MX + x, YB - 4, 70 + (k % 3) * 14)).join('');
+    const treeSvg = o.tree ? `<svg x="${n(VP - TWd / 2)}" y="${n(YB + 10 - TH * 0.93)}" width="${n(TWd)}" height="${TH}" viewBox="-40 -92 480 702" overflow="visible">${o.tree.tree}${o.tree.front || ''}</svg>` : '';
+    yard += `${picket(-3000, WW + 3000, YB + 120)}<rect x="-3000" y="${YB + 120}" width="${WW + 6000}" height="1400" fill="${night ? '#2a5040' : '#8fd47a'}"/>`;
+    return { base: yard, tree: treeSvg, YB };
+  }
+  // the picture the windows look out on (a band of the backyard, My Tree in it): YARD_PIC its place in the house
+  const YARD_PIC = { x: HOUSE.MX, y: HOUSE.Yg - 120, w: HOUSE.HW, h: 940 };
+  function houseYard(o) {
+    const Y = houseYardArt(o || {}),
+      P = YARD_PIC;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${P.x} ${P.y} ${P.w} ${P.h}" width="${P.w}" height="${P.h}">${Y.base}${Y.tree}</svg>`;
+  }
   function house(o) {
     o = o || {};
     const night = !!o.night,
@@ -5660,7 +5689,15 @@
     const X6 = ZW * 6,
       TB = FB - 172;
     const chair = (x, s) => `${shadow(x + 30 * s, FB + 2, 40, 6)}${R(x - 8, FB - 236, 16, 236, '#a8703f', 5)}${R(x - 12, FB - 242, 24, 16, '#8a5a35', 6, ' stroke-width="2.4"')}${[0, 1, 2].map((k) => Ln(`M${x + s * 7} ${FB - 216 + k * 34} q${s * 10} 4 ${s * 14} 10`, '#8a5a35', 3)).join('')}${wood(Math.min(x, x + s * 74) - 4, FB - 114, 82, 16, '#e0a96a', 4)}${Pa(`M${Math.min(x, x + s * 74)} ${FB - 114} Q${x + s * 37} ${FB - 130} ${Math.max(x, x + s * 74)} ${FB - 114}Z`, '#e86a5a', ' stroke-width="2.2"')}${leg(x + s * 62 - (s < 0 ? 11 : 0), FB - 98, 98, '#a8703f', 11)}${Ln(`M${x} ${FB - 40} H${x + s * 62}`, '#8a5a35', 4)}`;
-    g += `${lswitch(X6 + 44, FB - 250)}${frame('frame', X6 + 100, 290, 196, 140, Tx(X6 + 198, 384, '🕋', 66))}
+    // (v2.15.3) the sliding glass door to the backyard, behind the table: the backyard through its glass; tapped, its
+    // right panel slides open and the explorer goes out (into the backyard)
+    const PX0 = X6 + 404,
+      PW = 300,
+      PT = 280,
+      PH = FL - PT - 12;
+    const gpanel = (x, w, handle) => `<rect x="${x}" y="${PT}" width="${w}" height="${PH}" fill="#e8f6ff" fill-opacity=".14" stroke="${INK}" stroke-width="14"/><rect x="${x}" y="${PT}" width="${w}" height="${PH}" fill="none" stroke="#c9d2e3" stroke-width="9"/>${Fi(`M${x + 14} ${PT + PH * 0.55} L${x + w * 0.55} ${PT + 14} H${x + w * 0.72} L${x + 14} ${PT + PH * 0.75}Z`, '#fff', night ? 0.06 : 0.22)}${handle ? vpull(x + 18, PT + PH * 0.55, 70) : ''}`;
+    const patio = hx('patio', `${R(PX0 - 20, PT - 20, PW + 40, FL - PT + 22, '#fffaf0', 4, ' stroke-width="2.6"')}${Ln(`M${PX0 - 12} ${FL} V${PT - 12} H${PX0 + PW + 12}`, '#e6d8bf', 2.4)}${sky(PX0, PT, PW, PH)}<g class="hpatio-l">${gpanel(PX0, PW / 2 + 6)}</g><g class="hpatio-r">${gpanel(PX0 + PW / 2 - 6, PW / 2 + 6, true)}</g>${R(PX0 - 6, FL - 12, PW + 12, 12, '#9aa6b8', 3, ' stroke-width="2"')}`, 'patio');
+    g += `${lswitch(X6 + 44, FB - 250)}${frame('frame', X6 + 100, 290, 196, 140, Tx(X6 + 198, 384, '🕋', 66))}${patio}
       ${shadow(X6 + 190, FB + 2, 124, 7)}${wood(X6 + 80, FB - 192, 220, 18, '#a8703f', 5)}${R(X6 + 86, FB - 176, 208, 150, '#c98d4e', 3)}
       ${cupboard(X6 + 92, FB - 170, 100, 138, 'l', `${wood(X6 + 96, FB - 100, 92, 7, '#c98d4e', 2)}${RF(X6 + 96, FB - 43, 92, 6, '#a8703f')}${plates(X6 + 142, FB - 106, 4)}${food(X6 + 142, FB - 47, '🥛', 26)}`, '#c98d4e')}${cupboard(X6 + 196, FB - 170, 100, 138, 'r', `${wood(X6 + 200, FB - 100, 92, 7, '#c98d4e', 2)}${RF(X6 + 200, FB - 43, 92, 6, '#a8703f')}${food(X6 + 226, FB - 104, '🍵', 26)}${food(X6 + 266, FB - 104, '🫖', 26)}${food(X6 + 246, FB - 47, '🍽️', 26)}`, '#c98d4e')}
       ${tleg(X6 + 96, FB - 26, 26)}${tleg(X6 + 284, FB - 26, 26)}${emo('teapot', X6 + 132, FB - 196, '🫖', 44, 'hop')}${emo('plant', X6 + 250, FB - 196, '🪴', 50, 'sway')}
@@ -5668,7 +5705,7 @@
       ${shadow(X6 + 552, FB + 2, 200, 9)}${hx('table', `${wood(X6 + 380, TB, 344, 18, '#c98d4e', 6)}${Pa(`M${X6 + 386} ${TB - 2} H${X6 + 718} L${X6 + 712} ${TB + 60} ${[...Array(12).keys()].map((k) => `Q${n(X6 + 712 - (k + 0.5) * 27)} ${TB + 74} ${n(X6 + 712 - (k + 1) * 27)} ${TB + 60}`).join(' ')} Z`, '#fffaf0', ' stroke-width="2.4"')}${Ln([0, 1, 2, 3].map((k) => `M${X6 + 430 + k * 80} ${TB + 4} q6 26 0 52`).join(' '), '#e6dccb', 2)}${[...Array(15).keys()].map((k) => `<path d="M${X6 + 396 + k * 21} ${TB + 44} l8 9 l8 -9z" fill="#ef4b4b"/>`).join('')}${RF(X6 + 470, TB - 3, 164, 8, '#3fae6a', 2, 0.8)}${tleg(X6 + 402, TB + 62, FB - TB - 62)}${tleg(X6 + 702, TB + 62, FB - TB - 62)}`, 'glow')}
       ${hx('plate', `${El(X6 + 552, TB - 8, 56, 12, '#fff')}${El(X6 + 552, TB - 10, 46, 7, '#f4f4f8', ' stroke-width="1.6"')}`, 'hop')}${[[528, 14, '🍎'], [554, 16, '🍇'], [580, 14, '🍌']].map(([x, y, e]) => emo('fruit', X6 + x, TB - y, e, 28, 'eat')).join('')}
       ${hx('plate', El(X6 + 436, TB - 4, 40, 10, '#fff', ' stroke-width="2.4"'), 'hop')}${emo('food', X6 + 436, TB - 10, '🍲', 32, 'eat')}${hx('plate', El(X6 + 668, TB - 4, 40, 10, '#fff', ' stroke-width="2.4"'), 'hop')}${emo('food', X6 + 668, TB - 10, '🫓', 30, 'eat')}${emo('fruit', X6 + 618, TB - 6, '🌴', 24, 'eat')}${emo('food', X6 + 486, TB - 6, '🥛', 28, 'eat')}
-      ${duaMark('table', X6 + 552, TB - 76)}${pendant(X6 + 552, 380)}`;
+      ${duaMark('table', X6 + 552, TB - 76)}${pendant(X6 + 552, 230)}`;
     sec(7);
     // 7 · the play corner: a teepee with bunting, a window, shelves of toys, the toy buddies (they drive, fly and launch), a plane on a string, a rug
     const X7 = ZW * 7,
@@ -5749,22 +5786,11 @@
       q4 = (v) => Math.round(v * 1e4) / 1e4,
       P = (pts, f, ex = '') => `<path d="M${pts.map((p) => n(p[0]) + ' ' + n(p[1])).join(' L')} Z" fill="${f}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"${ex}/>`;
     const { AT, AB, OT, OB, FW, MX, HW, Yu, Yg, WW, WH, VP, COL, AREAS, XF, STAIRS } = HOUSE;
-    // the backyard: the sky (the sun, or the moon and stars), the hills, My Tree behind the middle of the house (further
-    // off), bushes, a picket fence, the lawn
-    const YB = Yg + 300,
-      TH = 1000,
-      TWd = (TH * 480) / 702;
-    const bush = (x, y, r) => `<path d="M${x - r} ${y} q0 -${r} ${n(r * 0.6)} -${n(r * 0.9)} q${n(r * 0.4)} -${n(r * 0.6)} ${n(r * 0.9)} -${n(r * 0.1)} q${n(r * 0.7)} -${n(r * 0.3)} ${n(r * 0.9)} ${n(r * 0.5)} q${n(r * 0.4)} ${n(r * 0.3)} ${n(r * 0.2)} ${n(r * 0.5)}Z" fill="${night ? '#2f6a44' : '#4caf50'}" stroke="${INK}" stroke-width="4"/>`;
-    const picket = (x0, x1, y) => `<path d="M${x0} ${y - 40} H${x1} M${x0} ${y - 14} H${x1}" stroke="${night ? '#a8a0b8' : '#e8dcc0'}" stroke-width="9"/>${[...Array(Math.ceil((x1 - x0) / 34)).keys()].map((k) => `<path d="M${x0 + k * 34} ${y} V${y - 60} l8 -10 l8 10 V${y}Z" fill="${night ? '#c9c2d8' : '#fffaf0'}" stroke="#a8977a" stroke-width="2"/>`).join('')}`;
-    let yard = `<rect x="-3000" y="-3000" width="${WW + 6000}" height="${WH + 6000}" fill="${night ? '#232c66' : '#bfe6ff'}"/>`;
-    yard += night
-      ? `${[...Array(70).keys()].map((k) => `<circle${k % 3 ? '' : ' class="htwinkle"'} cx="${(k * 977) % (WW + 2000) - 1000}" cy="${Yu - 700 + ((k * 613) % (YB - Yu + 400))}" r="${2 + (k % 3)}" fill="#fff8d8"/>`).join('')}<circle cx="${WW - 700}" cy="${Yu - 260}" r="74" fill="#fff3c4"/><circle cx="${WW - 668}" cy="${Yu - 284}" r="64" fill="#232c66"/>`
-      : `<circle cx="${WW - 700}" cy="${Yu - 260}" r="92" fill="#ffd23f"/><circle cx="${WW - 700}" cy="${Yu - 260}" r="130" fill="#ffd23f" opacity=".25"/>`;
-    yard += `<path d="M-3000 ${YB - 160} Q${MX + HW * 0.25} ${YB - 330} ${MX + HW * 0.55} ${YB - 150} T${WW + 3000} ${YB - 220} V${YB + 400} H-3000Z" fill="${night ? '#3b5a6a' : '#b9e3a2'}"/><rect x="-3000" y="${YB - 20}" width="${WW + 6000}" height="1400" fill="${night ? '#2f5a4a' : '#9bd987'}"/>`;
-    yard += [-300, 500, 1300, 3400, 4200, 5000].map((x, k) => bush(MX + x, YB - 4, 70 + (k % 3) * 14)).join('');
-    if (o.tree) yard += `<svg x="${n(VP - TWd / 2)}" y="${n(YB + 10 - TH * 0.93)}" width="${n(TWd)}" height="${TH}" viewBox="-40 -92 480 702" overflow="visible">${o.tree.tree}${o.tree.front || ''}</svg>`;
-    yard += `${picket(-3000, WW + 3000, YB + 120)}<rect x="-3000" y="${YB + 120}" width="${WW + 6000}" height="1400" fill="${night ? '#2a5040' : '#8fd47a'}"/>`;
-    const YARD = `<g class="hyp"><use href="#hyard"/></g>`;
+    const YA = houseYardArt(o),
+      yard = YA.base;
+    // (v2.15.3: no parallax, no live drawing in every window, it was slow: one picture of the backyard, put in by the
+    // game once it's made, o.yardPic; until then the window's sky)
+    const YARD = `<image class="hyimg" x="${YARD_PIC.x}" y="${YARD_PIC.y}" width="${YARD_PIC.w}" height="${YARD_PIC.h}" preserveAspectRatio="none"${o.yardPic ? ` href="${o.yardPic}"` : ''}/>`;
     // a window's view (in a room's drawing): the backyard, where the window is in the house
     // (upstairs, looking down on it: the backyard a little higher in the window, its hills and My Tree in view)
     const UPV = `<g transform="translate(0 ${-Math.round((Yg - Yu) * 0.75)})">${YARD}</g>`;
@@ -5897,7 +5923,10 @@
     loft += hx('floorlamp', `<path d="M${L0 + 660} ${Fy} v-230" stroke="${I}" stroke-width="7"/><path d="M${L0 + 660} ${Fy} v-230" stroke="#c9a24a" stroke-width="3"/><ellipse cx="${L0 + 660}" cy="${Fy - 2}" rx="26" ry="7" fill="#c9a24a" stroke="${I}" stroke-width="2.4"/><path d="M${L0 + 630} ${Fy - 230} l10 -50 h40 l10 50z" fill="#fff1c4" stroke="${I}" stroke-width="2.6"/>${[0, 1, 2, 3].map((k) => `<path d="M${L0 + 642 + k * 12} ${Fy - 232} l3 -46" stroke="#ead9a8" stroke-width="1.6"/>`).join('')}`, 'glow', ' data-z="9"');
     // the easel with its drawing (a child's house), its tray, a tin of crayons, a beanbag
     const E0 = fx0 + 1190;
-    loft += hx('easel', `<path d="M${E0} ${Fy} L${E0 + 70} ${Fy - 330} L${E0 + 140} ${Fy}" fill="none" stroke="${I}" stroke-width="11"/><path d="M${E0} ${Fy} L${E0 + 70} ${Fy - 330} L${E0 + 140} ${Fy}" fill="none" stroke="#c98d4e" stroke-width="7"/><path d="M${E0 + 70} ${Fy - 330} L${E0 + 90} ${Fy}" stroke="${I}" stroke-width="9"/><path d="M${E0 + 70} ${Fy - 330} L${E0 + 90} ${Fy}" stroke="#a8703f" stroke-width="5"/><rect x="${E0 + 4}" y="${Fy - 132}" width="132" height="14" rx="3" fill="#a8703f" stroke="${I}" stroke-width="2.4"/>${['#ef4b4b', '#ffd23f', '#3d7be0'].map((c, k) => `<rect x="${E0 + 16 + k * 18}" y="${Fy - 142}" width="14" height="10" rx="3" fill="${c}" stroke="${I}" stroke-width="1.4"/>`).join('')}` + `<g class="easel-pad"><rect x="${E0 + 10}" y="${Fy - 300}" width="120" height="166" rx="3" fill="#fffaf0" stroke="${I}" stroke-width="2.8"/>${[...Array(7).keys()].map((k) => `<circle cx="${E0 + 20 + k * 17}" cy="${Fy - 298}" r="3" fill="none" stroke="#9aa6b8" stroke-width="1.6"/>`).join('')}<g class="easel-def">
+    // (v2.15.3) the easel stands on three proper legs: flat boards splayed out, the back one behind, a hinge at the top,
+    // a brace between the front two, rubber feet, its shadow on the floor
+    const eleg = (xt, xb, w, c) => `<path d="M${xt - w / 2} ${Fy - 334} L${xb - w * 0.7} ${Fy - 4} H${xb + w * 0.7} L${xt + w / 2} ${Fy - 334}Z" fill="${c}" stroke="${I}" stroke-width="2.6" stroke-linejoin="round"/><path d="M${xt - w / 6} ${Fy - 326} L${xb - w * 0.2} ${Fy - 12}" stroke="#e0b07a" stroke-width="1.8" opacity=".8"/><rect x="${xb - w * 0.8 - 3}" y="${Fy - 8}" width="${w * 1.6 + 6}" height="10" rx="4" fill="#4a3a40" stroke="${I}" stroke-width="2"/>`;
+    loft += hx('easel', `<ellipse cx="${E0 + 72}" cy="${Fy + 2}" rx="96" ry="8" fill="#3a2463" opacity=".2"/>${eleg(E0 + 74, E0 + 112, 12, '#a8703f')}<path d="M${E0 + 24} ${Fy - 92} L${E0 + 106} ${Fy - 60}" stroke="${I}" stroke-width="7" stroke-linecap="round"/><path d="M${E0 + 24} ${Fy - 92} L${E0 + 106} ${Fy - 60}" stroke="#8a5a35" stroke-width="3.4" stroke-linecap="round"/>${eleg(E0 + 64, E0 + 4, 16, '#c98d4e')}${eleg(E0 + 76, E0 + 138, 16, '#c98d4e')}<path d="M${E0 + 20} ${Fy - 74} H${E0 + 122}" stroke="${I}" stroke-width="8" stroke-linecap="round"/><path d="M${E0 + 20} ${Fy - 74} H${E0 + 122}" stroke="#c98d4e" stroke-width="4.4" stroke-linecap="round"/><rect x="${E0 + 58}" y="${Fy - 346}" width="24" height="18" rx="5" fill="#c9a24a" stroke="${I}" stroke-width="2.4"/><circle cx="${E0 + 70}" cy="${Fy - 337}" r="3" fill="${I}"/><rect x="${E0 + 4}" y="${Fy - 132}" width="132" height="14" rx="3" fill="#a8703f" stroke="${I}" stroke-width="2.4"/>${['#ef4b4b', '#ffd23f', '#3d7be0'].map((c, k) => `<rect x="${E0 + 16 + k * 18}" y="${Fy - 142}" width="14" height="10" rx="3" fill="${c}" stroke="${I}" stroke-width="1.4"/>`).join('')}` + `<g class="easel-pad"><rect x="${E0 + 10}" y="${Fy - 300}" width="120" height="166" rx="3" fill="#fffaf0" stroke="${I}" stroke-width="2.8"/>${[...Array(7).keys()].map((k) => `<circle cx="${E0 + 20 + k * 17}" cy="${Fy - 298}" r="3" fill="none" stroke="#9aa6b8" stroke-width="1.6"/>`).join('')}<g class="easel-def">
       <circle cx="${E0 + 106}" cy="${Fy - 270}" r="12" fill="none" stroke="#ffb020" stroke-width="3"/>${[0, 60, 120, 180, 240, 300].map((a) => `<path d="M${(E0 + 106 + 16 * Math.cos((a * Math.PI) / 180)).toFixed(1)} ${(Fy - 270 + 16 * Math.sin((a * Math.PI) / 180)).toFixed(1)} l${(6 * Math.cos((a * Math.PI) / 180)).toFixed(1)} ${(6 * Math.sin((a * Math.PI) / 180)).toFixed(1)}" stroke="#ffb020" stroke-width="2.4"/>`).join('')}
       <path d="M${E0 + 28} ${Fy - 160} v-44 l26 -24 l26 24 v44 z" fill="none" stroke="#ef4b4b" stroke-width="3.4" stroke-linejoin="round"/><path d="M${E0 + 46} ${Fy - 160} v-18 h14 v18" fill="none" stroke="#3d7be0" stroke-width="3"/><rect x="${E0 + 64}" y="${Fy - 196}" width="10" height="10" fill="none" stroke="#3d7be0" stroke-width="2.4"/><path d="M${E0 + 104} ${Fy - 160} v-34" stroke="#8a5a35" stroke-width="4"/><circle cx="${E0 + 104}" cy="${Fy - 204}" r="15" fill="none" stroke="#3fae6a" stroke-width="4"/><path d="M${E0 + 16} ${Fy - 158} q30 -6 56 0 t52 0" fill="none" stroke="#3fae6a" stroke-width="3"/></g><image class="easel-img" x="${E0 + 14}" y="${Fy - 290}" width="112" height="150" preserveAspectRatio="xMidYMid meet" href=""/></g>`, 'nudge');
     loft += hx('crayons', `<rect x="${E0 + 150}" y="${Fy - 34}" width="40" height="34" rx="4" fill="#7fc8ff" stroke="${I}" stroke-width="2.4"/>${['#ef4b4b', '#ffd23f', '#3fae6a', '#9b82ff'].map((c, k) => `<path d="M${E0 + 156 + k * 9} ${Fy - 34} v-18 l3 -6 l3 6 v18" fill="${c}" stroke="${I}" stroke-width="1.4"/>`).join('')}`, 'hop');
@@ -5919,7 +5948,7 @@
     // the stone base, the front steps, the lawn
     const base = `<rect x="${MX - 70}" y="${Yg + OB}" width="${HW + 140}" height="62" fill="#c9b79a" stroke="${INK}" stroke-width="4"/>${[...Array(Math.ceil((HW + 140) / 90)).keys()].map((k) => Ln(`M${MX - 40 + k * 90} ${Yg + OB + 8} V${Yg + OB + 54}`, '#a8977a', 2)).join('')}<path d="M${fx0 + 140} ${Yg + OB} H${fx0 + 400} L${fx0 + 430} ${Yg + OB + 62} H${fx0 + 110}Z" fill="#d8c8a8" stroke="${INK}" stroke-width="3"/><rect x="-10" y="${Yg + OB + 62}" width="${WW + 20}" height="${WH - Yg - OB - 52}" fill="${night ? '#2a5040' : '#7bcf6a'}"/>${[...Array(40).keys()].map((k) => { const x = 40 + ((k * 431) % (WW - 80)), y = Yg + OB + 100 + ((k * 197) % 120); return Ln(`M${x} ${y} q-4 -16 -10 -22 M${x} ${y} q2 -18 0 -28 M${x} ${y} q6 -14 12 -20`, night ? '#3f7a5a' : '#4caf50', 4); }).join('')}`;
     const rooms = AREAS.filter((a) => a.col !== 'F').map(roomBox).join('');
-    return `<svg class="lhq-art hsvg" viewBox="0 0 ${WW} ${WH}" width="${WW}" height="${WH}" xmlns="http://www.w3.org/2000/svg" font-family="'Baloo 2',sans-serif"><defs>${defs}${clips}<g id="hyard">${yard}</g></defs>${YARD}${roof}${chimney}${foyer}${fwall(Yg, 0)}${fwall(Yu, 1)}${walk}${loft}${stairs}${rail(-1)}${rail(1)}${rooms}${plants}${dark}${cuts}${upRail(-1)}${upRail(1)}${base}</svg>`;
+    return `<svg class="lhq-art hsvg" viewBox="0 0 ${WW} ${WH}" width="${WW}" height="${WH}" xmlns="http://www.w3.org/2000/svg" font-family="'Baloo 2',sans-serif"><defs>${defs}${clips}</defs>${yard}${roof}${chimney}${foyer}${fwall(Yg, 0)}${fwall(Yu, 1)}${walk}${loft}${stairs}${rail(-1)}${rail(1)}${rooms}${plants}${dark}${cuts}${upRail(-1)}${upRail(1)}${duaMark('stairsup', n(st[0].xl - 36), n(gF - 276))}${duaMark('stairsdown', n(ol - 56), Yu + OB - 272)}${base}</svg>`;
     }
   }
   // (v2.14.9) the quilt over the explorer asleep in bed: drawn over them (the house's own quilt is under them), puffed
@@ -6063,7 +6092,7 @@
     };
     house += win(HX0 + 76, WT + 70);
     // downstairs, beside the back door: a big pot of lavender
-    house += `<g transform="translate(${HX0 + 120} ${GY - 18})"><ellipse cx="0" cy="4" rx="54" ry="8" fill="#3a2463" opacity=".2"/>${[...Array(9).keys()].map((k) => `<path d="M${-36 + k * 9} -60 q${(k - 4) * 2} -40 ${(k - 4) * 5} -78" stroke="#5a9a5a" stroke-width="3" fill="none"/>${[0, 1, 2, 3].map((j) => `<ellipse cx="${-36 + k * 9 + (k - 4) * (1 + j)}" cy="${-110 - j * 9 - (k % 3) * 6}" rx="4" ry="6" fill="#9b82ff" stroke="${INK}" stroke-width="1"/>`).join('')}`).join('')}<path d="M-44 -64 H44 L34 0 Q0 6 -34 0Z" fill="#e0794a" stroke="${INK}" stroke-width="3"/><rect x="-50" y="-74" width="100" height="16" rx="5" fill="#e0794a" stroke="${INK}" stroke-width="3"/><path d="M-30 -36 h60" stroke="#c9653f" stroke-width="3"/></g>`;
+    house += `<g transform="translate(${HX0 + 76} ${GY - 18})"><ellipse cx="0" cy="4" rx="54" ry="8" fill="#3a2463" opacity=".2"/>${[...Array(9).keys()].map((k) => `<path d="M${-36 + k * 9} -60 q${(k - 4) * 2} -40 ${(k - 4) * 5} -78" stroke="#5a9a5a" stroke-width="3" fill="none"/>${[0, 1, 2, 3].map((j) => `<ellipse cx="${-36 + k * 9 + (k - 4) * (1 + j)}" cy="${-110 - j * 9 - (k % 3) * 6}" rx="4" ry="6" fill="#9b82ff" stroke="${INK}" stroke-width="1"/>`).join('')}`).join('')}<path d="M-44 -64 H44 L34 0 Q0 6 -34 0Z" fill="#e0794a" stroke="${INK}" stroke-width="3"/><rect x="-50" y="-74" width="100" height="16" rx="5" fill="#e0794a" stroke="${INK}" stroke-width="3"/><path d="M-30 -36 h60" stroke="#c9653f" stroke-width="3"/></g>`;
     // the roof: teal shingles from the eaves up to the ridge (off to the left), its verge board; the chimney
     const rx0 = HX1 + 40,
       ry0 = WT + 14,
@@ -6073,11 +6102,15 @@
     house += `<path d="M${rx0} ${ry0} L${rx1} ${rTop} L${HX0 - 60} ${rTop} L${HX0 - 60} ${ry0}Z" fill="#2fb8a8"/><g clip-path="url(#yroof)">${[...Array(12).keys()].map((r) => `<path d="M${HX0 - 60} ${ry0 - 8 - r * 30} ${[...Array(16).keys()].map(() => 'q15 14 30 0').join(' ')}" fill="none" stroke="#1d8f83" stroke-width="3"/>`).join('')}</g><path d="M${HX0 - 60} ${ry0} H${rx0} L${rx1} ${rTop}" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M${rx0 + 6} ${ry0 + 4} L${rx1 - 2} ${rTop - 8}" stroke="#a8703f" stroke-width="12" stroke-linecap="round"/><path d="M${rx0 + 6} ${ry0 + 4} L${rx1 - 2} ${rTop - 8}" stroke="${INK}" stroke-width="2" stroke-dasharray="0 0" opacity=".3"/>`;
     // the gutter and downpipe at the corner
     house += `<rect x="${HX0 - 10}" y="${ry0}" width="${HX1 - HX0 + 50}" height="12" rx="6" fill="#9aa6b8" stroke="${INK}" stroke-width="2.4"/><path d="M${HX1 + 22} ${ry0 + 10} V${GY + 14} q0 10 12 10" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${HX1 + 22} ${ry0 + 10} V${GY + 14} q0 10 12 10" fill="none" stroke="#b8c2d2" stroke-width="8" stroke-linecap="round"/>`;
-    // the back door: planked, an arched top with a little window, a knob; its step; a lantern beside it
-    const DX = HX1 - 150,
-      DT = GY - 190;
-    house += `<g class="ydoor" data-act="yin" role="button" aria-label="Into the house"><path d="M${DX - 10} ${GY + 10} V${DT + 50} Q${DX + 60} ${DT - 26} ${DX + 130} ${DT + 50} V${GY + 10}Z" fill="#fffaf0" stroke="${INK}" stroke-width="3"/><path d="M${DX} ${GY + 10} V${DT + 52} Q${DX + 60} ${DT - 12} ${DX + 120} ${DT + 52} V${GY + 10}Z" fill="#8a5a35" stroke="${INK}" stroke-width="3.4"/>${[30, 60, 90].map((k) => `<path d="M${DX + k} ${DT + 30 + Math.abs(60 - k) * 0.3} V${GY + 6}" stroke="#6b4426" stroke-width="2.6"/>`).join('')}<path d="M${DX + 26} ${DT + 74} Q${DX + 60} ${DT + 30} ${DX + 94} ${DT + 74}Z" fill="${lit}" stroke="${INK}" stroke-width="2.6"/><path d="M${DX + 60} ${DT + 44} V${DT + 74}" stroke="#6b4426" stroke-width="2.4"/><circle cx="${DX + 100}" cy="${GY - 70}" r="7" fill="#ffd23f" stroke="${INK}" stroke-width="2.4"/><path d="M${DX + 6} ${DT + 110} h14 M${DX + 6} ${GY - 40} h14" stroke="#3a3a48" stroke-width="5" stroke-linecap="round"/></g><rect x="${DX - 26}" y="${GY + 10}" width="172" height="18" rx="5" fill="#d8c8a8" stroke="${INK}" stroke-width="2.6"/><rect x="${DX - 14}" y="${GY + 28}" width="148" height="14" rx="4" fill="#c9b79a" stroke="${INK}" stroke-width="2.4"/>`;
-    house += `<path d="M${DX - 34} ${DT + 20} v-12" stroke="${INK}" stroke-width="3"/><rect x="${DX - 46}" y="${DT + 20}" width="24" height="34" rx="5" fill="${night ? 'rgb(255,227,138)' : '#fff3c4'}" stroke="${INK}" stroke-width="2.6"/><path d="M${DX - 50} ${DT + 20} h32 l-4 -8 h-24z" fill="#3a3a48"/>${night ? `<circle cx="${DX - 34}" cy="${DT + 38}" r="40" fill="rgb(255,227,138)" opacity=".3"/>` : ''}`;
+    // the sliding glass door (the dining room's, v2.15.3): the dining room seen through it (its wall, the Kaʿbah
+    // picture, the lamp, the table and a chair); its step; a lamp beside it
+    const SX0 = HX1 - 222,
+      SW = 196,
+      ST = GY - 200,
+      SB = GY + 10,
+      inside = night ? 'rgb(255,222,170)' : '#f5d1c1';
+    house += `<g class="ydoor" data-act="yin" role="button" aria-label="Into the house"><rect x="${SX0 - 12}" y="${ST - 12}" width="${SW + 24}" height="${SB - ST + 12}" rx="4" fill="#fffaf0" stroke="${INK}" stroke-width="3"/><rect x="${SX0}" y="${ST}" width="${SW}" height="${SB - ST}" fill="${inside}"/><rect x="${SX0}" y="${SB - 46}" width="${SW}" height="46" fill="${night ? 'rgb(214,168,112)' : '#d39f63'}"/><path d="M${SX0 + 150} ${ST} V${ST + 40}" stroke="#6b6385" stroke-width="2"/><path d="M${SX0 + 126} ${ST + 62} Q${SX0 + 130} ${ST + 38} ${SX0 + 150} ${ST + 38} Q${SX0 + 170} ${ST + 38} ${SX0 + 174} ${ST + 62}Z" fill="#f4b860" stroke="${INK}" stroke-width="2"/><rect x="${SX0 + 24}" y="${ST + 34}" width="56" height="42" fill="#c98d4e" stroke="${INK}" stroke-width="2"/><rect x="${SX0 + 31}" y="${ST + 41}" width="42" height="28" fill="#fffaf0"/><rect x="${SX0 + 43}" y="${ST + 46}" width="18" height="18" fill="#2b2340"/><rect x="${SX0 + 43}" y="${ST + 50}" width="18" height="3" fill="#e0b84a"/><rect x="${SX0 + 92}" y="${SB - 96}" width="100" height="10" rx="3" fill="#c98d4e" stroke="${INK}" stroke-width="2"/><path d="M${SX0 + 92} ${SB - 92} h100 l-4 26 q-46 8 -92 0z" fill="#fffaf0" stroke="${INK}" stroke-width="1.6"/><path d="M${SX0 + 100} ${SB - 86} V${SB - 30} M${SX0 + 184} ${SB - 86} V${SB - 30}" stroke="#8a5a35" stroke-width="5"/><path d="M${SX0 + 30} ${SB - 150} V${SB - 30} M${SX0 + 30} ${SB - 80} h34 v50" fill="none" stroke="#a8703f" stroke-width="6"/>${[0, 1].map((k) => { const px = SX0 + k * (SW / 2 - 4); return `<rect x="${px}" y="${ST}" width="${SW / 2 + 4}" height="${SB - ST - 6}" fill="#e8f6ff" fill-opacity=".18" stroke="${INK}" stroke-width="12"/><rect x="${px}" y="${ST}" width="${SW / 2 + 4}" height="${SB - ST - 6}" fill="none" stroke="#c9d2e3" stroke-width="7"/><path d="M${px + 10} ${ST + 110} L${px + 62} ${ST + 10} H${px + 76} L${px + 10} ${ST + 140}Z" fill="#fff" opacity="${night ? 0.1 : 0.35}"/>`; }).join('')}<rect x="${SX0 + SW / 2 + 12}" y="${ST + 80}" width="7" height="46" rx="3" fill="#c9d2e3" stroke="${INK}" stroke-width="1.8"/><rect x="${SX0 - 4}" y="${SB - 8}" width="${SW + 8}" height="9" rx="3" fill="#9aa6b8" stroke="${INK}" stroke-width="1.8"/></g><rect x="${SX0 - 30}" y="${SB}" width="${SW + 60}" height="18" rx="5" fill="#d8c8a8" stroke="${INK}" stroke-width="2.6"/><rect x="${SX0 - 16}" y="${SB + 18}" width="${SW + 32}" height="14" rx="4" fill="#c9b79a" stroke="${INK}" stroke-width="2.4"/>`;
+    house += `<path d="M${SX0 - 40} ${ST - 20} v-12" stroke="${INK}" stroke-width="3"/><rect x="${SX0 - 52}" y="${ST - 20}" width="24" height="34" rx="5" fill="${night ? 'rgb(255,227,138)' : '#fff3c4'}" stroke="${INK}" stroke-width="2.6"/><path d="M${SX0 - 56} ${ST - 20} h32 l-4 -8 h-24z" fill="#3a3a48"/>${night ? `<circle cx="${SX0 - 40}" cy="${ST - 2}" r="40" fill="rgb(255,227,138)" opacity=".3"/>` : ''}`;
     // ivy up the wall
     house += `<path d="M${HX1 - 4} ${GY - 12} Q${HX1 - 12} ${GY - 180} ${HX1 - 2} ${GY - 330} Q${HX1 - 12} ${GY - 400} ${HX1 - 4} ${WT + 20}" fill="none" stroke="#3f9a44" stroke-width="3.4"/>${[...Array(12).keys()].map((k) => `<path d="M${HX1 - 8 + (k % 2) * 8} ${GY - 20 - k * 38} q${k % 2 ? 10 : -10} -6 ${k % 2 ? 14 : -14} 4 q${k % 2 ? -8 : 8} 6 ${k % 2 ? -14 : 14} -4z" fill="#5fbf4a" stroke="${INK}" stroke-width="1.4"/>`).join('')}`;
     // stepping stones, the birdbath, the bench, butterflies, grass; the tap (on its post by the house) and its bucket
@@ -6157,6 +6190,7 @@
     HOUSE,
     cottage,
     homeYard,
+    houseYard,
     backyard,
     yardScene,
     gardenGate,

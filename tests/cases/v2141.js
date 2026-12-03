@@ -42,7 +42,7 @@
   // a tap outside the card closes it
   await click(d.querySelector('.hs-ttl'), 150);
   ok('a tap outside the duʿā card closes it', !card());
-  ok('…two floors of five rooms (v2.15.0: the dots, a floor’s); only the duʿā places marked (🤲); lots of things to tap', d.querySelectorAll('.hs-dots i').length === 5 && HS.AREAS.length === 10 && d.querySelectorAll('.hsvg .hdua').length === 8 && d.querySelectorAll('.hsvg .hx').length > 150);
+  ok('…two floors of five rooms (v2.15.0: the dots, a floor’s); only the duʿā places marked (🤲); lots of things to tap', d.querySelectorAll('.hs-dots i').length === 5 && HS.AREAS.length === 10 && d.querySelectorAll('.hsvg .hdua').length === 10 && d.querySelectorAll('.hsvg .hx').length > 150);
   // 3. the arrows: the explorer walks to the next room (the view follows), facing that way
   await tap('.hs-arr.r', 120);
   const walking = !!d.querySelector('.hs-ex svg.ex.walk');

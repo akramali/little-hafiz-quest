@@ -1,7 +1,22 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.15.2",
+ "latest": "2.15.3",
  "versions": [
+  { "v": "2.15.3", "notes": [
+   "My House: a sliding glass door from the dining room to the backyard",
+   "Duʿās for going up and down the stairs",
+   "My House runs smoother"
+  ] },
+  { "v": "2.15.2", "notes": [
+   "Small visual tweaks"
+  ] },
+  { "v": "2.15.1", "notes": [
+   "Small visual tweaks"
+  ] },
+  { "v": "2.15.0", "notes": [
+   "My House has two floors: stairs, a living room, a loft with an easel to draw on",
+   "A backyard for My Tree: water its flowers"
+  ] },
   { "v": "2.14.13", "notes": [
    "Zoomed in, everything keeps moving",
    "Pan around My House when zoomed in"

@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.15.2';
+  const VERSION = '2.15.3';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -3922,6 +3922,9 @@
     if (justUpdated) updatedFrom = seenV;
     if (!seenV) localStorage.setItem(VER_SEEN, VERSION);
   } catch (e) {}
+  // (v2.15.3) just updated: the notes fetched at once for the start screen's "Updated to …" (they waited for the
+  // offline worker's first update check, which can come late or not at all, leaving the note without its list)
+  if (justUpdated) setTimeout(() => loadChangelog().then(() => justUpdated && st.view === 'splash' && render()), 0);
   function dismissUpdNote() {
     justUpdated = false;
     try {
@@ -5419,7 +5422,10 @@
         break;
       }
       case 'yin':
-        houseTrip(true);
+        // (v2.15.3) in by the sliding glass door: the dining room
+        sfx.whoosh();
+        houseLights = null;
+        go('house', { x: ART.HOUSE.PATIO, fl: 0, face: -1 });
         break;
       case 'eztool':
       case 'ezcol': {
@@ -8146,9 +8152,12 @@
     sleep: [['Before sleeping', BT_DUA.ar, BT_DUA.tr, BT_DUA.en]],
     wake: [['Waking up', 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', 'Alḥamdu lillāhil-ladhī aḥyānā baʿda mā amātanā wa ilayhin-nushūr', 'Praise be to Allah, who gave us life after making us die, and to Him we return.']],
     eat: [['Before eating', 'بِسْمِ اللَّهِ', 'Bismillāh', 'In the name of Allah.'], ['After eating', 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ', 'Alḥamdu lillāhil-ladhī aṭʿamanī hādhā wa razaqanīhi min ghayri ḥawlin minnī wa lā quwwah', 'Praise be to Allah, who fed me this and gave it to me, without any power or strength of mine.']],
+    // (v2.15.3) the stairs: Allāhu akbar going up, Subḥānallāh going down (Jābir, al-Bukhārī)
+    up: [['Going up the stairs', 'اللَّهُ أَكْبَرُ', 'Allāhu akbar', 'Allah is the Greatest.']],
+    down: [['Going down the stairs', 'سُبْحَانَ اللَّهِ', 'Subḥānallāh', 'Glory be to Allah.']],
     bath: [['Going into the bathroom', 'بِسْمِ اللَّهِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ', 'Bismillāh. Allāhumma innī aʿūdhu bika minal-khubuthi wal-khabāʾith', 'In the name of Allah. O Allah, I seek Your protection from all evil and bad things.'], ['Coming out', 'غُفْرَانَكَ', 'Ghufrānak', 'I ask for Your forgiveness.']],
   };
-  const HOUSE_DUA_AT = { door: 'out', mat: 'in', wardrobe: 'clothes', mirror: 'mirror', bmirror: 'mirror', bathdoor: 'bath', table: 'eat' };
+  const HOUSE_DUA_AT = { door: 'out', mat: 'in', wardrobe: 'clothes', mirror: 'mirror', bmirror: 'mirror', bathdoor: 'bath', table: 'eat', stairsup: 'up', stairsdown: 'down' };
   // what each kind of thing sounds like when it moves
   const HOUSE_SND = { doors: 'open', flow: 'splash', scrub: 'rustle', hop: 'hop', nudge: 'tap', sway: 'rustle', wiggle: 'rustle', swing: 'whoosh', lampswing: 'bell', bob: 'hop', slide: 'tap', open: 'open', squish: 'boop', fly: 'whoosh', drive: 'drum', roll: 'hop', pop: 'pop', steam: 'whoosh', drip: 'splash', splash: 'splash', glow: 'chime', clock: 'bell' };
   let houseKept = null; // [key, svg] (the house is a big drawing: drawn again only when the night or the tree changes)
@@ -8311,9 +8320,42 @@
       newest = (slot) => [...prof.items].reverse().filter((id) => ITEM[id] && ITEM[id].slot === slot).slice(0, 4),
       sticks = newest('stick'),
       bags = newest('bag'),
-      key = night + '|' + (treeKept ? treeKept.key : '') + '|' + sticks + '|' + bags;
-    if (!houseKept || houseKept[0] !== key) houseKept = [key, ART.house({ night, tree: t, sticks, bags })];
+      yk = night + '|' + (treeKept ? treeKept.key : ''),
+      pic = yardPic && yardPic[0] === yk ? yardPic[1] : '',
+      key = yk + '|' + sticks + '|' + bags + '|' + !!pic;
+    if (!houseKept || houseKept[0] !== key) houseKept = [key, ART.house({ night, tree: t, sticks, bags, yardPic: pic })];
+    if (!pic) houseYardPic(yk, night, t);
     return houseKept[1];
+  }
+  // (v2.15.3) the backyard as the windows see it: drawn once into a picture (My Tree and all), put into every window
+  // (it was drawn live in each, moving as the house was panned: slow on phones)
+  let yardPic = null,
+    yardPicBusy = '';
+  function houseYardPic(yk, night, t) {
+    if (yardPicBusy === yk) return;
+    yardPicBusy = yk;
+    const svg = ART.houseYard({ night, tree: t }),
+      src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
+      im = new Image(),
+      done = (url) => {
+        yardPicBusy = '';
+        yardPic = [yk, url];
+        document.querySelectorAll('.hsvg .hyimg').forEach((el) => el.setAttribute('href', url));
+      };
+    im.onload = () => {
+      try {
+        const k = 0.6,
+          c = document.createElement('canvas');
+        c.width = Math.round(im.width * k);
+        c.height = Math.round(im.height * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        done(c.toDataURL('image/jpeg', 0.86));
+      } catch (e) {
+        done(src); // (a browser that won't let a drawing become a picture: the drawing itself, still drawn once)
+      }
+    };
+    im.onerror = () => (yardPicBusy = '');
+    im.src = src;
   }
   const houseDots = (fl, z) => houseAreas(fl).map((a) => `<i class="${a.z === z ? 'on' : ''}" data-z="${a.z}">${a.icon}</i>`).join('');
   V.house = () => {
@@ -8380,8 +8422,7 @@
       }, 450);
     }
   }
-  // the room in the middle of the view: its name, its floor's dots; the arrows; the backyard behind the windows,
-  // moving a little slower than the house (--yp)
+  // the room in the middle of the view: its name, its floor's dots; the arrows
   function houseLabel() {
     const scr = $app.querySelector('.hscr'),
       v = scr && scr.querySelector('.hs-view');
@@ -8394,7 +8435,6 @@
       z = houseArea(cx, fl),
       t = scr.querySelector('.hs-ttl b'),
       name = `${HS.ICONS[z]} ${HS.NAMES[z]}`;
-    scr.style.setProperty('--yp', ((cx - HS.VP) * 0.8).toFixed(1));
     if (t.textContent !== name) t.textContent = name;
     const dots = scr.querySelector('.hs-dots');
     if (dots.dataset.fl !== String(fl)) (dots.dataset.fl = fl), (dots.innerHTML = houseDots(fl, z));
@@ -8519,6 +8559,12 @@
         st.face = nx < px ? -1 : 1;
         ex.classList.toggle('left', st.face < 0);
       }
+      // (v2.15.3) on the stairs: the duʿā for going up or down
+      if (Math.abs(ny - py) > 300) {
+        const up = ny < py,
+          m = scr.querySelector(`.hsvg .hdua[data-h=${up ? 'stairsup' : 'stairsdown'}]`);
+        if (m) houseDua(up ? 'up' : 'down', m, true);
+      }
       ex.style.transition = ms ? `left ${ms}ms linear, top ${ms}ms linear` : 'none';
       ex.style.setProperty('--ex', nx.toFixed(1));
       ex.style.setProperty('--ey', ny.toFixed(1));
@@ -8552,12 +8598,12 @@
     if (c) c.hidden = true;
   }
   // a duʿā in its card under the bar, pointing at what was tapped (no transliteration when it's switched off)
-  function houseDua(k, el) {
+  function houseDua(k, el, noBtn) {
     const card = $app.querySelector('.hs-dua'),
       list = HOUSE_DUA[k];
     if (!card || !list) return;
     sfx.chime();
-    const btn = { out: ['hout', '🚪 Go out'], clothes: ['hbag', '👕 Get dressed'], sleep: ['hsleep', '😴 Go to sleep'], wake: ['hwake', '☀️ Wake up'] }[k],
+    const btn = !noBtn && { out: ['hout', '🚪 Go out'], clothes: ['hbag', '👕 Get dressed'], sleep: ['hsleep', '😴 Go to sleep'], wake: ['hwake', '☀️ Wake up'], up: ['hfl', '⬆️ Go up'], down: ['hfl', '⬇️ Go down'] }[k],
       go2 = btn ? `<div class="row"><button class="btn go wide" data-act="${btn[0]}">${btn[1]}</button></div>` : '';
     card.innerHTML = `<button class="hd-x" data-act="hdx" aria-label="Close">✕</button>${list.map(([h, ar, tr, en]) => `<div class="hd-one"><div class="hd-h">🤲 ${h}</div><p class="ar" dir="rtl" lang="ar">${ar}</p>${prefs.translit ? `<p class="tr">${tr}</p>` : ''}<p class="en">${en}</p></div>`).join('')}${go2}`;
     card.hidden = false;
@@ -8590,6 +8636,10 @@
       sfx.rustle();
     } else if (fx === 'tent') {
       houseTent(b);
+    } else if (k === 'patio') {
+      // (v2.15.3) the sliding glass door: it slides open, and the explorer goes out into the backyard
+      sfx.open();
+      b.classList.add('isopen');
     } else if (fx === 'eat') {
       sfx.tap();
     } else if (k === 'brush') {
@@ -8619,7 +8669,8 @@
       }
     } else sfx.tap();
     // where it is in the house (which floor): the explorer stops beside it, on the near side (the side they come from)
-    const r = b.getBoundingClientRect(),
+    // (a window or the glass door holds the wide backyard picture, clipped: measured by its frame)
+    const r = (b.querySelector('.hyimg') ? b.querySelector('rect') : b).getBoundingClientRect(),
       sr = strip.getBoundingClientRect(),
       HS = ART.HOUSE,
       k2 = v.clientHeight / HS.H,
@@ -8639,6 +8690,7 @@
       if (k === 'mushaf') return go('mushaf', { i: Math.max(0, Math.min(S.length - 1, P().at || 0)), p: 0, sel: null, ret: ret() });
       if (k === 'tree') return openTree(ret());
       if (k === 'easel') return go('easel', { ret: ret() });
+      if (k === 'patio') return houseYardTrip(ret());
     };
     if (houseAsleep()) then(); // (asleep: nobody walks)
     else houseWalkTo(to, fl, then);
@@ -8953,6 +9005,13 @@
         yardBusy = 0;
       }, reduceMotion ? 200 : 1500);
     });
+  }
+  // (v2.15.3) out of the dining room's sliding door into the backyard (Back comes back in), standing by that door
+  function houseYardTrip(ret) {
+    sfx.whoosh();
+    houseDuaHide();
+    yardSt = Object.assign(yardSt || { lvl: 0.2, hold: false }, { x: -560, face: 1 });
+    go('yard', { ret });
   }
   // in and out of the house: its door glows warm, a glow fills the screen and the other side comes up through it
   function houseTrip(into, el) {

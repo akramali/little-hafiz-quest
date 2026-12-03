@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.15.2 (2026-12-02) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.15.3 (2026-12-02) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -234,8 +234,7 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   windows on the outer walls; the foyer (the hall as it was, the stairs straight in and up), the loft (two wingback
   armchairs, table, floor lamp `data-z="9"`, the easel), plants (`data-h=plant`), cuts, roof, chimney (over the
   fireplace), lawn. The backyard (`#hyard`: sky, hills, My Tree further off, fence) is seen through every window via
-  `<use>` in `.hyp`, moved by `--yp` (set from the view's middle in `houseLabel`) so it lags the house (parallax);
-  upstairs windows see it raised (looking down). Game: `st.x` + `st.fl`; `.hs-view` scrolls both ways, a floor fills
+  (v2.15.3: a still picture, below) upstairs windows see it raised (looking down). Game: `st.x` + `st.fl`; `.hs-view` scrolls both ways, a floor fills
   the screen's height (`--hk`); the explorer placed by its feet (`--ex`, `--ey`, `--es`); `houseRoute` (along a floor;
   upstairs round the back of `HOLE`; between floors up/down `STAIRS`), `houseWalkTo(x, fl, then)` walks it segment by
   segment; ‹ › walk to the next room on the floor (`houseStop`), ⬆️/⬇️ in the bar (`hfl`) takes the stairs; a tap on
@@ -255,7 +254,19 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   **v2.15.2:** the backyard screen's back of the house drawn like the cottage (half-timbering, stone base, shingled
   roof to its ridge, chimney, a shuttered window with a flower box, the arched back door on its step with a lantern, a
   pot of lavender, gutter and downpipe, ivy); `yardScene(L, night)` night-tints its own things (lit windows and the
-  lantern in `rgb()` so `nightTint` leaves them bright). Tests: `v2150` (and `v2141`,
+  lantern in `rgb()` so `nightTint` leaves them bright).
+  **v2.15.3:** no parallax and no live drawing in the windows (it was laggy on phones): `houseYardArt(o)` draws the
+  backyard (`base` without My Tree: drawn inline behind the house; `tree`); `ART.houseYard(o)` is a band of it with My
+  Tree (`YARD_PIC`), which the game turns into one JPEG once (`houseYardPic`: SVG → canvas at 0.6, keyed by night and
+  the tree) and puts into every window's `.hyimg` (upstairs ones shifted to look down on it). The dining room has a
+  sliding glass door behind the table (`data-h=patio`, the backyard through it; tapped, `.isopen` slides its right
+  panel and the explorer goes out: `houseYardTrip`, Back comes back in); the backyard's back of the house has the same
+  door (the dining room seen through it; `yin` → `HOUSE.PATIO`). The stairs have duʿās (🤲 `stairsup` at the foot,
+  `stairsdown` at the top: Allāhu akbar going up, Subḥānallāh going down, from Jābir in al-Bukhārī), also shown (no
+  button) as the explorer climbs. The easel stands on three board legs with rubber feet and a brace. A tap on a window
+  or the glass door is measured by its frame (the wide picture inside would throw it off). The in-game notes: the
+  2.15.0–2.15.2 entries had never gone into `changelog.json` (an insert that didn't match): `v2150` now checks the
+  newest entry is this version; just updated, the notes are fetched at once (`loadChangelog` at start). Tests: `v2150` (and `v2141`,
   `v2149`, `v21412` use `at(stripX)` to place the explorer).
 - **Zooming (v2.14.13):** pinched in, everything keeps moving (children zoom in to see moving things; never pause
   them). A phone can leave parts of a moving drawing (an explorer's hair, hat: the head group moves) unpainted at the
@@ -936,7 +947,7 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
 ## Open items and ideas
 
 - **My House on a phone (v2.15.0):** check panning every way, the stairs walk, the parallax windows and the frame
-  rate (12 `<use>`s of the backyard, My Tree in each) on a real phone; and the backyard view's swipe and watering.
+  rate on a real phone (v2.15.3: the windows now one still picture, the parallax gone); and the backyard view's swipe and watering.
 - **The Hidden Garden (v2.12.0):** the user to read over the 146 simple meanings (and hooks) of its stops; the
   trail idea (scenes where gear helps, a campfire rest) is pinned for later. **Later (the user's plan): a house at the
   pavilion** at the top of the Garden that the explorer can go into (the pavilion lights up when tapped since v2.12.1).

@@ -24,17 +24,19 @@
   ok('each room a box (its drawing clipped into it), the rooms beside the foyer with a door in their side wall; 8 doors, all shut', svg.querySelectorAll('clipPath[id^=hc]').length === 9 && svg.querySelectorAll('.hdoor').length === 8 && !svg.querySelector('.hdoor.open'));
   ok('the living room: a fireplace (a fire), a sofa, a bookcase; a chimney over it', !!svg.querySelector('[data-h=fireplace] .hflame') && !!svg.querySelector('[data-h=sofa]') && !!svg.querySelector('[data-h=bookcase]') && !!svg.querySelector('.hsmoke'));
   ok('the loft: two armchairs, the easel (a child’s house drawn on it), a floor lamp; plants about the house', svg.querySelectorAll('[data-h=armchair]').length === 2 && !!svg.querySelector('[data-h=easel] .easel-def') && !!svg.querySelector('[data-h=floorlamp]') && svg.querySelectorAll('[data-h=plant]').length >= 10);
-  ok('the windows look out on the backyard (My Tree, further off)', svg.querySelectorAll('.hyp').length >= 7 && !!svg.querySelector('#hyard'), svg.querySelectorAll('.hyp').length);
-  ok('the bathroom’s door has its duʿā (and only the duʿā places marked)', !!svg.querySelector('.hdua[data-h=bathdoor]') && svg.querySelectorAll('.hdua').length === 8);
-  // 2. the backyard moves a little slower than the house as it's panned
-  const v = d.querySelector('.hs-view'), yp0 = +d.querySelector('.hscr').style.getPropertyValue('--yp');
-  v.scrollLeft += 300;
-  await wait(300);
-  const yp1 = +d.querySelector('.hscr').style.getPropertyValue('--yp');
-  ok('…panned, the backyard follows the view (most of the way): parallax', yp1 > yp0 + 100, yp0 + ' → ' + yp1);
+  await wait(1500);
+  const pics = [...svg.querySelectorAll('.hyimg')];
+  ok('the windows look out on the backyard: one still picture of it (v2.15.3: no parallax, nothing drawn live in them)', pics.length >= 7 && pics.every((p) => /^data:image\/(jpeg|svg)/.test(p.getAttribute('href') || '')) && !svg.querySelector('use[href="#hyard"], .hyp'), pics.length);
+  ok('the duʿā places marked (the bathroom door; v2.15.3: the stairs, up and down)', !!svg.querySelector('.hdua[data-h=bathdoor]') && !!svg.querySelector('.hdua[data-h=stairsup]') && !!svg.querySelector('.hdua[data-h=stairsdown]') && svg.querySelectorAll('.hdua').length === 10);
+  // 2. (v2.15.3) the stairs' duʿā: tapped, going up, with ⬆️ Go up
+  await click(svg.querySelector('.hdua[data-h=stairsup]'), 1600);
+  const card = () => d.querySelector('.hs-dua:not([hidden])');
+  ok('the stairs: the duʿā for going up (Allāhu akbar), with ⬆️ Go up', !!card() && /Going up the stairs/.test(card().textContent) && /أَكْبَرُ/.test(card().textContent) && !!card().querySelector('[data-act=hfl]'));
+  await click(card().querySelector('[data-act=hfl]'), 50);
   // 3. up the stairs: the explorer climbs (the same size), arrives in the loft; the dots are the upstairs'
-  await tap('[data-act=hfl]', 1600);
+  await wait(1550);
   const mid = feet();
+  ok('…climbing, the duʿā comes up again (no button)', !!card() && /Going up the stairs/.test(card().textContent) && !card().querySelector('[data-act=hfl]'));
   ok('⬆️: up the stairs (between the floors on the way)', mid < HS.Yg + 780 && mid > HS.Yu + 800, Math.round(mid));
   await wait(4500);
   ok('…in the loft upstairs: named, its floor’s dots, ⬇️ now', L.st().fl === 1 && /Loft/.test(title()) && d.querySelector('.hs-dots i').textContent === '🛏️' && d.querySelector('[data-act=hfl]').textContent === '⬇️' && Math.abs(feet() - (HS.Yu + 794)) < 3);
@@ -69,6 +71,24 @@
   await tap('.bar [data-act=back]', 1200);
   const ez = d.querySelector('.hsvg [data-h=easel]');
   ok('…back in the loft: the drawing on the easel', L.st().view === 'house' && L.st().fl === 1 && ez.classList.contains('drawn') && /^data:image\/png/.test(ez.querySelector('.easel-img').getAttribute('href')));
+  // 7b. (v2.15.3) the dining room's sliding glass door: it slides open and the explorer goes out into the backyard;
+  // Back: the dining room; the backyard's glass door: in, in the dining room
+  L.go('house', { x: 1470, fl: 0, face: 1 });
+  await wait(900);
+  const pat = d.querySelector('.hsvg [data-h=patio]');
+  await click(pat, 400);
+  ok('the dining room’s sliding glass door (the backyard through it) slides open', pat.classList.contains('isopen') && !!pat.querySelector('.hyimg'));
+  await wait(2500);
+  ok('…and the explorer goes out into the backyard, by its glass door', L.st().view === 'yard' && !!d.querySelector('.ysvg .ydoor'));
+  await tap('.bar [data-act=back]', 1200);
+  ok('…Back: the dining room', L.st().view === 'house' && /Dining room/.test(title()), L.st().view + ' ' + L.st().x + ' ' + L.st().fl + ' ' + (d.querySelector('.hs-ttl b') || {}).textContent);
+  L.go('yard');
+  await wait(900);
+  await tap('.ysvg .ydoor', 1200);
+  ok('the backyard’s glass door: into the dining room', L.st().view === 'house' && L.st().fl === 0 && /Dining room/.test(title()));
+  // 7c. (v2.15.3) the in-game notes have this version
+  const cl = await w.fetch('changelog.json').then((r) => r.json()), ver = (await w.fetch('sw.js').then((r) => r.text())).match(/VERSION = '([\d.]+)'/)[1];
+  ok('the changelog has this version’s notes (the "Updated to" note lists them)', cl.latest === ver && cl.versions[0].v === cl.latest && cl.versions[0].notes.length > 0, cl.versions[0].v);
   // 8. the map: the backyard behind the cottage; the tree opens My Tree, the lawn the backyard
   L.go('map');
   await wait(1500);

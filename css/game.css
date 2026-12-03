@@ -13597,9 +13597,6 @@ body.v-house #bg {
   bottom: auto;
   height: calc(280px * var(--es, 1) * var(--hk, 1));
 }
-.hsvg .hyp {
-  transform: translateX(calc(var(--yp, 0) * 1px));
-}
 .hsvg .hdoor .hd-open {
   opacity: 0;
   transition: opacity 0.28s;
@@ -13917,4 +13914,13 @@ body.v-house #bg {
   .ysvg .ydrops path {
     animation: none;
   }
+}
+
+/* ---- v2.15.3 (2026-12-02): My House: the dining room's sliding glass door (to the backyard); the windows' backyard a
+   still picture (no parallax) ---- */
+.hsvg [data-h='patio'] .hpatio-r {
+  transition: transform 0.7s ease-in-out;
+}
+.hsvg [data-h='patio'].isopen .hpatio-r {
+  transform: translateX(-144px);
 }
