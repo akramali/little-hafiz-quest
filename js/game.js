@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.15.4';
+  const VERSION = '2.15.5';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -1964,7 +1964,7 @@
     } else if (st.view === 'bedtime') {
       setTopColor('#0d1033'); // (v2.13.0: the night sky over the campfire)
       document.documentElement.style.setProperty('--pagebg', '#151a3d');
-    } else if (st.view === 'tree') {
+    } else if (st.view === 'tree' || st.view === 'yard') {
       setTopColor(night ? '#141a3f' : '#8fd0ff'); // (my tree's sky, right up under the status bar)
       document.documentElement.style.setProperty('--pagebg', night ? '#4d8456' : '#69bb59'); // (the grass, darker at night)
     } else if (st.view === 'map') {
@@ -5421,6 +5421,24 @@
         else if (p.y > 560) yardWater(Math.max(-400, Math.min(1150, p.x)), p.y, false); // (not the sky)
         break;
       }
+      case 'ybird': {
+        // (v2.15.5) a bird at the birdbath, tapped: it flies off, and comes back a little later
+        const t = b;
+        if (t.classList.contains('away')) break;
+        sfx.whoosh();
+        t.classList.remove('back');
+        t.classList.add('away');
+        setTimeout(() => {
+          t.classList.remove('away');
+          t.classList.add('back');
+          setTimeout(() => t.classList.remove('back'), 1600);
+        }, 5000 + Math.random() * 3000);
+        break;
+      }
+      case 'yswing':
+        sfx.tap();
+        yardSwing(b);
+        break;
       case 'yin':
         // (v2.15.3) in by the sliding glass door: the dining room
         sfx.whoosh();
@@ -8294,6 +8312,15 @@
     t.className = 'hs-wcan' + (st.face < 0 ? ' left' : '');
     t.innerHTML = `<svg viewBox="-30 -56 92 76" aria-hidden="true"><path d="M-22 -30 Q0 -52 22 -30" fill="none" stroke="#2b2340" stroke-width="7"/><path d="M-22 -30 Q0 -52 22 -30" fill="none" stroke="#3fae6a" stroke-width="4"/><path d="M20 -14 L52 -40" stroke="#2b2340" stroke-width="8" stroke-linecap="round"/><path d="M20 -14 L52 -40" stroke="#3fae6a" stroke-width="4.4" stroke-linecap="round"/><ellipse cx="55" cy="-43" rx="7" ry="10" transform="rotate(-50 55 -43)" fill="#ffd23f" stroke="#2b2340" stroke-width="2.4"/><rect x="-26" y="-30" width="50" height="46" rx="8" fill="#3fae6a" stroke="#2b2340" stroke-width="3"/><rect x="-22" y="-24" width="6" height="30" rx="3" fill="#fff" opacity=".35"/></svg><i></i><i></i><i></i><i></i>`;
     ex.appendChild(t);
+    // (v2.15.5) held up over the plant, however high it stands (a shelf, a dresser): its spout over the pot
+    const er = ex.getBoundingClientRect(),
+      pr = b.getBoundingClientRect(),
+      cw = er.width * 0.46,
+      ch = (cw * 76) / 92,
+      pcx = pr.left + pr.width / 2 - er.left;
+    t.style.left = (st.face < 0 ? pcx - cw * 0.08 : pcx - cw * 0.92).toFixed(1) + 'px';
+    t.style.right = 'auto';
+    t.style.top = (pr.top - er.top - ch * 0.8).toFixed(1) + 'px';
     [0, 500, 1000].forEach((ms) => setTimeout(() => sfx.splash(), ms));
     setTimeout(() => {
       t.remove();
@@ -8414,12 +8441,12 @@
       };
     im.onload = () => {
       try {
-        const k = 0.6,
+        const k = 1.25, // (v2.15.5: sharper: My Tree looked blurry through the loft's big window)
           c = document.createElement('canvas');
         c.width = Math.round(im.width * k);
         c.height = Math.round(im.height * k);
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        done(c.toDataURL('image/jpeg', 0.86));
+        done(c.toDataURL('image/jpeg', 0.84));
       } catch (e) {
         done(src); // (a browser that won't let a drawing become a picture: the drawing itself, still drawn once)
       }
@@ -8475,6 +8502,7 @@
     houseLabel();
     houseLightsShow();
     houseEasel();
+    ['touchstart', 'wheel', 'mousedown'].forEach((t) => v.addEventListener(t, () => houseFollow(false), { passive: true }));
     v.addEventListener(
       'scroll',
       () => {
@@ -8577,7 +8605,26 @@
   // the explorer walks to x on a floor (fl), facing the way they go; the view follows; the doors on the way open as
   // they go through and shut behind them; then (then)
   let houseWalkT = 0;
-  function houseWalkTo(x, fl, then) {
+  // (v2.15.5) the camera: following the explorer smoothly, frame by frame, on a walk the arrows or the stairs button
+  // started (a tap on something leaves the view where it is: the explorer walks into it); a touch on the view stops it
+  let houseFollowR = 0;
+  function houseFollow(on) {
+    cancelAnimationFrame(houseFollowR);
+    houseFollowR = 0;
+    if (!on || reduceMotion) return;
+    const tick = () => {
+      const v = $app.querySelector('.hs-view'),
+        ex = v && v.querySelector('.hs-ex');
+      if (!ex || !houseWalkT) return (houseFollowR = 0);
+      const k = v.clientHeight / ART.HOUSE.H,
+        cs = getComputedStyle(ex);
+      v.scrollLeft = parseFloat(cs.left) - v.clientWidth / 2;
+      v.scrollTop = parseFloat(cs.top) - 504 * k;
+      houseFollowR = requestAnimationFrame(tick);
+    };
+    houseFollowR = requestAnimationFrame(tick);
+  }
+  function houseWalkTo(x, fl, then, follow) {
     const scr = $app.querySelector('.hscr'),
       v = scr && scr.querySelector('.hs-view'),
       ex = scr && scr.querySelector('.hs-ex');
@@ -8651,12 +8698,13 @@
       ex.style.transition = ms ? `left ${ms}ms linear, top ${ms}ms linear` : 'none';
       ex.style.setProperty('--ex', nx.toFixed(1));
       ex.style.setProperty('--ey', ny.toFixed(1));
-      houseCam(v, k, nx, ny, reduceMotion ? 'auto' : 'smooth');
+      if (follow && reduceMotion) houseCam(v, k, nx, ny, 'auto');
       px = nx;
       py = ny;
       houseWalkT = setTimeout(step, ms + 20);
     };
     step();
+    houseFollow(!!follow);
   }
   // the arrows: on to the next room along the floor; the stairs button: up to the loft, or down to the foyer
   function houseGo(d) {
@@ -8667,14 +8715,14 @@
       s0 = houseStop(A[i]),
       j = Math.abs(st.x - s0) > 200 && (d < 0 ? st.x > s0 : st.x < s0) ? i : i + d; // (far from its middle: there first)
     if (j < 0 || j >= A.length) return;
-    houseWalkTo(houseStop(A[j]), st.fl);
+    houseWalkTo(houseStop(A[j]), st.fl, null, true);
   }
   function houseFloor() {
     sfx.tap();
     houseDuaHide();
     const HS = ART.HOUSE;
-    if (st.fl) houseWalkTo(HS.STAIRS.cx0 - 260, 0);
-    else houseWalkTo(HS.HOLE[0] - 80, 1);
+    if (st.fl) houseWalkTo(HS.STAIRS.cx0 - 260, 0, null, true);
+    else houseWalkTo(HS.HOLE[0] - 80, 1, null, true);
   }
   function houseDuaHide() {
     const c = $app.querySelector('.hs-dua');
@@ -8788,6 +8836,7 @@
       if (k === 'patio') return houseYardTrip(ret());
     };
     if (houseAsleep()) then(); // (asleep: nobody walks)
+    else if (['switch', 'bedlamp', 'desklamp', 'floorlamp'].includes(k) || fx === 'curtain') return; // (v2.15.5: switched from where you are)
     else houseWalkTo(to, fl, then);
   }
   // (v2.15.0) the loft's easel, full screen: a page to draw on with a marker, a paintbrush, a crayon, a pencil, an eraser
@@ -8984,7 +9033,7 @@
     const front = off(`${t.front}${order.filter((j) => spots[j].at != null).map((j) => treeBuddy(prof, buds[j], spots[j])).join('')}<g class="tbushfront" pointer-events="none">${hide.map((i) => ART.treeBush(i, info.size, night)).join('')}</g>${order.filter((j) => spots[j].at == null).map((j) => ({ y: spots[j].y, svg: treeBuddy(prof, buds[j], spots[j]) })).concat(t.tufts).sort((p, q) => p.y - q.y).map((e) => e.svg).join('')}`);
     const can = (cls, lvl) => `<g class="${cls}">${Y.can(lvl)}</g>`;
     return `<div class="screen yscr${night ? ' night' : ''}">${bar('🌳 Backyard', 'Tap the tap, then a plant', 'map')}
-    <div class="ys-view"><svg class="lhq-art ysvg" viewBox="${YARD_VB.join(' ')}" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg"><g class="tsvg" data-act="ywater">${off(t.back)}</g>${Y.house}${Y.tap}<g data-act="ywater">${Y.bits}</g><g class="ywet"></g><g class="ytree" data-act="ywater" data-t="tree">${off(t.tree)}</g><g class="tsvg" data-act="ywater">${front}</g>
+    <div class="ys-view"><svg class="lhq-art ysvg" viewBox="${YARD_VB.join(' ')}" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg"><g class="tsvg" data-act="ywater">${off(t.back)}${Y.sky}</g>${Y.house}${Y.tap}<g data-act="ywater">${Y.bits}</g><g class="ywet"></g><g class="ytree" data-act="ywater" data-t="tree">${off(t.tree)}</g><g class="tsvg" data-act="ywater">${front}</g>
     <g class="ycan-t${yardSt.hold ? ' gone' : ''}" transform="translate(-344 ${GY + 30}) scale(.8)">${can('', yardSt.lvl)}</g>
     <g class="yex" style="transform:translate(${yardSt.x}px,${GY + 40}px)"><g class="yexf"${yardSt.face < 0 ? ' transform="scale(-1 1)"' : ''}>${explorer({ view: 'front' }).replace('<svg ', '<svg x="-50" y="-150" width="100" height="150" ')}<g class="yhold${yardSt.hold ? '' : ' gone'}" transform="translate(34 -40) scale(.7)"><g class="ypour">${Y.can(yardSt.lvl)}</g></g></g></g>
     <g class="yfx"></g></svg></div>
@@ -9047,6 +9096,29 @@
       if (svg) svg.classList.remove('walk');
       if (then && st.view === 'yard') then();
     }, ms + 30);
+  }
+  // (v2.15.5) the swing: over to it, up onto the seat (sitting), a few swings back and forth, and off again
+  function yardSwing(sw) {
+    if (yardBusy) return;
+    yardBusy = 1;
+    yardWalk(760, 684, () => {
+      const svg = $app.querySelector('.ysvg'),
+        ex = svg.querySelector('.yex'),
+        seat = sw.querySelector('.yseat');
+      ex.classList.add('gone');
+      seat.innerHTML = explorer({ view: 'front', sit: true }).replace('<svg ', '<svg x="-44" y="46" width="88" height="132" ');
+      sw.classList.add('go');
+      sfx.whoosh();
+      const n = reduceMotion ? 0 : 3;
+      [1, 2].forEach((k) => setTimeout(() => st.view === 'yard' && sfx.whoosh(), k * 1600));
+      setTimeout(() => {
+        sw.classList.remove('go');
+        seat.innerHTML = '';
+        ex.classList.remove('gone');
+        sfx.hop();
+        yardBusy = 0;
+      }, n ? 4900 : 400);
+    });
   }
   // (an SVG group: turned by its attribute, round its own origin, the explorer's feet)
   const yardFace = (f) => (yardSt.face < 0 ? f.setAttribute('transform', 'scale(-1 1)') : f.removeAttribute('transform'));

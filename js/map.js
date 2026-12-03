@@ -397,7 +397,7 @@
       // (v2.14.1) My House: its garden past a gate above the pavilion, and the house itself (tap it to go in)
       if (cfg.home) {
         const T = homeT();
-        if (cfg.backyard) html.push(`<div class="mback" style="left:0;top:${(T - 1400).toFixed(1)}px;width:${width}px;height:1020px">${ART.backyard(L.cx, T, width, cfg.night, cfg.backyard)}</div>`); // (v2.15.0)
+        if (cfg.backyard) html.push(`<div class="mback" style="left:0;top:${(T - 1400).toFixed(1)}px;width:${width}px;height:1020px">${ART.backyard(L.cx, T, width, cfg.night, cfg.backyard, pal(0).ground[0])}</div>`); // (v2.15.0)
         html.push(`<div class="mhome" data-x="${L.cx.toFixed(1)}" data-y="${(T - 220).toFixed(1)}" style="left:0;top:${(T - 470).toFixed(1)}px;width:${width}px;height:500px" aria-hidden="true">${ART.homeYard(L.cx, T, width, cfg.night)}</div>`);
         html.push(`<button class="mhouse" data-act="house" data-x="${L.cx.toFixed(1)}" data-y="${(T - 316).toFixed(1)}" style="left:${(L.cx - 116).toFixed(1)}px;top:${(T - 532).toFixed(1)}px" aria-label="My House">${ART.cottage(cfg.night)}</button>`);
       }

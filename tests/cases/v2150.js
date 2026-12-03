@@ -58,8 +58,22 @@
   const on0 = !!d.querySelector('.hsvg .hrlit[data-z="9"].on');
   await tap('.hsvg [data-h=floorlamp]', 300);
   ok('the loft’s floor lamp switches the loft’s light', !!d.querySelector('.hsvg .hrlit[data-z="9"].on') !== on0);
+  // 6a. (v2.15.5) a light switch or a blind works from where you are (no walk); a tap on something far leaves the view
+  // where it is (the explorer walks into it)
+  L.go('house', { x: 4610, fl: 0, face: 1 });
+  await wait(900);
+  const x0 = L.st().x, sw0 = d.querySelector('.hsvg .hsw[data-z="2"]');
+  await click(sw0, 300);
+  ok('a light switch: switched at once, the explorer stays put (v2.15.5)', L.st().x === x0 && !d.querySelector('.hs-ex svg.ex.walk'));
+  const v2 = d.querySelector('.hs-view'), s0 = v2.scrollLeft;
+  L.go('house', { x: 4300, fl: 0, face: 1 });
+  await wait(900);
+  const v3 = d.querySelector('.hs-view'), s1 = v3.scrollLeft;
+  await click(d.querySelector('.hsvg [data-h=desk]'), 400);
+  ok('…a tap on something: the view stays where it is while the explorer walks over', Math.abs(v3.scrollLeft - s1) < 2, v3.scrollLeft + ' ' + s1);
+  await wait(1500);
   // 6b. (v2.15.4) a blind rolls down and up; the stove's burners; a drink of water; a seat; a plant watered
-  const bl = svg.isConnected ? d.querySelector('.hsvg [data-h=curtain][data-o=b]') : null;
+  const bl = d.querySelector('.hsvg [data-h=curtain][data-o=b]');
   await click(bl, 300);
   ok('a blind rolls down with a tap', bl.classList.contains('shut'));
   L.go('house', { x: 650, fl: 0, face: 1 });
@@ -138,9 +152,22 @@
   ok('…its lawn: the backyard, close up (My Tree’s world, the house behind, the tap)', L.st().view === 'yard' && !!d.querySelector('.ysvg .ytap') && !!d.querySelector('.ysvg .ytree') && !!d.querySelector('.ysvg [data-act=yin]'));
   ok('…My Tree’s own sky, hills and buddies; no fences; the dining room and the play corner through the glass (v2.15.4)', !!d.querySelector('.ysvg .tsun') && !!d.querySelector('.ysvg .tfar') && !d.querySelector('.ysvg [data-act=tbud]') && !!d.querySelector('.ysvg .ydoor .hsvg [data-h=table]') && !d.querySelector('.ysvg .ydoor [data-h=patio]'));
   ok('…the birdbath’s birds drink and flutter off', getComputedStyle(d.querySelector('.ysvg .ybb-head')).animationName === 'ybbDrink' && getComputedStyle(d.querySelector('.ysvg .ybb-b2')).animationName === 'ybbFly');
+  const bd = d.querySelector('.ysvg [data-act=ybird]');
+  await click(bd, 300);
+  ok('…a bird tapped flies off (and comes back later, v2.15.5)', bd.classList.contains('away'));
+  ok('…the sky all across: clouds, birds; butterflies flapping; shrubs; no fences', d.querySelectorAll('.ysvg .ycloud').length >= 5 && !!d.querySelector('.ysvg .ybirdfly') && d.querySelectorAll('.ysvg .ybf').length >= 4 && !d.querySelector('.ysvg .yfence'));
+  await click(d.querySelector('.ysvg [data-act=yswing]'), 200);
+  let swung = false;
+  for (let t = 0; t < 50 && !swung; t++) (await wait(100), (swung = !!d.querySelector('.ysvg .yswing.go .yseat svg.ex-sit')));
+  ok('the swing: the explorer walks over, sits on it and swings (v2.15.5)', swung && !!d.querySelector('.ysvg .yex.gone'));
+  for (let t = 0; t < 90 && d.querySelector('.ysvg .yex.gone'); t++) await wait(100);
+  await wait(300);
+  ok('…and hops off again', !d.querySelector('.ysvg .yex.gone') && !d.querySelector('.ysvg .yswing.go'));
   // 9. watering: the tap fills the can; a flower watered
-  await tap('.ysvg [data-act=ytap]', 2600);
+  await tap('.ysvg [data-act=ytap]', 300);
   const lvl = () => +d.querySelector('.ysvg .yhold .ywl').style.getPropertyValue('--l');
+  for (let t = 0; t < 80 && (lvl() !== 1 || d.querySelector('.ysvg .yhold.gone')); t++) await wait(100);
+  await wait(300);
   ok('the tap: the water runs, the can fills, the explorer takes it', lvl() === 1 && !d.querySelector('.ysvg .yhold.gone') && !!d.querySelector('.ysvg .ycan-t.gone'));
   const ys = d.querySelector('.ysvg'), yr = ys.getBoundingClientRect(), M = ys.getScreenCTM(), pt = new w.DOMPoint(250, 640).matrixTransform(M);
   await click(d.querySelector('.ysvg [data-act=ywater]'), 1400, { clientX: pt.x, clientY: pt.y });

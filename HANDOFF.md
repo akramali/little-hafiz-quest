@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.15.4 (2026-12-03) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.15.5 (2026-12-03) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -283,7 +283,21 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   back of the house shows the dining room and the play corner as drawn in the house (`ART.houseParts()`, the rooms of
   the last `house()`, parsed by the HTML parser: the drawings have repeated attributes XML refuses); the bench, the
   birdbath (`ybath2`: ripples, a bird dipping to drink, another fluttering off and back), stepping stones, the tap;
-  wet earth an uneven patch with drops round it. Sky taps don't water. Tests: `v2150` (and `v2141`,
+  wet earth an uneven patch with drops round it. Sky taps don't water.
+  **v2.15.5:** the map's backyard has no fences: grass all across (`mbgrass`: from the hills' colour, a dark blue by
+  night, down into the map's own ground, `backyard(..., gcol)` = `pal(0).ground[0]`), more shrubs and flowers
+  (`yshrub`, `yflowers`), a small swing. The backyard screen: its svg the shape of `YARD_VB` (CSS `aspect-ratio`
+  1960/900: a wider box had left sky strips at both ends and put the explorer off to the right); the status bar as My
+  Tree's (`blendBars`); a sky all across (`ySky`: clouds, birds, stars); butterflies with flapping wings (`.ybf`);
+  shrubs and flowers; the house set down 40 onto the ground; a swing (`yswing`, `data-act=yswing` → `yardSwing`: the
+  explorer sits on its seat, `.go` swings it three times, then hops off); the birdbath's birds fly off when tapped
+  (`ybird`: `.away`, back 5–8 s later). My House: the windows' picture at 1.25 (was 0.6: blurry through the loft
+  window); the loft's shelf drawn with the house's helpers (books to tap, a plant); the stove's flames flicker in
+  place (they had no `transform-box`); the watering can held over the plant wherever it stands; the hall's drawing
+  moved clear of the foyer's side wall (`XF[0]`, `hc0`: the plant by the front door was cut off); blinds tappable over
+  the whole window; switches, lamps, curtains and blinds work from where you are (no walk); the camera: a tap on
+  something leaves the view where it is, the arrows and ⬆️/⬇️ follow the explorer smoothly frame by frame
+  (`houseFollow`, stopped by a touch on the view). Tests: `v2150` (and `v2141`,
   `v2149`, `v21412` use `at(stripX)` to place the explorer).
 - **Zooming (v2.14.13):** pinched in, everything keeps moving (children zoom in to see moving things; never pause
   them). A phone can leave parts of a moving drawing (an explorer's hair, hat: the head group moves) unpainted at the
