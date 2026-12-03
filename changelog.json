@@ -1,7 +1,10 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.15.6",
+ "latest": "2.15.7",
  "versions": [
+  { "v": "2.15.7", "notes": [
+   "My House: the clock shows the real time"
+  ] },
   { "v": "2.15.6", "notes": [
    "My House: take a bath; blinds on the glass door",
    "Backyard: walk anywhere, sit on the bench, ride the swing",

@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.15.6 (2026-12-03) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.15.7 (2026-12-03) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -309,7 +309,10 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   sūrah flower, a shrub, a bush, the tree) waters it; the bench and the swing to sit on (`yardSit`; a tap anywhere gets
   up; the swing goes on till then); the can put down (tap the explorer) and picked up again (tap it); the rabbits and
   squirrels smaller, on the grass behind things (`.yruns`), right across. The map: the running animals edge to edge
-  behind things; shrubs' flowers all round. Tests: `v2150` (and `v2141`,
+  behind things; shrubs' flowers all round.
+  **v2.15.7:** the hall's clock tells the real time: hour, minute and (red) second hands (`.hclk-h/-m/-s`, rotated about
+  the face's middle by attribute), set from the phone's clock by `houseClock()` every second while in the house (the
+  tap still spins them, `.hhand`). Tests: `v2150` (and `v2141`,
   `v2149`, `v21412` use `at(stripX)` to place the explorer).
 - **Zooming (v2.14.13):** pinched in, everything keeps moving (children zoom in to see moving things; never pause
   them). A phone can leave parts of a moving drawing (an explorer's hair, hat: the head group moves) unpainted at the

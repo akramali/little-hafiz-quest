@@ -5537,7 +5537,8 @@
 
 
     sec(0);
-    // 0 · the hall: the front door (going out), the mat (coming in), the Bismillāh frame, a clock; the explorer's
+    // 0 · the hall: the front door (going out), the mat (coming in), the Bismillāh frame, a clock (v2.15.7: the real
+    // time, set by the game: houseClock); the explorer's
     // newest sticks in a stand and bags on hooks; a shoe bench; a plant
     const DX = 250,
       DT0 = FL - 462;
@@ -5549,7 +5550,7 @@
       ${Pa(`M${DX - 136} ${FL} H${DX + 136} L${DX + 146} ${FL + 12} H${DX - 146}Z`, '#c9b79a')}${hx('mat', `${Pa(`M${DX - 100} ${FL + 22} H${DX + 100} L${DX + 112} ${FL + 44} H${DX - 112}Z`, '#3fae6a')}${Ln(`M${DX - 92} ${FL + 33} H${DX + 92}`, '#2f8a4c', 2, ' stroke-dasharray="6 4"')}${[...Array(16).keys()].map((k) => Ln(`M${DX - 104 + k * 14} ${FL + 44} v5`, '#2f8a4c', 1.6)).join('')}`, 'squish')}
       ${duaMark('door', DX + 112, DT0 - 2)}${duaMark('mat', DX, FL + 33)}${lswitch(DX + 168, FB - 250)}
       ${frame('frame', 560, 250, 220, 124, Tx(670, 326, 'بِسْمِ اللَّهِ', 32, ' font-family="Amiri Quran, serif" fill="#2a7a4e"'))}
-      ${hx('clock', `${Ci(470, 300, 40, '#a8703f')}${Ln('M438 276 Q470 252 502 276', '#c98d4e', 3)}${Ci(470, 300, 31, '#fffaf0', ' stroke-width="2"')}${[...Array(12).keys()].map((k) => `<circle cx="${n(470 + 25 * Math.sin((k * Math.PI) / 6))}" cy="${n(300 - 25 * Math.cos((k * Math.PI) / 6))}" r="${k % 3 ? 1.4 : 2.6}" fill="${INK}"/>`).join('')}<g class="hhand"><rect x="452" y="282" width="36" height="36" fill="none" stroke="none"/>${Ln('M470 300V277', INK, 3.4)}</g>${Ln('M470 300L486 308', INK, 3.4)}<circle cx="470" cy="300" r="3.4" fill="#e0b84a"/><path d="M450 284 Q458 276 468 274" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`, 'clock')}
+      ${hx('clock', `${Ci(470, 300, 40, '#a8703f')}${Ln('M438 276 Q470 252 502 276', '#c98d4e', 3)}${Ci(470, 300, 31, '#fffaf0', ' stroke-width="2"')}${[...Array(12).keys()].map((k) => `<circle cx="${n(470 + 25 * Math.sin((k * Math.PI) / 6))}" cy="${n(300 - 25 * Math.cos((k * Math.PI) / 6))}" r="${k % 3 ? 1.4 : 2.6}" fill="${INK}"/>`).join('')}<g class="hhand"><rect x="440" y="270" width="60" height="60" fill="none" stroke="none"/><g class="hclk-h">${Ln('M470 302V284', INK, 4)}</g><g class="hclk-m">${Ln('M470 303V275', INK, 3)}</g><g class="hclk-s">${Ln('M470 306V274', '#ef4b4b', 1.4)}</g></g><circle cx="470" cy="300" r="3.4" fill="#e0b84a"/><path d="M450 284 Q458 276 468 274" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`, 'clock')}
       ${pendant(470, 210)}`;
     // the stick stand (the newest sticks, standing in it) and the hooks (the newest bags; a coat on a spare one)
     const sticks = (o.sticks || []).slice(0, 4),

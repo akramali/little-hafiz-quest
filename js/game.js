@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.15.6';
+  const VERSION = '2.15.7';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8517,6 +8517,25 @@
     const IN = ART.HOUSE.IN; // (the view is the inside only: from IN.x, IN.y)
     v.scrollTo({ left: Math.max(0, (x - IN.x) * k - v.clientWidth / 2), top: Math.max(0, (y - 784 - IN.y) * k), behavior });
   }
+  // (v2.15.7) the hall's clock tells the real time: its hands set from the phone's clock, the second hand ticking
+  let houseClockT = 0;
+  function houseClock() {
+    clearInterval(houseClockT);
+    const set = () => {
+      const c = $app.querySelector('.hsvg [data-h=clock]');
+      if (!c || st.view !== 'house') return clearInterval(houseClockT);
+      const d = new Date(),
+        sec = d.getSeconds(),
+        min = d.getMinutes() + sec / 60,
+        hr = (d.getHours() % 12) + min / 60,
+        turn = (sel, a) => c.querySelector(sel).setAttribute('transform', `rotate(${a.toFixed(1)} 470 300)`);
+      turn('.hclk-h', hr * 30);
+      turn('.hclk-m', min * 6);
+      turn('.hclk-s', sec * 6);
+    };
+    set();
+    houseClockT = setInterval(set, 1000);
+  }
   function houseMount() {
     const v = $app.querySelector('.hs-view');
     if (!v) return;
@@ -8528,6 +8547,7 @@
     houseLabel();
     houseLightsShow();
     houseEasel();
+    houseClock();
     const pb = $app.querySelector('.hsvg [data-h=curtain][data-w=patio]');
     if (pb) pb.classList.toggle('shut', patioShut);
     ['touchstart', 'wheel', 'mousedown'].forEach((t) => v.addEventListener(t, () => houseFollow(false), { passive: true }));
