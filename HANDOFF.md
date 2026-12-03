@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.15.5 (2026-12-03) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.15.6 (2026-12-03) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -297,7 +297,19 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   moved clear of the foyer's side wall (`XF[0]`, `hc0`: the plant by the front door was cut off); blinds tappable over
   the whole window; switches, lamps, curtains and blinds work from where you are (no walk); the camera: a tap on
   something leaves the view where it is, the arrows and ⬆️/⬇️ follow the explorer smoothly frame by frame
-  (`houseFollow`, stopped by a touch on the view). Tests: `v2150` (and `v2141`,
+  (`houseFollow`, stopped by a touch on the view).
+  **v2.15.6:** My House: the lights all on to start with and kept as switched while the game is open (going out and
+  back in no longer resets them; `houseLit`); they switch at once (no opacity fade: a phone blinked white redrawing the
+  big drawing frame by frame); blinds include their valance (a big target); the side walls' floors without an outline
+  (an odd line down the corners); every pot plant the house's detailed `plant()` (no stroke-only leaves); a slatted
+  blind on the glass door (`data-w=patio`, `patioShut` shared with the backyard's `.yblind`); the shower curtain in
+  front of the tub, and a bath (`houseBath`: the curtain drawn, splashing, out again with drips, ✨). Asleep: the
+  backyard shows nobody and nothing to do; coming in by the glass door shows the dining room (`st.look`), they still in
+  bed; a sūrah (or Read) wakes them (`go`). The backyard (`yardAct`): a tap on the grass walks there, on a plant (a
+  sūrah flower, a shrub, a bush, the tree) waters it; the bench and the swing to sit on (`yardSit`; a tap anywhere gets
+  up; the swing goes on till then); the can put down (tap the explorer) and picked up again (tap it); the rabbits and
+  squirrels smaller, on the grass behind things (`.yruns`), right across. The map: the running animals edge to edge
+  behind things; shrubs' flowers all round. Tests: `v2150` (and `v2141`,
   `v2149`, `v21412` use `at(stripX)` to place the explorer).
 - **Zooming (v2.14.13):** pinched in, everything keeps moving (children zoom in to see moving things; never pause
   them). A phone can leave parts of a moving drawing (an explorer's hair, hat: the head group moves) unpainted at the

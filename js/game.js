@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.15.5';
+  const VERSION = '2.15.6';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -1909,6 +1909,8 @@
   let arriving = ''; // the screen just left, while the new one is drawn
   let mapCtl = null;
   function go(view, params = {}) {
+    // (v2.15.6) asleep in My House, a sūrah opened (or Read): up and off to it (back to bed after, if they like)
+    if (['surah', 'learn', 'words', 'path', 'order', 'mushaf', 'elder'].includes(view) && houseAsleep()) houseSleep(false);
     // (v2.12.0) a stop's page or game: the map behind it is its own (the Garden's, or Juz ʿAmma's)
     if (params.i != null && S[params.i] && ['surah', 'learn', 'words', 'path', 'order', 'mushaf', 'done'].includes(view)) inGarden = !!S[params.i].garden;
     if (view === 'map' && ['surah', 'done', 'learn', 'words', 'path', 'order', 'mushaf'].includes(st.view)) setTimeout(maybeElder, 1400);
@@ -5408,19 +5410,23 @@
         spot = 'home';
         go('yard');
         break;
+      case 'ywater':
       case 'ytap':
-        sfx.tap();
-        yardFill();
+      case 'yswing':
+      case 'ybench':
+      case 'ycan':
+        yardAct(act, b, e);
         break;
-      case 'ywater': {
-        const svg = b.closest('.ysvg'),
-          p = svg && new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-        if (!p) break;
-        sfx.tap();
-        if (b.dataset.t === 'tree') yardWater(200, 606, true);
-        else if (p.y > 560) yardWater(Math.max(-400, Math.min(1150, p.x)), p.y, false); // (not the sky)
+      case 'yblind':
+        // (v2.15.6) the glass door's blind, from outside (the same blind as inside)
+        if (yardSeat) {
+          yardStand();
+          break;
+        }
+        sfx.rustle();
+        patioShut = !patioShut;
+        b.classList.toggle('shut', patioShut);
         break;
-      }
       case 'ybird': {
         // (v2.15.5) a bird at the birdbath, tapped: it flies off, and comes back a little later
         const t = b;
@@ -5435,15 +5441,10 @@
         }, 5000 + Math.random() * 3000);
         break;
       }
-      case 'yswing':
-        sfx.tap();
-        yardSwing(b);
-        break;
       case 'yin':
         // (v2.15.3) in by the sliding glass door: the dining room
         sfx.whoosh();
-        houseLights = null;
-        go('house', { x: ART.HOUSE.PATIO, fl: 0, face: -1 });
+        go('house', { x: ART.HOUSE.PATIO, fl: 0, face: -1, look: 1 }); // (asleep: the view in the dining room, they in bed)
         break;
       case 'eztool':
       case 'ezcol': {
@@ -8288,6 +8289,31 @@
     sfx.boop();
     houseYum('😊');
   }
+  // (v2.15.6) a bath: the shower curtain drawn across, splashing behind it; it opens again: the explorer back out (the
+  // same clothes), a few drops dripping off and drying, sparkling clean
+  function houseBath() {
+    const ex = $app.querySelector('.hs-ex'),
+      cu = $app.querySelector('.hsvg [data-h=curtain][data-w=shower]');
+    if (!ex || !cu || houseAsleep() || ex.classList.contains('bathing')) return;
+    cu.classList.add('tog', 'shut');
+    sfx.rustle();
+    ex.classList.add('bathing');
+    [400, 1000, 1600, 2200].forEach((ms) => setTimeout(() => st.view === 'house' && sfx.splash(), ms));
+    setTimeout(() => {
+      cu.classList.remove('shut');
+      sfx.rustle();
+      ex.classList.remove('bathing');
+      const dr = document.createElement('div');
+      dr.className = 'hs-drips';
+      dr.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
+      ex.appendChild(dr);
+      setTimeout(() => {
+        dr.remove();
+        sfx.chime();
+        houseYum('✨');
+      }, reduceMotion ? 200 : 1600);
+    }, reduceMotion ? 600 : 2800);
+  }
   // (v2.15.4) playing with a toy: a happy jump or two, the toy goes again
   function housePlay(b) {
     const ex = $app.querySelector('.hs-ex');
@@ -8381,7 +8407,7 @@
   }
   // (v2.14.8) the lights, room by room: each room's switch (on at night, off by day, until switched; only while in the house)
   let houseLights = null;
-  const houseLit = (z) => (houseLights ? houseLights[z] : isNight());
+  const houseLit = (z) => (houseLights ? houseLights[z] : true); // (v2.15.6: all on to start with; as switched while the game is open)
   function houseLightsShow() {
     const scr = $app.querySelector('.hscr');
     if (!scr) return;
@@ -8495,13 +8521,15 @@
     const v = $app.querySelector('.hs-view');
     if (!v) return;
     const k = houseScale();
-    if (houseAsleep()) {
+    if (houseAsleep() && !st.look) {
       const b = houseBedAt();
       houseCam(v, k, b.side, houseFeet(1), 'auto');
     } else houseCam(v, k, st.x, houseFeet(st.fl), 'auto');
     houseLabel();
     houseLightsShow();
     houseEasel();
+    const pb = $app.querySelector('.hsvg [data-h=curtain][data-w=patio]');
+    if (pb) pb.classList.toggle('shut', patioShut);
     ['touchstart', 'wheel', 'mousedown'].forEach((t) => v.addEventListener(t, () => houseFollow(false), { passive: true }));
     v.addEventListener(
       'scroll',
@@ -8764,6 +8792,7 @@
       // (v2.14.12) curtains: drawn across, or open again (both of a window's together)
       const shut = !b.classList.contains('shut');
       $app.querySelectorAll(`.hsvg [data-h=curtain][data-w="${b.dataset.w}"]`).forEach((c) => (c.classList.add('tog'), c.classList.toggle('shut', shut)));
+      if (b.dataset.w === 'patio') patioShut = shut; // (v2.15.6: the glass door's blind, the same seen from the backyard)
       sfx.rustle();
     } else if (fx === 'tent') {
       houseTent(b);
@@ -8823,6 +8852,7 @@
       if (fx === 'eat') return houseEat(b);
       if (fx === 'drink') return houseEat(b, '💧'); // (v2.15.4: a drink of water)
       if (k === 'plant') return houseWaterPlant(b);
+      if (k === 'tub') return houseBath();
       if (seat) return houseSit(b);
       if (k === 'ride' || k === 'toy') return housePlay(b);
       if (k === 'brush') return houseBrush(b);
@@ -9024,6 +9054,8 @@
       Y = ART.yardScene(null, night, yardRooms(night)),
       GY = Y.GY;
     if (!yardSt) yardSt = { x: -300, face: 1, lvl: 0.2, hold: false };
+    const asleep = houseAsleep(); // (asleep in bed: nobody out here, nothing to do)
+    yardSeat = null;
     // My Tree's own world, as in My Tree: its sky, far hills, ground and sūrah flowers; the tree; its buddies (some in
     // the bushes), its tufts of grass
     const buds = pickBuds(prof),
@@ -9032,10 +9064,10 @@
       hide = [...new Set(spots.filter((sp) => sp.at != null).map((sp) => sp.at))];
     const front = off(`${t.front}${order.filter((j) => spots[j].at != null).map((j) => treeBuddy(prof, buds[j], spots[j])).join('')}<g class="tbushfront" pointer-events="none">${hide.map((i) => ART.treeBush(i, info.size, night)).join('')}</g>${order.filter((j) => spots[j].at == null).map((j) => ({ y: spots[j].y, svg: treeBuddy(prof, buds[j], spots[j]) })).concat(t.tufts).sort((p, q) => p.y - q.y).map((e) => e.svg).join('')}`);
     const can = (cls, lvl) => `<g class="${cls}">${Y.can(lvl)}</g>`;
-    return `<div class="screen yscr${night ? ' night' : ''}">${bar('🌳 Backyard', 'Tap the tap, then a plant', 'map')}
-    <div class="ys-view"><svg class="lhq-art ysvg" viewBox="${YARD_VB.join(' ')}" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg"><g class="tsvg" data-act="ywater">${off(t.back)}${Y.sky}</g>${Y.house}${Y.tap}<g data-act="ywater">${Y.bits}</g><g class="ywet"></g><g class="ytree" data-act="ywater" data-t="tree">${off(t.tree)}</g><g class="tsvg" data-act="ywater">${front}</g>
-    <g class="ycan-t${yardSt.hold ? ' gone' : ''}" transform="translate(-344 ${GY + 30}) scale(.8)">${can('', yardSt.lvl)}</g>
-    <g class="yex" style="transform:translate(${yardSt.x}px,${GY + 40}px)"><g class="yexf"${yardSt.face < 0 ? ' transform="scale(-1 1)"' : ''}>${explorer({ view: 'front' }).replace('<svg ', '<svg x="-50" y="-150" width="100" height="150" ')}<g class="yhold${yardSt.hold ? '' : ' gone'}" transform="translate(34 -40) scale(.7)"><g class="ypour">${Y.can(yardSt.lvl)}</g></g></g></g>
+    return `<div class="screen yscr${night ? ' night' : ''}">${bar('🌳 Backyard', asleep ? 'Asleep in bed 😴' : 'Tap the tap, then a plant', 'map')}
+    <div class="ys-view"><svg class="lhq-art ysvg" viewBox="${YARD_VB.join(' ')}" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg"><g class="tsvg" data-act="ywater">${off(t.back)}${Y.sky}</g><g class="yruns"></g>${Y.house.replace('class="yblind"', `class="yblind${patioShut ? ' shut' : ''}"`)}${Y.tap}<g data-act="ywater">${Y.bits}</g><g class="ywet"></g><g class="ytree" data-act="ywater" data-t="tree">${off(t.tree)}</g><g class="tsvg" data-act="ywater">${front}</g>
+    <g class="ycan-t${yardSt.hold || asleep ? ' gone' : ''}" data-act="ycan" transform="${yardCanAt(GY)}">${can('', yardSt.lvl)}</g>
+    <g class="yex${asleep ? ' gone' : ''}" data-act="ycan" style="transform:translate(${yardSt.x}px,${yardSt.y || GY + 40}px)"><g class="yexf"${yardSt.face < 0 ? ' transform="scale(-1 1)"' : ''}>${explorer({ view: 'front' }).replace('<svg ', '<svg x="-50" y="-150" width="100" height="150" ')}<g class="yhold${yardSt.hold ? '' : ' gone'}" transform="translate(34 -40) scale(.7)"><g class="ypour">${Y.can(yardSt.lvl)}</g></g></g></g>
     <g class="yfx"></g></svg></div>
   </div>`;
   };
@@ -9058,13 +9090,13 @@
   }
   // a rabbit or a squirrel runs across the lawn (hopping), from one side to the other
   function yardCritter() {
-    const fx = $app.querySelector('.ysvg .yfx');
+    const fx = $app.querySelector('.ysvg .yruns'); // (on the grass, behind the bench, the swing, the tree)
     if (!fx || reduceMotion) return;
     const r = Math.random() < 0.5,
       ltr = Math.random() < 0.5,
       k = r ? 'meadow-rabbit' : 'forest-squirrel',
-      y = 640 + 60 + Math.round(Math.random() * 120),
-      sz = r ? 110 : 96,
+      y = 618 + Math.round(Math.random() * 50),
+      sz = r ? 60 : 52,
       g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.setAttribute('class', 'yrun' + (ltr ? '' : ' rtl'));
     g.style.setProperty('--y', y + 'px');
@@ -9089,6 +9121,7 @@
     ex.style.transition = `transform ${ms}ms linear`;
     ex.style.transform = `translate(${x}px,${y}px)`;
     yardSt.x = x;
+    yardSt.y = y;
     const v = $app.querySelector('.ys-view'),
       w = (v.clientHeight * YARD_VB[2]) / YARD_VB[3];
     v.scrollTo({ left: Math.max(0, ((x - YARD_VB[0]) / YARD_VB[2]) * w - v.clientWidth / 2), behavior: reduceMotion ? 'auto' : 'smooth' });
@@ -9097,28 +9130,95 @@
       if (then && st.view === 'yard') then();
     }, ms + 30);
   }
-  // (v2.15.5) the swing: over to it, up onto the seat (sitting), a few swings back and forth, and off again
-  function yardSwing(sw) {
+  // (v2.15.6) what's tapped in the backyard: asleep, nothing; sitting (the bench, the swing), they get up; the tap fills
+  // the can; a plant (a flower, a shrub, a bush, the tree) is watered; anywhere else on the grass they walk there; the
+  // explorer holding the can puts it down, the can on the grass is picked up
+  let yardSeat = null,
+    patioShut = false;
+  const yardClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const yardCanAt = (GY) => (yardSt.canX == null ? `translate(-344 ${GY + 30}) scale(.8)` : `translate(${yardSt.canX} ${yardSt.canY}) scale(.8)`);
+  function yardAct(act, b, e) {
+    if (houseAsleep()) return;
+    if (yardSeat) return yardStand();
     if (yardBusy) return;
-    yardBusy = 1;
-    yardWalk(760, 684, () => {
-      const svg = $app.querySelector('.ysvg'),
-        ex = svg.querySelector('.yex'),
-        seat = sw.querySelector('.yseat');
-      ex.classList.add('gone');
-      seat.innerHTML = explorer({ view: 'front', sit: true }).replace('<svg ', '<svg x="-44" y="46" width="88" height="132" ');
-      sw.classList.add('go');
-      sfx.whoosh();
-      const n = reduceMotion ? 0 : 3;
-      [1, 2].forEach((k) => setTimeout(() => st.view === 'yard' && sfx.whoosh(), k * 1600));
-      setTimeout(() => {
-        sw.classList.remove('go');
-        seat.innerHTML = '';
-        ex.classList.remove('gone');
-        sfx.hop();
-        yardBusy = 0;
-      }, n ? 4900 : 400);
+    sfx.tap();
+    if (act === 'ytap') return yardFill();
+    if (act === 'yswing' || act === 'ybench') return yardSit(act === 'yswing' ? 'swing' : 'bench', b);
+    if (act === 'ycan') return yardCan(b);
+    const svg = b.closest('.ysvg'),
+      p = svg && new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    if (!p) return;
+    if (b.dataset.t === 'tree') return yardWater(200, 606, true);
+    if (p.y < 560) return; // (the sky)
+    const size = treeInfo(P()).size,
+      bush = ART.treeBushes(size).some((bb) => bb.w && Math.abs(p.x - bb.x) < bb.w / 2 && p.y > bb.top - 4 && p.y < 616);
+    if (e.target.closest('.tmflower, .yplant, .tbushfront') || bush) return yardWater(yardClamp(p.x, -400, 1150), p.y, false);
+    yardWalk(yardClamp(p.x, -560, 1150), yardClamp(p.y + 30, 656, 692));
+  }
+  // the can: put down where they stand (if they hold it), or picked up where it lies
+  function yardCan(b) {
+    const svg = $app.querySelector('.ysvg');
+    if (b.classList.contains('yex')) {
+      if (!yardSt.hold) return;
+      yardSt.hold = false;
+      yardSt.canX = yardSt.x + (yardSt.face < 0 ? -46 : 46);
+      yardSt.canY = (yardSt.y || 680) - 12;
+      svg.querySelector('.yhold').classList.add('gone');
+      const c = svg.querySelector('.ycan-t');
+      c.setAttribute('transform', yardCanAt(640));
+      c.classList.remove('gone');
+      sfx.boop();
+      return;
+    }
+    if (yardSt.hold) return;
+    const cx = yardSt.canX == null ? -344 : yardSt.canX;
+    yardWalk(cx + (yardSt.x < cx ? -46 : 46), yardSt.canY != null ? yardSt.canY + 12 : 680, () => {
+      yardSt.hold = true;
+      svg.querySelector('.ycan-t').classList.add('gone');
+      svg.querySelector('.yhold').classList.remove('gone');
+      sfx.chime();
     });
+  }
+  // sitting down: on the swing (it swings until a tap), or on the bench
+  function yardSit(kind, el) {
+    yardBusy = 1;
+    const at = kind === 'swing' ? [760, 684] : [560, 684];
+    yardWalk(at[0], at[1], () => {
+      const svg = $app.querySelector('.ysvg'),
+        ex = svg.querySelector('.yex');
+      yardBusy = 0;
+      yardSeat = { kind, el };
+      if (kind === 'swing') {
+        ex.classList.add('gone');
+        el.querySelector('.yseat').innerHTML = explorer({ view: 'front', sit: true }).replace('<svg ', '<svg x="-44" y="46" width="88" height="132" ');
+        el.classList.add('go');
+        sfx.whoosh();
+      } else {
+        const sv = ex.querySelector('svg.ex');
+        ex.style.transition = reduceMotion ? 'none' : 'transform .3s ease-out';
+        ex.style.transform = 'translate(560px,660px)';
+        sv.outerHTML = explorer({ view: 'front', sit: true }).replace('<svg ', '<svg x="-50" y="-150" width="100" height="150" ');
+        sfx.boop();
+      }
+    });
+  }
+  function yardStand() {
+    const svg = $app.querySelector('.ysvg'),
+      ex = svg && svg.querySelector('.yex'),
+      sat = yardSeat;
+    yardSeat = null;
+    if (!ex || !sat) return;
+    sfx.hop();
+    if (sat.kind === 'swing') {
+      sat.el.classList.remove('go');
+      sat.el.querySelector('.yseat').innerHTML = '';
+      ex.classList.remove('gone');
+    } else {
+      ex.querySelector('svg.ex').outerHTML = explorer({ view: 'front' }).replace('<svg ', '<svg x="-50" y="-150" width="100" height="150" ');
+      ex.style.transform = 'translate(560px,684px)';
+    }
+    yardSt.x = sat.kind === 'swing' ? 760 : 560;
+    yardSt.y = 684;
   }
   // (an SVG group: turned by its attribute, round its own origin, the explorer's feet)
   const yardFace = (f) => (yardSt.face < 0 ? f.setAttribute('transform', 'scale(-1 1)') : f.removeAttribute('transform'));
@@ -9132,9 +9232,11 @@
     yardBusy = 1;
     const svg = $app.querySelector('.ysvg'),
       put = () => {
-        // (put down under the tap first, if they have it)
+        // (put down under the tap first, if they have it; or fetched from where it was left)
         yardSt.hold = false;
+        yardSt.canX = yardSt.canY = null;
         svg.querySelector('.yhold').classList.add('gone');
+        svg.querySelector('.ycan-t').setAttribute('transform', yardCanAt(640));
         svg.querySelector('.ycan-t').classList.remove('gone');
         sfx.splash();
         svg.querySelector('.ytap').classList.add('on');
@@ -9236,7 +9338,6 @@
     sfx.whoosh();
     houseDuaHide();
     const swap = () => {
-      houseLights = null;
       if (into) go('house', { x: ART.HOUSE.ENTRY.x, fl: 0, face: 1, enter: true });
       else {
         spot = 'home';

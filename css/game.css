@@ -13754,20 +13754,11 @@ body.v-house #bg {
 }
 @keyframes mbRun {
   0%,
-  72% {
+  70% {
     transform: translateX(0);
-    opacity: 0;
-  }
-  74% {
-    opacity: 1;
-  }
-  97% {
-    transform: translateX(var(--run));
-    opacity: 1;
   }
   100% {
     transform: translateX(var(--run));
-    opacity: 0;
   }
 }
 .mback .mb-hop,
@@ -13893,18 +13884,18 @@ body.v-house #bg {
 }
 @keyframes yRun {
   from {
-    transform: translate(-520px, var(--y));
+    transform: translate(-860px, var(--y));
   }
   to {
-    transform: translate(1420px, var(--y));
+    transform: translate(1260px, var(--y));
   }
 }
 @keyframes yRunL {
   from {
-    transform: translate(1420px, var(--y));
+    transform: translate(1260px, var(--y));
   }
   to {
-    transform: translate(-520px, var(--y));
+    transform: translate(-860px, var(--y));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -14240,7 +14231,7 @@ body.v-house #bg {
   transform-origin: 50% 0%;
 }
 .ysvg .yswing.go .yswing-s {
-  animation: ySwing 1.6s ease-in-out 3 alternate both;
+  animation: ySwing 1.6s ease-in-out infinite alternate both;
 }
 @keyframes ySwing {
   from {
@@ -14287,4 +14278,66 @@ body.v-house #bg {
   .ysvg .yswing.go .yswing-s {
     animation: none;
   }
+}
+
+/* ---- v2.15.6 (2026-12-03): My House: the lights switch at once (no fade: a phone redrew the big drawing frame by
+   frame, blinking); a bath; the glass door's blind from the backyard ---- */
+.hsvg .hrdark,
+.hsvg .hrlit {
+  transition: none;
+}
+.hscr .hs-ex.bathing {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.hs-drips {
+  position: absolute;
+  inset: 10% 20% 30%;
+  pointer-events: none;
+}
+.hs-drips i {
+  position: absolute;
+  width: 7%;
+  aspect-ratio: 0.7;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: #7fd8ff;
+  border: 1px solid #3d7be0;
+  animation: hsDrip 1.5s ease-in forwards;
+}
+.hs-drips i:nth-child(1) {
+  left: 20%;
+  top: 8%;
+}
+.hs-drips i:nth-child(2) {
+  left: 70%;
+  top: 14%;
+  animation-delay: 0.2s;
+}
+.hs-drips i:nth-child(3) {
+  left: 40%;
+  top: 40%;
+  animation-delay: 0.4s;
+}
+.hs-drips i:nth-child(4) {
+  left: 80%;
+  top: 50%;
+  animation-delay: 0.1s;
+}
+.hs-drips i:nth-child(5) {
+  left: 10%;
+  top: 60%;
+  animation-delay: 0.3s;
+}
+@keyframes hsDrip {
+  to {
+    transform: translateY(240%);
+    opacity: 0;
+  }
+}
+.ysvg .yblind .ybl-shut,
+.ysvg .yblind.shut .ybl-open {
+  display: none;
+}
+.ysvg .yblind.shut .ybl-shut {
+  display: inline;
 }

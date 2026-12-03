@@ -87,7 +87,8 @@
   L.prefs().theme = 'light';
   await tap('.hsvg .hdua[data-h=bed]', 1000);
   ok('the bed (awake, by day too): before sleeping, with 😴 Go to sleep (v2.14.9: sleeping or waking by whether they are in bed)', /Before sleeping/.test(card().textContent) && !!card().querySelector('[data-act=hsleep]'));
-  ok('…by day the lights are off; the bedroom’s own switch turns on its lights only (v2.14.8: a switch in each room, none in the bar)', !d.querySelector('.hsvg .hrlit[data-z="3"].on') && (await tap('.hsvg .hsw[data-z="3"]', 300), !!d.querySelector('.hsvg .hrlit[data-z="3"].on') && !d.querySelector('.hsvg .hrlit[data-z="2"].on') && !d.querySelector('[data-act=hlight]')));
+  ok('…the lights on to start with (v2.15.6); the bedroom’s own switch turns off its lights only (v2.14.8: a switch in each room, none in the bar)', !!d.querySelector('.hsvg .hrlit[data-z="3"].on') && (await tap('.hsvg .hsw[data-z="3"]', 300), !d.querySelector('.hsvg .hrlit[data-z="3"].on') && !!d.querySelector('.hsvg .hrlit[data-z="2"].on') && !d.querySelector('[data-act=hlight]')));
+  await tap('.hsvg .hsw[data-z="3"]', 300);
   L.prefs().theme = 'dim';
   L.go('house', Object.assign(at(2870), { face: 1 }));
   await wait(700);

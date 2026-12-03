@@ -160,9 +160,16 @@
   let swung = false;
   for (let t = 0; t < 50 && !swung; t++) (await wait(100), (swung = !!d.querySelector('.ysvg .yswing.go .yseat svg.ex-sit')));
   ok('the swing: the explorer walks over, sits on it and swings (v2.15.5)', swung && !!d.querySelector('.ysvg .yex.gone'));
-  for (let t = 0; t < 90 && d.querySelector('.ysvg .yex.gone'); t++) await wait(100);
-  await wait(300);
-  ok('…and hops off again', !d.querySelector('.ysvg .yex.gone') && !d.querySelector('.ysvg .yswing.go'));
+  await wait(2000);
+  ok('…it keeps swinging till a tap (v2.15.6)', !!d.querySelector('.ysvg .yswing.go'));
+  await click(d.querySelector('.ysvg [data-act=ywater]'), 400, { clientX: 10, clientY: 10 });
+  ok('…a tap anywhere: off again', !d.querySelector('.ysvg .yex.gone') && !d.querySelector('.ysvg .yswing.go'));
+  await click(d.querySelector('.ysvg [data-act=ybench]'), 200);
+  let sat = false;
+  for (let t = 0; t < 50 && !sat; t++) (await wait(100), (sat = !!d.querySelector('.ysvg .yex svg.ex-sit')));
+  ok('the bench: the explorer sits on it (v2.15.6)', sat);
+  await click(d.querySelector('.ysvg [data-act=ywater]'), 400, { clientX: 10, clientY: 10 });
+  ok('…and gets up with a tap', !d.querySelector('.ysvg .yex svg.ex-sit'));
   // 9. watering: the tap fills the can; a flower watered
   await tap('.ysvg [data-act=ytap]', 300);
   const lvl = () => +d.querySelector('.ysvg .yhold .ywl').style.getPropertyValue('--l');
@@ -170,11 +177,14 @@
   await wait(300);
   ok('the tap: the water runs, the can fills, the explorer takes it', lvl() === 1 && !d.querySelector('.ysvg .yhold.gone') && !!d.querySelector('.ysvg .ycan-t.gone'));
   const ys = d.querySelector('.ysvg'), yr = ys.getBoundingClientRect(), M = ys.getScreenCTM(), pt = new w.DOMPoint(250, 640).matrixTransform(M);
-  await click(d.querySelector('.ysvg [data-act=ywater]'), 1400, { clientX: pt.x, clientY: pt.y });
+  const fl = d.querySelector('.ysvg .tmflower') || d.querySelector('.ysvg .yplant'), fr = fl.getBoundingClientRect();
+  await click(fl, 1400, { clientX: fr.left + fr.width / 2, clientY: fr.top + fr.height / 2 });
   ok('a flower tapped: the explorer walks over and tips the can, drops falling', !!d.querySelector('.ysvg .yex.pour') && !!d.querySelector('.ysvg .ydrops') && d.querySelector('.ysvg .ypour').getAttribute('transform') === 'rotate(36)', yr.width);
   await wait(1600);
   ok('…the earth darker, a sparkle, the can lighter', !!d.querySelector('.ysvg .ywetp') && lvl() < 0.7 && !d.querySelector('.ysvg .yex.pour'));
-  ok('…a rabbit or a squirrel runs across now and then', !!d.querySelector('.ysvg .yrun') || (await wait(9000), !!d.querySelector('.ysvg .yrun')));
+  let ran = false;
+  for (let t = 0; t < 170 && !ran; t++) (await wait(100), (ran = !!d.querySelector('.ysvg .yruns .yrun')));
+  ok('…a rabbit or a squirrel runs across now and then (on the grass, behind things)', ran);
   await tap('.bar [data-act=back]', 1200);
   ok('Back: the map', L.st().view === 'map');
   ok('no game errors', errs.length === 0, errs.join(' | '));
