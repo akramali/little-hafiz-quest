@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.15.1';
+  const VERSION = '2.15.2';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8790,7 +8790,7 @@
   V.yard = () => {
     const prof = P(),
       night = isNight(),
-      Y = ART.yardScene(yardLayers(prof, night)),
+      Y = ART.yardScene(yardLayers(prof, night), night),
       GY = Y.GY;
     if (!yardSt) yardSt = { x: -230, face: -1, lvl: 0.2, hold: false };
     const pals = ITEMS.filter((it) => it.slot === 'pet' && /buddy/.test(it.id) && !it.vof && !it.base && prof.items.includes(it.id)).slice(0, 3);

@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.15.1 (2026-12-02) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.15.2 (2026-12-02) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -251,7 +251,11 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   backyard uses My Tree's far hills without their sky (`hills`) and its bushes and flowers without its ground
   (`bushes`, `flowers`: the ground's bands made patches on the lawn); the lawn is My Tree's grass (`#7acb6a`), its
   things night-tinted (`nightTint`); the Garden map's top band turns from sky to ground at the hills' foot
-  (`homeT() - 669`, px stops instead of %), so there's no line behind the backyard. Tests: `v2150` (and `v2141`,
+  (`homeT() - 669`, px stops instead of %), so there's no line behind the backyard.
+  **v2.15.2:** the backyard screen's back of the house drawn like the cottage (half-timbering, stone base, shingled
+  roof to its ridge, chimney, a shuttered window with a flower box, the arched back door on its step with a lantern, a
+  pot of lavender, gutter and downpipe, ivy); `yardScene(L, night)` night-tints its own things (lit windows and the
+  lantern in `rgb()` so `nightTint` leaves them bright). Tests: `v2150` (and `v2141`,
   `v2149`, `v21412` use `at(stripX)` to place the explorer).
 - **Zooming (v2.14.13):** pinched in, everything keeps moving (children zoom in to see moving things; never pause
   them). A phone can leave parts of a moving drawing (an explorer's hair, hat: the head group moves) unpainted at the

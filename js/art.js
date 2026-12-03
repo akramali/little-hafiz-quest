@@ -6025,7 +6025,7 @@
   // fence down each side), the back of the house on the left (two floors, its back door, the tap on its wall), a
   // stepping-stone path, the birdbath, the bench, butterflies; the tree, its buddies; the front fence (GY: the lawn's
   // front, in My Tree's units)
-  function yardScene(L) {
+  function yardScene(L, night) {
     const GY = 640;
     const pk = (x, y, h) => `<path d="M${ynum(x)} ${ynum(y)} V${ynum(y - h)} l${ynum(h * 0.13)} ${ynum(-h * 0.16)} l${ynum(h * 0.13)} ${ynum(h * 0.16)} V${ynum(y)}Z" fill="#fffaf0" stroke="#a8977a" stroke-width="1.6"/>`;
     const fenceRow = (x0, x1, y, h) => `<path d="M${x0} ${ynum(y - h * 0.72)} H${x1} M${x0} ${ynum(y - h * 0.28)} H${x1}" stroke="#e8dcc0" stroke-width="${ynum(h * 0.12)}"/>${[...Array(Math.ceil((x1 - x0) / (h * 0.5))).keys()].map((k) => pk(x0 + k * h * 0.5, y, h)).join('')}`;
@@ -6042,13 +6042,44 @@
     back += `<g class="ybird2" transform="translate(1060 ${GY - 82})"><ellipse cx="0" cy="0" rx="12" ry="9" fill="#5fb2ff" stroke="${INK}" stroke-width="1.6"/><circle cx="9" cy="-7" r="6" fill="#5fb2ff" stroke="${INK}" stroke-width="1.6"/><path d="M14 -7 l6 2 l-6 2z" fill="#ffb23d"/><circle cx="10" cy="-8" r="1.3" fill="${INK}"/></g>`;
     const sides = fenceSide(-430, -470, GY - 32, GY + 250, 44, 80) + fenceSide(1330, 1380, GY - 32, GY + 250, 44, 80);
     const front = fenceRow(-470, -260, GY + 250, 80) + fenceRow(1140, 1380, GY + 250, 80);
-    // the back of the house: two floors, windows with flower boxes, the back door and its step, ivy
-    const HX0 = -720,
-      HX1 = -440;
-    let house = `<rect x="${HX0}" y="${GY - 560}" width="${HX1 - HX0}" height="760" fill="#fdf1dc" stroke="${INK}" stroke-width="4"/><path d="M${HX0} ${GY - 270} H${HX1} M${HX1 - 10} ${GY - 560} V${GY + 200}" stroke="#a8703f" stroke-width="7"/><path d="M${HX0 - 30} ${GY - 560} L${HX1 + 30} ${GY - 560} L${HX1 + 30} ${GY - 600} L${HX0 - 30} ${GY - 600}Z" fill="#2fb8a8" stroke="${INK}" stroke-width="4"/>`;
-    [[HX0 + 70, GY - 470], [HX0 + 70, GY - 200]].forEach(([x, y]) => (house += `<rect x="${x}" y="${y}" width="110" height="120" rx="6" fill="#bfe6ff" stroke="${INK}" stroke-width="4"/><path d="M${x + 55} ${y}V${y + 120}M${x} ${y + 60}H${x + 110}" stroke="#fffaf0" stroke-width="6"/><rect x="${x - 8}" y="${y + 120}" width="126" height="14" rx="3" fill="#a8703f" stroke="${INK}" stroke-width="2.4"/>${[0, 1, 2, 3, 4].map((k) => `<circle cx="${x + 8 + k * 24}" cy="${y + 116}" r="7" fill="${['#ff7aa8', '#ffd23f', '#b48cff', '#ff8a3d', '#7fd8ff'][k]}" stroke="${INK}" stroke-width="1.4"/>`).join('')}`));
-    house += `<g class="ydoor" data-act="yin" role="button" aria-label="Into the house"><rect x="${HX1 - 120}" y="${GY - 180}" width="110" height="190" rx="6" fill="#8a5a35" stroke="${INK}" stroke-width="4"/><rect x="${HX1 - 106}" y="${GY - 166}" width="82" height="70" rx="4" fill="#bfe6ff" stroke="${INK}" stroke-width="3"/><circle cx="${HX1 - 22}" cy="${GY - 60}" r="6" fill="#e0b84a" stroke="${INK}" stroke-width="2"/></g><rect x="${HX1 - 132}" y="${GY + 18}" width="134" height="14" rx="4" fill="#d8c8a8" stroke="${INK}" stroke-width="2"/>`;
-    house += `<path d="M${HX0 + 4} ${GY + 30} Q${HX0 - 6} ${GY - 120} ${HX0 + 10} ${GY - 300}" fill="none" stroke="#3f9a44" stroke-width="3"/>${[...Array(9).keys()].map((k) => `<path d="M${HX0 + 4 + (k % 2) * 8} ${GY - k * 34} q${k % 2 ? 9 : -9} -5 ${k % 2 ? 12 : -12} 4 q${k % 2 ? -7 : 7} 5 ${k % 2 ? -12 : 12} -4z" fill="#5fbf4a" stroke="${INK}" stroke-width="1.2"/>`).join('')}`;
+    // (v2.15.2) the back of the house, as the cottage is drawn: cream walls with half-timbering, a stone base, the
+    // roof's teal shingles up to its ridge, the brick chimney; shuttered windows with flower boxes (lit by night), the
+    // back door (planked, arched, a little window) on its step with a lantern, a gutter and downpipe, ivy climbing
+    const HX0 = -800,
+      HX1 = -440,
+      WT = GY - 470,
+      FLR = GY - 230,
+      lit = night ? 'rgb(255,214,110)' : '#bfe6ff'; // (lit: kept bright by night, not tinted)
+    let house = `<rect x="${HX0}" y="${WT}" width="${HX1 - HX0}" height="${GY + 40 - WT}" fill="#fdf1dc" stroke="${INK}" stroke-width="4"/>`;
+    // the timbers: the top plate, the floor beam, the corner post, braces
+    house += `<path d="M${HX0} ${WT + 12} H${HX1 - 6} M${HX0} ${FLR} H${HX1 - 6} M${HX1 - 14} ${WT + 6} V${GY - 10} M${HX0 + 220} ${WT + 6} V${FLR} M${HX1 - 14} ${FLR + 6} L${HX1 - 70} ${FLR + 62} M${HX0 + 220} ${FLR - 6} L${HX0 + 276} ${FLR - 62}" stroke="#a8703f" stroke-width="12" stroke-linecap="square"/><path d="M${HX0} ${WT + 8} H${HX1 - 6} M${HX0} ${FLR - 4} H${HX1 - 6}" stroke="#c98d4e" stroke-width="2.4"/>`;
+    // the stone base
+    house += `<rect x="${HX0}" y="${GY - 18}" width="${HX1 - HX0 + 6}" height="58" rx="4" fill="#c9b79a" stroke="${INK}" stroke-width="3"/>${[...Array(9).keys()].map((k) => `<path d="M${HX0 + 20 + k * 44 + (k % 2) * 10} ${GY - 18} v${k % 2 ? 28 : 58} M${HX0 + k * 44} ${GY + 10} h40" stroke="#a8977a" stroke-width="2"/>`).join('')}`;
+    // windows: shutters (louvred), a sill, a flower box; lit by night
+    const win = (x, y) => {
+      const sh = (sx) => `<rect x="${sx}" y="${y}" width="30" height="128" rx="3" fill="#2fb8a8" stroke="${INK}" stroke-width="3"/>${[...Array(7).keys()].map((k) => `<path d="M${sx + 5} ${y + 12 + k * 16} h20" stroke="#1d8f83" stroke-width="3"/>`).join('')}`;
+      return `${sh(x - 36)}${sh(x + 116)}<rect x="${x - 6}" y="${y - 6}" width="122" height="140" rx="8" fill="#fffaf0" stroke="${INK}" stroke-width="3"/><rect x="${x}" y="${y}" width="110" height="128" rx="5" fill="${lit}" stroke="${INK}" stroke-width="3"/>${night ? `<rect x="${x}" y="${y}" width="110" height="128" rx="5" fill="rgb(255,236,170)" opacity=".5"/>` : `<path d="M${x + 12} ${y + 50} q8 -20 26 -26" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`}<path d="M${x + 55} ${y} V${y + 128} M${x} ${y + 62} H${x + 110}" stroke="#fffaf0" stroke-width="7"/>
+        <rect x="${x - 14}" y="${y + 128}" width="138" height="14" rx="3" fill="#fffaf0" stroke="${INK}" stroke-width="2.6"/>${[0, 1, 2, 3, 4, 5].map((k) => `<path d="M${x + 2 + k * 21} ${y + 160} q-6 -12 2 -20" stroke="#3fae6a" stroke-width="3" fill="none"/><circle cx="${x + 6 + k * 21}" cy="${y + 140}" r="8" fill="${['#ff7aa8', '#ffd23f', '#b48cff', '#ff8a3d', '#7fd8ff', '#ff7aa8'][k]}" stroke="${INK}" stroke-width="1.6"/><circle cx="${x + 6 + k * 21}" cy="${y + 140}" r="2.6" fill="#ffd23f"/>`).join('')}<rect x="${x - 8}" y="${y + 146}" width="126" height="26" rx="4" fill="#a8703f" stroke="${INK}" stroke-width="2.6"/><path d="M${x - 4} ${y + 154} h118" stroke="#c98d4e" stroke-width="2"/>`;
+    };
+    house += win(HX0 + 76, WT + 70);
+    // downstairs, beside the back door: a big pot of lavender
+    house += `<g transform="translate(${HX0 + 120} ${GY - 18})"><ellipse cx="0" cy="4" rx="54" ry="8" fill="#3a2463" opacity=".2"/>${[...Array(9).keys()].map((k) => `<path d="M${-36 + k * 9} -60 q${(k - 4) * 2} -40 ${(k - 4) * 5} -78" stroke="#5a9a5a" stroke-width="3" fill="none"/>${[0, 1, 2, 3].map((j) => `<ellipse cx="${-36 + k * 9 + (k - 4) * (1 + j)}" cy="${-110 - j * 9 - (k % 3) * 6}" rx="4" ry="6" fill="#9b82ff" stroke="${INK}" stroke-width="1"/>`).join('')}`).join('')}<path d="M-44 -64 H44 L34 0 Q0 6 -34 0Z" fill="#e0794a" stroke="${INK}" stroke-width="3"/><rect x="-50" y="-74" width="100" height="16" rx="5" fill="#e0794a" stroke="${INK}" stroke-width="3"/><path d="M-30 -36 h60" stroke="#c9653f" stroke-width="3"/></g>`;
+    // the roof: teal shingles from the eaves up to the ridge (off to the left), its verge board; the chimney
+    const rx0 = HX1 + 40,
+      ry0 = WT + 14,
+      rTop = WT - 330,
+      rx1 = rx0 - 330 * 1.25;
+    house += `<defs><clipPath id="yroof"><path d="M${rx0} ${ry0} L${rx1} ${rTop} L${HX0 - 60} ${rTop} L${HX0 - 60} ${ry0}Z"/></clipPath></defs><rect x="${HX0 + 60}" y="${rTop - 40}" width="70" height="210" fill="#c0634a" stroke="${INK}" stroke-width="4"/>${[...Array(5).keys()].map((r) => `<path d="M${HX0 + 60} ${rTop - 10 + r * 34} H${HX0 + 130} M${HX0 + (r % 2 ? 84 : 104)} ${rTop - 40 + r * 34} V${rTop - 10 + r * 34}" stroke="#9a4a36" stroke-width="3"/>`).join('')}<rect x="${HX0 + 50}" y="${rTop - 56}" width="90" height="20" rx="4" fill="#a8503c" stroke="${INK}" stroke-width="4"/>`;
+    house += `<path d="M${rx0} ${ry0} L${rx1} ${rTop} L${HX0 - 60} ${rTop} L${HX0 - 60} ${ry0}Z" fill="#2fb8a8"/><g clip-path="url(#yroof)">${[...Array(12).keys()].map((r) => `<path d="M${HX0 - 60} ${ry0 - 8 - r * 30} ${[...Array(16).keys()].map(() => 'q15 14 30 0').join(' ')}" fill="none" stroke="#1d8f83" stroke-width="3"/>`).join('')}</g><path d="M${HX0 - 60} ${ry0} H${rx0} L${rx1} ${rTop}" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M${rx0 + 6} ${ry0 + 4} L${rx1 - 2} ${rTop - 8}" stroke="#a8703f" stroke-width="12" stroke-linecap="round"/><path d="M${rx0 + 6} ${ry0 + 4} L${rx1 - 2} ${rTop - 8}" stroke="${INK}" stroke-width="2" stroke-dasharray="0 0" opacity=".3"/>`;
+    // the gutter and downpipe at the corner
+    house += `<rect x="${HX0 - 10}" y="${ry0}" width="${HX1 - HX0 + 50}" height="12" rx="6" fill="#9aa6b8" stroke="${INK}" stroke-width="2.4"/><path d="M${HX1 + 22} ${ry0 + 10} V${GY + 14} q0 10 12 10" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${HX1 + 22} ${ry0 + 10} V${GY + 14} q0 10 12 10" fill="none" stroke="#b8c2d2" stroke-width="8" stroke-linecap="round"/>`;
+    // the back door: planked, an arched top with a little window, a knob; its step; a lantern beside it
+    const DX = HX1 - 150,
+      DT = GY - 190;
+    house += `<g class="ydoor" data-act="yin" role="button" aria-label="Into the house"><path d="M${DX - 10} ${GY + 10} V${DT + 50} Q${DX + 60} ${DT - 26} ${DX + 130} ${DT + 50} V${GY + 10}Z" fill="#fffaf0" stroke="${INK}" stroke-width="3"/><path d="M${DX} ${GY + 10} V${DT + 52} Q${DX + 60} ${DT - 12} ${DX + 120} ${DT + 52} V${GY + 10}Z" fill="#8a5a35" stroke="${INK}" stroke-width="3.4"/>${[30, 60, 90].map((k) => `<path d="M${DX + k} ${DT + 30 + Math.abs(60 - k) * 0.3} V${GY + 6}" stroke="#6b4426" stroke-width="2.6"/>`).join('')}<path d="M${DX + 26} ${DT + 74} Q${DX + 60} ${DT + 30} ${DX + 94} ${DT + 74}Z" fill="${lit}" stroke="${INK}" stroke-width="2.6"/><path d="M${DX + 60} ${DT + 44} V${DT + 74}" stroke="#6b4426" stroke-width="2.4"/><circle cx="${DX + 100}" cy="${GY - 70}" r="7" fill="#ffd23f" stroke="${INK}" stroke-width="2.4"/><path d="M${DX + 6} ${DT + 110} h14 M${DX + 6} ${GY - 40} h14" stroke="#3a3a48" stroke-width="5" stroke-linecap="round"/></g><rect x="${DX - 26}" y="${GY + 10}" width="172" height="18" rx="5" fill="#d8c8a8" stroke="${INK}" stroke-width="2.6"/><rect x="${DX - 14}" y="${GY + 28}" width="148" height="14" rx="4" fill="#c9b79a" stroke="${INK}" stroke-width="2.4"/>`;
+    house += `<path d="M${DX - 34} ${DT + 20} v-12" stroke="${INK}" stroke-width="3"/><rect x="${DX - 46}" y="${DT + 20}" width="24" height="34" rx="5" fill="${night ? 'rgb(255,227,138)' : '#fff3c4'}" stroke="${INK}" stroke-width="2.6"/><path d="M${DX - 50} ${DT + 20} h32 l-4 -8 h-24z" fill="#3a3a48"/>${night ? `<circle cx="${DX - 34}" cy="${DT + 38}" r="40" fill="rgb(255,227,138)" opacity=".3"/>` : ''}`;
+    // ivy up the wall
+    house += `<path d="M${HX1 - 4} ${GY - 12} Q${HX1 - 12} ${GY - 180} ${HX1 - 2} ${GY - 330} Q${HX1 - 12} ${GY - 400} ${HX1 - 4} ${WT + 20}" fill="none" stroke="#3f9a44" stroke-width="3.4"/>${[...Array(12).keys()].map((k) => `<path d="M${HX1 - 8 + (k % 2) * 8} ${GY - 20 - k * 38} q${k % 2 ? 10 : -10} -6 ${k % 2 ? 14 : -14} 4 q${k % 2 ? -8 : 8} 6 ${k % 2 ? -14 : 14} -4z" fill="#5fbf4a" stroke="${INK}" stroke-width="1.4"/>`).join('')}`;
     // stepping stones, the birdbath, the bench, butterflies, grass; the tap (on its post by the house) and its bucket
     let bits = [...Array(8).keys()].map((k) => `<ellipse cx="${-360 + k * 62}" cy="${ynum(GY + 64 + Math.sin(k) * 6)}" rx="24" ry="9" fill="#d8c8a8" stroke="#a8977a" stroke-width="2"/>`).join('');
     for (let k = 0; k < 60; k++) {
@@ -6060,7 +6091,8 @@
     bits += `<g transform="translate(1000 ${GY + 70})"><g class="yx" data-act="yx" data-fx="hop" data-pop="🐦">${ybath(2.6)}</g></g><g transform="translate(1180 ${GY + 48})"><g class="yx" data-act="yx" data-fx="wiggle">${ybench(2.4)}</g></g>`;
     bits += [[120, GY - 120, '#ffb347'], [760, GY - 80, '#9b82ff'], [1240, GY - 140, '#ff7aa8']].map(([x, y, c], j) => `<g transform="translate(${x} ${y})"><g class="yfly" style="--j:${j}"><path d="M0 0 q-12 -14 -16 0 q4 12 16 0 q12 -14 16 0 q-4 12 -16 0z" fill="${c}" stroke="${INK}" stroke-width="1.4"/><path d="M0 -6 v10" stroke="${INK}" stroke-width="2"/></g></g>`).join('');
     const tap = `<g class="ytap" data-act="ytap" role="button" aria-label="The tap" transform="translate(-380 ${GY + 30})">${ytap(2.6, false)}<path class="ystream" d="M36 -58 q2 30 -2 56" fill="none" stroke="#7fd8ff" stroke-width="7" stroke-linecap="round"/></g>`;
-    return { GY, far: L.far, back, near: L.near, sides, house, bits, tap, tree: L.tree, front: L.front, fence: front, can: wcan };
+    const nt = (h) => nightTint(h, night); // (by night the backyard's own things darker and bluer, like My Tree's)
+    return { GY, far: L.far, back: nt(back), near: L.near, sides: nt(sides), house: nt(house), bits: nt(bits), tap: nt(tap), tree: L.tree, front: L.front, fence: nt(front), can: wcan };
   }
   // the home garden, past the gate above the pavilion (T: the pavilion's top in map space; cx: the middle): a flagstone walkway
   // with an edging of stones, raised beds of the Garden's flowers, a vegetable bed, its lamps, bench, birdhouse, fountain, fruit trees,
