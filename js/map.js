@@ -181,8 +181,12 @@
       L.bands.forEach((b) => {
         const p = pal(b.wi),
           top = b.wi === L.bands.length - 1;
+        // (v2.15.0: with the backyard at the top, the sky ends at the foot of its far hills and the ground starts there)
+        const hz = top && cfg.home && cfg.backyard ? homeT() - 669 - b.top : 0;
         const st = top
-          ? `background:linear-gradient(180deg, ${p.sky[0]} 0%, ${p.sky[1]} 12%, ${p.ground[0]} 30%, ${p.ground[1]} 100%)`
+          ? hz > 0
+            ? `background:linear-gradient(180deg, ${p.sky[0]} 0px, ${p.sky[1]} ${(hz - 1).toFixed(0)}px, ${p.ground[0]} ${hz.toFixed(0)}px, ${p.ground[1]} 100%)`
+            : `background:linear-gradient(180deg, ${p.sky[0]} 0%, ${p.sky[1]} 12%, ${p.ground[0]} 30%, ${p.ground[1]} 100%)`
           : `--g0:${p.ground[0]};--g1:${p.ground[1]}`;
         html.push(
           `<div class="mband mb-${p.key}${top ? ' mb-top' : ''}" style="top:${b.top}px;height:${b.bottom - b.top + 2}px;${st}"><div class="mamb" data-w="${aw(b.wi)}">${ART.ambient(aw(b.wi))}</div></div>`,

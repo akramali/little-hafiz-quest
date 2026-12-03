@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.15.0';
+  const VERSION = '2.15.1';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8781,7 +8781,7 @@
   function yardLayers(prof, night) {
     const t = treeArt(treeOpts(prof, treeSeen(prof), night)),
       off = (h) => h.replace(/ data-act="[^"]*"/g, '');
-    return { far: t.far, near: off(t.near), tree: off(t.tree), front: off(t.front) };
+    return { far: t.far, near: off(t.near), hills: t.hills, bushes: t.bushes, flowers: off(t.flowers), tree: off(t.tree), front: off(t.front) };
   }
   const YARD_VB = [-760, -150, 2180, 900];
   let yardSt = null, // where the explorer is, which way they face, how full the can is, whether they hold it

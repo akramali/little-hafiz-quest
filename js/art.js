@@ -4101,7 +4101,11 @@
       back = far + near,
       tree = OUT(g, 2),
       front = nightTint(OUT(mound, 2), o.night) + (posts ? OUT(posts, 1.6) : ''); // (the young tree's lanterns stand in the grass, in front)
-    return { back, far, near, tree, front, svg: back + '<g class="tgustw"><g class="tsway">' + tree + '</g></g>' + front, tufts, fruits, lobes: li, drop };
+    // (v2.15.0: for the backyard on the map: the far hills without the sky; the bushes and flowers without the ground)
+    const hills = treeFar(o.night),
+      bushes = nightTint(OUT(treeBushes(size).map((b) => b.d).join(''), 2), o.night),
+      flowers = OUT(meadow, 1.4);
+    return { back, far, near, hills, bushes, flowers, tree, front, svg: back + '<g class="tgustw"><g class="tsway">' + tree + '</g></g>' + front, tufts, fruits, lobes: li, drop };
   }
 
   // a little lantern for My Tree (centred at x, y): 0 dark, 1 lit, 2 golden (v2.12.0)
@@ -5986,12 +5990,13 @@
       xr = Math.min(W - 18, cx + 360),
       ins = 34,
       oy = T - 1000;
-    let g = `<svg x="${ynum(cx - W * 0.75)}" y="${yt - 300}" width="${ynum(W * 1.5)}" height="330" viewBox="-200 230 800 400" preserveAspectRatio="xMidYMax slice">${L.far}</svg><rect x="0" y="${yt + 10}" width="${W}" height="${ct - yt + 80}" fill="#9bd987"/>`;
-    g += `<path d="M${xl} ${yb} L${xl + ins} ${yt} H${xr - ins} L${xr} ${yb}Z" fill="#8fd47a" stroke="#6fb85e" stroke-width="2"/>`;
+    // (My Tree's far hills, no sky of their own: the map's sky behind, its ground from their foot down, map.js)
+    const hills = `<svg x="${ynum(cx - W * 0.75)}" y="${yt - 300}" width="${ynum(W * 1.5)}" height="330" viewBox="-200 230 800 400" preserveAspectRatio="xMidYMax slice">${L.hills}</svg>`;
+    let g = `<path d="M${xl} ${yb} L${xl + ins} ${yt} H${xr - ins} L${xr} ${yb}Z" fill="#7acb6a" stroke="#5fae4e" stroke-width="2"/>`;
     g += yrow(xl + ins, yt + 2, xr - ins, yt + 2, 0.9, Math.round((xr - xl - 2 * ins) / 11));
     const tw = 160,
       ty = yt + (yb - yt) * 0.44 - 820 * 0.4;
-    g += `<defs><clipPath id="mbclip"><path d="M${xl} ${yb} L${xl + ins} ${yt - 400} H${xr - ins} L${xr} ${yb}Z"/></clipPath></defs><g clip-path="url(#mbclip)"><svg x="${cx - tw / 2}" y="${ynum(ty)}" width="${tw}" height="${(tw * 900) / 400}" viewBox="0 -200 400 900" overflow="visible">${L.near}<g class="mb-tree" data-act="tree" role="button" aria-label="My Tree">${L.tree}</g>${L.front}</svg></g>`;
+    g += `<defs><clipPath id="mbclip"><path d="M${xl} ${yb} L${xl + ins} ${yt - 400} H${xr - ins} L${xr} ${yb}Z"/></clipPath></defs><g clip-path="url(#mbclip)"><svg x="${cx - tw / 2}" y="${ynum(ty)}" width="${tw}" height="${(tw * 900) / 400}" viewBox="0 -200 400 900" overflow="visible"><!--TREE--></svg></g>`;
     g += yrow(xl + ins, yt + 2, xl, yb, 1, 18) + yrow(xr - ins, yt + 2, xr, yb, 1, 18);
     for (let k = 0; k < 70; k++) {
       const t = ((k * 37) % 100) / 100,
@@ -6012,7 +6017,9 @@
     // the front fence either side of the house, its gate, the stepping stones round
     g += yrow(xl, yb, cx - 96, yb, 1.1, 8) + yrow(cx + 96, yb, xr - 60, yb, 1.1, 5);
     g += `<path d="M${xr - 58} ${yb} l20 -10 v-14 l-20 10z" fill="#fffaf0" stroke="#a8977a" stroke-width="1"/>${[0, 1, 2, 3].map((k) => `<ellipse cx="${xr - 44 + (k % 2) * 6}" cy="${yb + 14 + k * 18}" rx="9" ry="4" fill="#d8c8a8" stroke="#a8977a" stroke-width="1"/>`).join('')}`;
-    return `<svg class="lhq-art mback-svg${night ? ' night' : ''}" viewBox="0 ${oy} ${W} 620" width="${W}" height="620" xmlns="http://www.w3.org/2000/svg"><g class="mb-yard" data-act="yard" role="button" aria-label="The backyard">${g}</g></svg>`;
+    // (by night the backyard's own things a little darker and bluer, like My Tree's; its layers are already)
+    g = nightTint(g, night).replace('<!--TREE-->', `${L.bushes}${L.flowers}<g class="mb-tree" data-act="tree" role="button" aria-label="My Tree">${L.tree}</g>${L.front}`);
+    return `<svg class="lhq-art mback-svg${night ? ' night' : ''}" viewBox="0 ${oy} ${W} 620" width="${W}" height="620" xmlns="http://www.w3.org/2000/svg">${hills}<g class="mb-yard" data-act="yard" role="button" aria-label="The backyard">${g}</g></svg>`;
   }
   // the backyard, close up (its own screen): My Tree's world wide (its far hills, a fence along the back, its ground, a
   // fence down each side), the back of the house on the left (two floors, its back door, the tap on its wall), a
