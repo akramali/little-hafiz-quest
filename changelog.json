@@ -1,7 +1,12 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.15.7",
+ "latest": "2.15.8",
  "versions": [
+  { "v": "2.15.8", "notes": [
+   "The backyard is bigger, like My Tree",
+   "Feed a hungry buddy in the backyard",
+   "Small visual tweaks"
+  ] },
   { "v": "2.15.7", "notes": [
    "My House: the clock shows the real time"
   ] },

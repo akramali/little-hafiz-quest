@@ -6028,7 +6028,7 @@
   // swings is .yswing-s, round its top)
   const yshrub = (x, y, s, c = '#4fae3e', f = '#ff8fcf') => `<g class="yplant" transform="translate(${ynum(x)} ${ynum(y)}) scale(${s})"><ellipse cx="0" cy="2" rx="40" ry="6" fill="#2b4a2a" opacity=".2"/><path d="M-38 0 q-6 -24 14 -30 q4 -22 26 -18 q16 -14 30 4 q20 2 14 26 q6 14 -6 18z" fill="${c}" stroke="${INK}" stroke-width="2.4"/><path d="M-20 -24 q10 -6 20 0 M8 -30 q10 -4 16 4" stroke="${lt(c, 0.25)}" stroke-width="3" fill="none" stroke-linecap="round"/>${[[-28, -10], [-14, -26], [2, -34], [18, -30], [30, -16], [-20, -2], [-2, -14], [14, -6], [32, -2]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="4.2" fill="${f}" stroke="${INK}" stroke-width="1.2"/><circle cx="${a}" cy="${b}" r="1.5" fill="#ffd23f"/>`).join('')}</g>`;
   const yflowers = (x, y, s, cols = ['#ff7aa8', '#ffd23f', '#b48cff', '#ff8a3d']) => `<g class="yplant" transform="translate(${ynum(x)} ${ynum(y)}) scale(${s})">${[...Array(7).keys()].map((k) => { const fx = -24 + k * 8, fy = -14 - ((k * 7) % 3) * 6; return `<path d="M${fx} 0 q2 ${fy / 2} 0 ${fy}" stroke="#3f9a44" stroke-width="2" fill="none"/><circle cx="${fx}" cy="${fy}" r="4.4" fill="${cols[k % cols.length]}" stroke="${INK}" stroke-width="1.2"/><circle cx="${fx}" cy="${fy}" r="1.5" fill="#fff3c4"/>`; }).join('')}</g>`;
-  const yswing = (seat = '') => `<ellipse cx="0" cy="4" rx="110" ry="10" fill="#2b4a2a" opacity=".2"/>${[-1, 1].map((sd) => `<path d="M${sd * 96} 0 L${sd * 70} -230 L${sd * 44} 0" fill="none" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/><path d="M${sd * 96} 0 L${sd * 70} -230 L${sd * 44} 0" fill="none" stroke="#a8703f" stroke-width="8" stroke-linejoin="round"/><path d="M${sd * 86} -70 H${sd * 54}" stroke="${INK}" stroke-width="7"/><path d="M${sd * 86} -70 H${sd * 54}" stroke="#c98d4e" stroke-width="3.6"/>`).join('')}<rect x="-86" y="-240" width="172" height="18" rx="6" fill="#8a5a35" stroke="${INK}" stroke-width="3"/><path d="M-80 -236 H80" stroke="#c98d4e" stroke-width="2.4"/><g transform="translate(0 -222)"><g class="yswing-s"><path d="M-34 0 V170 M34 0 V170" stroke="#e8dcc0" stroke-width="4"/><path d="M-34 0 V170 M34 0 V170" stroke="#a8977a" stroke-width="1.4" stroke-dasharray="4 4"/><rect x="-46" y="166" width="92" height="12" rx="4" fill="#c0634a" stroke="${INK}" stroke-width="2.6"/><path d="M-40 169 H40" stroke="#e0907a" stroke-width="2"/>${seat}</g></g>`;
+  const yswing = (seat = '') => `<ellipse cx="0" cy="4" rx="110" ry="10" fill="#2b4a2a" opacity=".2"/>${[-1, 1].map((sd) => `<path d="M${sd * 96} 0 L${sd * 70} -230 L${sd * 44} 0" fill="none" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/><path d="M${sd * 96} 0 L${sd * 70} -230 L${sd * 44} 0" fill="none" stroke="#a8703f" stroke-width="8" stroke-linejoin="round"/><path d="M${sd * 86} -70 H${sd * 54}" stroke="${INK}" stroke-width="7"/><path d="M${sd * 86} -70 H${sd * 54}" stroke="#c98d4e" stroke-width="3.6"/>`).join('')}<rect x="-86" y="-240" width="172" height="18" rx="6" fill="#8a5a35" stroke="${INK}" stroke-width="3"/><path d="M-80 -236 H80" stroke="#c98d4e" stroke-width="2.4"/><g transform="translate(0 -222)"><g class="yswing-s"><g class="ysw-ropes"><path d="M-34 0 V170 M34 0 V170" stroke="#e8dcc0" stroke-width="4"/><path d="M-34 0 V170 M34 0 V170" stroke="#a8977a" stroke-width="1.4" stroke-dasharray="4 4"/></g><g class="ysw-seat"><rect x="-46" y="166" width="92" height="12" rx="4" fill="#c0634a" stroke="${INK}" stroke-width="2.6"/><path d="M-40 169 H40" stroke="#e0907a" stroke-width="2"/>${seat}</g></g>${[-34, 34].map((x) => `<circle cx="${x}" cy="0" r="4" fill="#9aa6b8" stroke="${INK}" stroke-width="1.6"/>`).join('')}</g>`;
   function backyard(cx, T, width, night, L, gcol = '#9fe08a') {
     const W = width,
       ct = T - 532, // (the cottage's top: 232 × 246 at cx)
@@ -6083,7 +6083,7 @@
   // fence down each side), the back of the house on the left (two floors, its back door, the tap on its wall), a
   // stepping-stone path, the birdbath, the bench, butterflies; the tree, its buddies; the front fence (GY: the lawn's
   // front, in My Tree's units)
-  function yardScene(L, night, R2 = {}) {
+  function yardScene(L, night, R2 = {}, top = -200) {
     // (v2.15.4: no fences: My Tree's own world, as in My Tree, just wider; R2: the dining room and the play corner, as
     // drawn in the house, seen through the glass door and the window upstairs)
     const GY = 640;
@@ -6141,15 +6141,17 @@
     bits += `<g transform="translate(830 ${GY + 52})"><g class="yswing" data-act="yswing" role="button" aria-label="The swing">${yswing('<g class="yseat"></g>')}</g></g>`;
     const tap = `<g class="ytap" data-act="ytap" role="button" aria-label="The tap" transform="translate(-380 ${GY + 30})">${ytap(2.6, false)}<path class="ystream" d="M36 -58 q2 30 -2 56" fill="none" stroke="#7fd8ff" stroke-width="7" stroke-linecap="round"/></g>`;
     const nt = (h) => nightTint(h, night); // (by night the backyard's own things darker and bluer, like My Tree's)
-    return { GY, house: `<g transform="translate(0 -40)">${nt(house)}</g>`, bits: nt(bits), tap: nt(tap), sky: ySky(night), can: wcan };
+    return { GY, house: `<g transform="translate(0 -40)">${nt(house)}</g>`, bits: nt(bits), tap: nt(tap), sky: ySky(night, top), can: wcan };
   }
   // (v2.15.5) the backyard's sky, all the way across (My Tree's own is only round the tree): clouds drifting, birds
   // flying over, by night stars twinkling
-  function ySky(night) {
+  function ySky(night, top = -200) {
     let o = '';
-    if (night) for (let k = 0; k < 110; k++) o += `<circle${k % 4 ? '' : ' class="ttwk"'} cx="${-780 + ((k * 617) % 1960)}" cy="${-190 + ((k * 389) % 560)}" r="${(0.8 + ((k * 7) % 5) * 0.35).toFixed(1)}" fill="#fff8d8" opacity="${(0.4 + ((k * 13) % 6) / 10).toFixed(2)}"/>`;
-    o += [[-60, 0.9, 210, 0], [40, 0.7, 260, 70], [-150, 1.1, 300, 150], [120, 0.6, 230, 40], [-10, 0.8, 280, 200]].map(([y, k, d, dl]) => `<g class="ycloud" style="--y:${y}px;animation-duration:${d}s;animation-delay:-${dl}s"><g transform="scale(${k})">${F(cloudD(0, 0, 120, 34, 5), night ? '#4a5585' : '#fff')}</g></g>`).join('');
-    if (!night) o += [[-100, 0.6, 46, 0], [60, 0.8, 58, 20], [-40, 0.5, 52, 35]].map(([y, k, d, dl]) => `<g class="ybirdfly" style="--y:${y}px;animation-duration:${d}s;animation-delay:-${dl}s"><g transform="scale(${k})"><path class="tflap" d="M-10 0Q-5 -6 0 0Q5 -6 10 0" fill="none" stroke="#3a3a48" stroke-width="2.4" stroke-linecap="round"/></g></g>`).join('');
+    const sh = (h) => n(Math.max(0, (480 - top) / 680) * h); // (the sky's own height in view)
+    if (night) for (let k = 0; k < 110; k++) o += `<circle${k % 4 ? '' : ' class="ttwk"'} cx="${-780 + ((k * 617) % 1960)}" cy="${n(top + 10 + ((k * 389) % 560) * ((470 - top) / 560))}" r="${(0.8 + ((k * 7) % 5) * 0.35).toFixed(1)}" fill="#fff8d8" opacity="${(0.4 + ((k * 13) % 6) / 10).toFixed(2)}"/>`;
+    if (top > -110) o += night ? `<g class="tsun"><circle cx="330" cy="${top + 70}" r="44" fill="#fff3b0" opacity=".18"/><path d="${crescent(330, top + 70, 20, 20, -11, 6)}" fill="#fff3b0"/></g>` : `<g class="tsun"><circle cx="330" cy="${top + 70}" r="56" fill="#fff6c0" opacity=".45"/><circle cx="330" cy="${top + 70}" r="22" fill="#ffe066"/></g>`;
+    o += [[top + 60, 0.9, 210, 0], [top + 30 + sh(140), 0.7, 260, 70], [top + 20, 1.1, 300, 150], [top + 40 + sh(200), 0.6, 230, 40], [top + 30 + sh(90), 0.8, 280, 200]].map(([y, k, d, dl]) => `<g class="ycloud" style="--y:${y}px;animation-duration:${d}s;animation-delay:-${dl}s"><g transform="scale(${k})">${F(cloudD(0, 0, 120, 34, 5), night ? '#4a5585' : '#fff')}</g></g>`).join('');
+    if (!night) o += [[top + 50, 0.6, 46, 0], [top + 40 + sh(180), 0.8, 58, 20], [top + 30 + sh(80), 0.5, 52, 35]].map(([y, k, d, dl]) => `<g class="ybirdfly" style="--y:${y}px;animation-duration:${d}s;animation-delay:-${dl}s"><g transform="scale(${k})"><path class="tflap" d="M-10 0Q-5 -6 0 0Q5 -6 10 0" fill="none" stroke="#3a3a48" stroke-width="2.4" stroke-linecap="round"/></g></g>`).join('');
     return o;
   }
   // (v2.15.4) the birdbath, close up: a fluted pedestal on its base (a little moss), a scalloped bowl, water with

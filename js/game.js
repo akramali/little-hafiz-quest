@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.15.7';
+  const VERSION = '2.15.8';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -7390,9 +7390,9 @@
         bud.classList.remove('m-hungry'); // (no longer hungry: its bubble goes at once)
         setTimeout(() => bud.classList.remove('eat'), 900); // (then back to its spot, smoothly, at a walk)
         setTimeout(() => {
-          if (st.view !== 'tree') return;
+          if (st.view !== 'tree' && st.view !== 'yard') return; // (v2.15.8: fed in the backyard too)
           if (inn) inn.style.transitionDuration = '';
-          pickHungry(P());
+          if (st.view === 'tree') pickHungry(P());
           render();
         }, 1100 + walk * 1000);
       }, walk * 1000 + 250);
@@ -9040,7 +9040,25 @@
       off = (h) => h.replace(/ data-act="[^"]*"/g, '');
     return { far: t.far, near: off(t.near), sky: t.sky, hills: t.hills, bushes: t.bushes, flowers: off(t.flowers), tree: off(t.tree), front: off(t.front) };
   }
+  // (v2.15.8) the view's top: just above My Tree's crown (a young tree: down to the house's upstairs window), so the
+  // backyard fills the screen as My Tree does, everything as big as there
   const YARD_VB = [-780, -200, 1960, 900];
+  let yardTopKept = null;
+  function yardTop(t) {
+    if (yardTopKept && yardTopKept[0] === t) return yardTopKept[1];
+    let top = 140;
+    try {
+      const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      sv.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden');
+      sv.innerHTML = t.tree;
+      document.body.appendChild(sv);
+      const bb = sv.getBBox();
+      sv.remove();
+      if (bb.height) top = Math.max(-200, Math.min(140, Math.round(bb.y - 60)));
+    } catch (e) {}
+    yardTopKept = [t, top];
+    return top;
+  }
   let yardSt = null, // where the explorer is, which way they face, how full the can is, whether they hold it
     yardBusy = 0,
     yardRunT = 0;
@@ -9068,24 +9086,32 @@
     const prof = P(),
       night = isNight(),
       info = treeInfo(prof),
-      off = (h) => h.replace(/ data-act="[^"]*"/g, '');
+      off = (h) => h.replace(/ data-act="[^"]*"/g, ''),
+      offFlowers = (h) => h.replace(/ data-act="tflower"/g, ''); // (the fruit and the buddies keep theirs: feeding)
     houseSvg(prof, night); // (the house drawn, for its rooms through the glass)
     const t = treeArt(treeOpts(prof, treeSeen(prof), night)),
-      Y = ART.yardScene(null, night, yardRooms(night)),
+      top = yardTop(t),
+      Y = ART.yardScene(null, night, yardRooms(night), top),
       GY = Y.GY;
+    YARD_VB[1] = top;
+    YARD_VB[3] = 700 - top;
     if (!yardSt) yardSt = { x: -300, face: 1, lvl: 0.2, hold: false };
     const asleep = houseAsleep(); // (asleep in bed: nobody out here, nothing to do)
     yardSeat = null;
     // My Tree's own world, as in My Tree: its sky, far hills, ground and sūrah flowers; the tree; its buddies (some in
     // the bushes), its tufts of grass
     const buds = pickBuds(prof),
-      spots = budSpots(buds.length, info.size, buds),
+      was = st.buds;
+    st.buds = buds;
+    pickHungry(prof); // (v2.15.8: a hungry buddy, its thought cloud: tap the fruit it wants, it walks over and eats)
+    st.buds = was;
+    const spots = budSpots(buds.length, info.size, buds),
       order = buds.map((id, j) => j).sort((p, q) => spots[p].y - spots[q].y),
       hide = [...new Set(spots.filter((sp) => sp.at != null).map((sp) => sp.at))];
-    const front = off(`${t.front}${order.filter((j) => spots[j].at != null).map((j) => treeBuddy(prof, buds[j], spots[j])).join('')}<g class="tbushfront" pointer-events="none">${hide.map((i) => ART.treeBush(i, info.size, night)).join('')}</g>${order.filter((j) => spots[j].at == null).map((j) => ({ y: spots[j].y, svg: treeBuddy(prof, buds[j], spots[j]) })).concat(t.tufts).sort((p, q) => p.y - q.y).map((e) => e.svg).join('')}`);
+    const front = offFlowers(`${t.front}${order.filter((j) => spots[j].at != null).map((j) => treeBuddy(prof, buds[j], spots[j])).join('')}<g class="tbushfront" pointer-events="none">${hide.map((i) => ART.treeBush(i, info.size, night)).join('')}</g>${order.filter((j) => spots[j].at == null).map((j) => ({ y: spots[j].y, svg: treeBuddy(prof, buds[j], spots[j]) })).concat(t.tufts).sort((p, q) => p.y - q.y).map((e) => e.svg).join('')}`);
     const can = (cls, lvl) => `<g class="${cls}">${Y.can(lvl)}</g>`;
     return `<div class="screen yscr${night ? ' night' : ''}">${bar('🌳 Backyard', asleep ? 'Asleep in bed 😴' : 'Tap the tap, then a plant', 'map')}
-    <div class="ys-view"><svg class="lhq-art ysvg" viewBox="${YARD_VB.join(' ')}" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg"><g class="tsvg" data-act="ywater">${off(t.back)}${Y.sky}</g><g class="yruns"></g>${Y.house.replace('class="yblind"', `class="yblind${patioShut ? ' shut' : ''}"`)}${Y.tap}<g data-act="ywater">${Y.bits}</g><g class="ywet"></g><g class="ytree" data-act="ywater" data-t="tree">${off(t.tree)}</g><g class="tsvg" data-act="ywater">${front}</g>
+    <div class="ys-view"><svg class="lhq-art ysvg" viewBox="${YARD_VB.join(' ')}" style="aspect-ratio:${YARD_VB[2]} / ${YARD_VB[3]}" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg"><g class="tsvg" data-act="ywater">${off(t.back)}${Y.sky}</g><g class="yruns"></g>${Y.house.replace('class="yblind"', `class="yblind${patioShut ? ' shut' : ''}"`)}${Y.tap}<g data-act="ywater">${Y.bits}</g><g class="ywet"></g><g class="tsvg ytree" data-act="ywater" data-t="tree">${t.tree}</g><g class="tsvg" data-act="ywater">${front}</g>
     <g class="ycan-t${yardSt.hold || asleep ? ' gone' : ''}" data-act="ycan" transform="${yardCanAt(GY)}">${can('', yardSt.lvl)}</g>
     <g class="yex${asleep ? ' gone' : ''}" data-act="ycan" style="transform:translate(${yardSt.x}px,${yardSt.y || GY + 40}px)"><g class="yexf"${yardSt.face < 0 ? ' transform="scale(-1 1)"' : ''}>${explorer({ view: 'front' }).replace('<svg ', '<svg x="-50" y="-150" width="100" height="150" ')}<g class="yhold${yardSt.hold ? '' : ' gone'}" transform="translate(34 -40) scale(.7)"><g class="ypour">${Y.can(yardSt.lvl)}</g></g></g></g>
     <g class="yfx"></g></svg></div>

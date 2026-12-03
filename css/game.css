@@ -14230,8 +14230,32 @@ body.v-house #bg {
   transform-box: fill-box;
   transform-origin: 50% 0%;
 }
-.ysvg .yswing.go .yswing-s {
-  animation: ySwing 1.6s ease-in-out infinite alternate both;
+/* (v2.15.8: the ropes tilt from their hooks and the seat moves with them: the ropes stay on the beam) */
+.ysvg .ysw-ropes {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+.ysvg .yswing.go .ysw-ropes {
+  animation: yRopes 1.6s ease-in-out infinite alternate both;
+}
+.ysvg .yswing.go .ysw-seat {
+  animation: ySeat 1.6s ease-in-out infinite alternate both;
+}
+@keyframes yRopes {
+  from {
+    transform: skewX(22deg);
+  }
+  to {
+    transform: skewX(-22deg);
+  }
+}
+@keyframes ySeat {
+  from {
+    transform: translateX(68.7px);
+  }
+  to {
+    transform: translateX(-68.7px);
+  }
 }
 @keyframes ySwing {
   from {
@@ -14275,7 +14299,8 @@ body.v-house #bg {
   .ysvg .ycloud,
   .ysvg .ybirdfly,
   .ysvg .ybf,
-  .ysvg .yswing.go .yswing-s {
+  .ysvg .yswing.go .ysw-ropes,
+  .ysvg .yswing.go .ysw-seat {
     animation: none;
   }
 }

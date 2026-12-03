@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.15.7 (2026-12-03) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.15.8 (2026-12-03) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -312,7 +312,14 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   behind things; shrubs' flowers all round.
   **v2.15.7:** the hall's clock tells the real time: hour, minute and (red) second hands (`.hclk-h/-m/-s`, rotated about
   the face's middle by attribute), set from the phone's clock by `houseClock()` every second while in the house (the
-  tap still spins them, `.hhand`). Tests: `v2150` (and `v2141`,
+  tap still spins them, `.hhand`).
+  **v2.15.8:** the backyard as big as My Tree: its view runs from just above the tree's crown (`yardTop(t)`: the tree
+  measured once in a hidden svg; at most 140, so a young tree still shows the house's upstairs window) down to 700
+  (`YARD_VB[1]`, `[3]`; the svg's `aspect-ratio` inline); its sky placed in what's in view (`ySky(night, top)`, a sun or
+  moon of its own when My Tree's is above the view). Hungry buddies can be fed there: `pickHungry` as in `openTree`, the
+  fruit (`tfruit`) and the buddies (`tbud`) keep their taps (only the flowers' are taken off), and after eating the
+  backyard is drawn again (`treeFruit`). The swing's ropes tilt from their hooks (`.ysw-ropes` skewed about their tops)
+  and the seat moves with them (`.ysw-seat`): they no longer come off the beam. Tests: `v2150` (and `v2141`,
   `v2149`, `v21412` use `at(stripX)` to place the explorer).
 - **Zooming (v2.14.13):** pinched in, everything keeps moving (children zoom in to see moving things; never pause
   them). A phone can leave parts of a moving drawing (an explorer's hair, hat: the head group moves) unpainted at the

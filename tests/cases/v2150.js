@@ -141,6 +141,7 @@
   // 7c. (v2.15.3) the in-game notes have this version
   const cl = await w.fetch('changelog.json').then((r) => r.json()), ver = (await w.fetch('sw.js').then((r) => r.text())).match(/VERSION = '([\d.]+)'/)[1];
   ok('the changelog has this version’s notes (the "Updated to" note lists them)', cl.latest === ver && cl.versions[0].v === cl.latest && cl.versions[0].notes.length > 0, cl.versions[0].v);
+  L.store().profiles[0].items.push('kitten-buddy', 'bee-buddy');
   // 8. the map: the backyard behind the cottage; the tree opens My Tree, the lawn the backyard
   L.go('map');
   await wait(1500);
@@ -152,11 +153,15 @@
   await wait(1500);
   await click(d.querySelector('.mback .mb-yard'), 1200);
   ok('…its lawn: the backyard, close up (My Tree’s world, the house behind, the tap)', L.st().view === 'yard' && !!d.querySelector('.ysvg .ytap') && !!d.querySelector('.ysvg .ytree') && !!d.querySelector('.ysvg [data-act=yin]'));
-  ok('…My Tree’s own sky, hills and buddies; no fences; the dining room and the play corner through the glass (v2.15.4)', !!d.querySelector('.ysvg .tsun') && !!d.querySelector('.ysvg .tfar') && !d.querySelector('.ysvg [data-act=tbud]') && !!d.querySelector('.ysvg .ydoor .hsvg [data-h=table]') && !d.querySelector('.ysvg .ydoor [data-h=patio]'));
+  ok('…My Tree’s own sky, hills and buddies; no fences; the dining room and the play corner through the glass (v2.15.4)', !!d.querySelector('.ysvg .tsun') && !!d.querySelector('.ysvg .tfar') && !!d.querySelector('.ysvg .ydoor .hsvg [data-h=table]') && !d.querySelector('.ysvg .ydoor [data-h=patio]'));
   ok('…the birdbath’s birds drink and flutter off', getComputedStyle(d.querySelector('.ysvg .ybb-head')).animationName === 'ybbDrink' && getComputedStyle(d.querySelector('.ysvg .ybb-b2')).animationName === 'ybbFly');
+  const yv = d.querySelector('.ysvg').getAttribute('viewBox').split(' ').map(Number);
+  ok('the backyard as big as My Tree (v2.15.8): the view from just above the tree to the grass', yv[1] > -200 && yv[3] < 900 && yv[1] + yv[3] === 700, yv.join(' '));
+  const fr0 = d.querySelector('.ysvg .ytree .tfruit'), bu0 = d.querySelector('.ysvg .tbud');
+  ok('…the fruit and the buddies keep their taps: a hungry buddy can be fed there', !!bu0 && bu0.dataset.act === 'tbud' && (!fr0 || fr0.dataset.act === 'tfruit'), !!fr0 + ' ' + !!bu0);
   const bd = d.querySelector('.ysvg [data-act=ybird]');
   await click(bd, 300);
-  ok('…a bird tapped flies off (and comes back later, v2.15.5)', bd.classList.contains('away'));
+  ok('…a bird tapped flies off (and comes back later, v2.15.5)', bd.classList.contains('away'), bd.isConnected + ' ' + bd.getAttribute('class') + ' ' + L.st().view);
   ok('…the sky all across: clouds, birds; butterflies flapping; shrubs; no fences', d.querySelectorAll('.ysvg .ycloud').length >= 5 && !!d.querySelector('.ysvg .ybirdfly') && d.querySelectorAll('.ysvg .ybf').length >= 4 && !d.querySelector('.ysvg .yfence'));
   await click(d.querySelector('.ysvg [data-act=yswing]'), 200);
   let swung = false;
