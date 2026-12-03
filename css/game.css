@@ -14359,10 +14359,59 @@ body.v-house #bg {
     opacity: 0;
   }
 }
-.ysvg .yblind .ybl-shut,
-.ysvg .yblind.shut .ybl-open {
-  display: none;
+
+/* ---- v2.15.9 (2026-12-03): the glass door's venetian blind: its slats tilt (edge on, horizontal: open; flat: closed);
+   blinds and curtains open with an animation too (they rolled or drew shut nicely, but opened with a fade) ---- */
+.hsvg [data-w='patio'] .vbs,
+.ysvg .yblind .vbs {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: scaleY(0.2);
+  transition: transform 0.45s ease-in-out;
 }
-.ysvg .yblind.shut .ybl-shut {
+.hsvg [data-w='patio'].shut .vbs,
+.ysvg .yblind.shut .vbs {
+  transform: none;
+}
+.hsvg [data-w='patio']:not(.shut) .vbsl,
+.ysvg .yblind:not(.shut) .vbsl {
+  pointer-events: none; /* (open: a tap on the glass goes through the door) */
+}
+.hsvg .hx[data-h='curtain'].tog:not(.shut) .cu-shut {
   display: inline;
+  animation: cuOpen 0.45s ease-in forwards;
+  pointer-events: none;
+}
+.hsvg .hx[data-h='curtain'][data-o='b'].tog:not(.shut) .cu-shut {
+  animation-name: blOpen;
+}
+.hsvg .hx[data-h='curtain'].tog:not(.shut) .cu-open {
+  animation: hsIn 0.3s ease-out 0.3s both;
+}
+@keyframes cuOpen {
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(0.25);
+    opacity: 0;
+  }
+}
+@keyframes blOpen {
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: scaleY(0.08);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hsvg .hx[data-h='curtain'].tog:not(.shut) .cu-shut {
+    display: none;
+  }
+  .hsvg [data-w='patio'] .vbs,
+  .ysvg .yblind .vbs {
+    transition: none;
+  }
 }
