@@ -6,6 +6,8 @@
 (async () => {
   fixture();
   const { w, d, L } = await openGame();
+  // (v2.15.0) a place in the old one-floor strip of rooms, in the two-floor house
+  const HS = w.LHQ_ART.HOUSE, at = (sx) => { const z = Math.min(7, Math.floor(sx / 820)); return { x: Math.round(HS.at(z, sx, 0)[0]), fl: HS.AREAS.find((a) => a.z === z).fl }; };
   w.__occasion = '';
   const errs = watchErrors(w);
   const click = async (el, ms = 400) => { el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(ms); return el; };
@@ -14,7 +16,7 @@
   L.prefs().theme = 'light';
   L.garden(true);
   // curtains
-  L.go('house', { x: 2050, face: 1 });
+  L.go('house', Object.assign(at(2050), { face: 1 }));
   await wait(900);
   const cs = () => [...d.querySelectorAll('.hsvg [data-h=curtain][data-w="' + d.querySelector('.hsvg [data-h=curtain]').dataset.w + '"]')];
   await click(cs()[0], 600);
@@ -26,7 +28,7 @@
   await click(d.querySelector('.hsvg [data-h=desklamp]'), 300);
   ok('the reading lamp switches the study’s light', !!d.querySelector('.hsvg .hrlit[data-z="2"].on') !== lit0);
   // the teepee
-  L.go('house', { x: 6000, face: 1 });
+  L.go('house', Object.assign(at(6000), { face: 1 }));
   await wait(900);
   const tp = d.querySelector('.hsvg [data-h=teepee]');
   await click(tp, 700);
@@ -36,7 +38,7 @@
   await click(tp, 700);
   ok('…closed and opened again: a different buddy', tp.classList.contains('open') && tp.dataset.last !== pal1, pal1 + ' → ' + tp.dataset.last);
   // brushing teeth
-  L.go('house', { x: 3560, face: -1 });
+  L.go('house', Object.assign(at(3560), { face: -1 }));
   await wait(900);
   const brush = d.querySelector('.hsvg [data-h=brush]');
   await click(brush, 250);
@@ -51,7 +53,7 @@
   const kinds = bubs.slice(0, 6).map((b) => (b.classList.contains('fx-float') ? 'f' : b.classList.contains('fx-pop') ? 'p' : '?'));
   ok('bath bubbles pop, or float up first', !kinds.includes('?'), kinds.join(''));
   // eating: the food flies to the mouth
-  L.go('house', { x: 4300, face: 1 });
+  L.go('house', Object.assign(at(4300), { face: 1 }));
   await wait(900);
   d.querySelectorAll('.hsvg [data-h=fridge]').forEach((f) => f.classList.add('isopen'));
   const milk = [...d.querySelectorAll('.hsvg [data-fx=eat]')].find((f) => f.textContent === '🥛');
@@ -61,7 +63,7 @@
   ok('…gone in: a munch, a smile', !d.querySelector('.hs-bite') && !!d.querySelector('.hs-ex.munch') && !!d.querySelector('.hs-yum'));
   ok('lots to eat around the house (the fridge, cupboards, the oven, the tables)', d.querySelectorAll('.hsvg [data-fx=eat]').length >= 25, d.querySelectorAll('.hsvg [data-fx=eat]').length);
   // a stick from the stand
-  L.go('house', { x: 400, face: 1 });
+  L.go('house', Object.assign(at(400), { face: 1 }));
   await wait(900);
   const stick = d.querySelector('.hsvg [data-h=stick][data-id="crystal-staff"]');
   await click(stick, 900);
@@ -81,7 +83,7 @@
   // (v2.14.13) zoomed in: everything keeps moving (no pause); the house pans every way
   const head = d.querySelector('svg.ex .ex-head');
   ok('the explorer’s moving parts keep moving (nothing paused for zooming)', !!head && w.getComputedStyle(head).animationName !== 'none' && !d.documentElement.classList.contains('vvzoom'));
-  L.go('house', { x: 400, face: 1 });
+  L.go('house', Object.assign(at(400), { face: 1 }));
   await wait(600);
   ok('in My House, a zoomed-in page can pan up and down as well as sideways', /^(manipulation|auto)$|pan-x pan-y/.test(w.getComputedStyle(d.querySelector('.hs-view')).touchAction));
   ok('no game errors', errs.length === 0, errs.join(' | '));

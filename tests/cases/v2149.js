@@ -5,6 +5,8 @@
 (async () => {
   fixture();
   const { w, d, L } = await openGame();
+  // (v2.15.0) a place in the old one-floor strip of rooms, in the two-floor house
+  const HS = w.LHQ_ART.HOUSE, at = (sx) => { const z = Math.min(7, Math.floor(sx / 820)); return { x: Math.round(HS.at(z, sx, 0)[0]), fl: HS.AREAS.find((a) => a.z === z).fl }; };
   w.__occasion = '';
   const errs = watchErrors(w);
   const click = async (el, ms = 400) => { el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(ms); return el; };
@@ -12,7 +14,7 @@
   const id = L.store().cur;
   L.prefs().theme = 'light';
   L.garden(true);
-  L.go('house', { x: 2891, face: 1 });
+  L.go('house', Object.assign(at(2891), { face: 1 }));
   await wait(1000);
   await click(d.querySelector('.hsvg .hdua[data-h=bed]'), 1200);
   ok('awake: the bed’s duʿā is before sleeping, with 😴 Go to sleep', !!card() && /Before sleeping/.test(card().textContent) && !!card().querySelector('[data-act=hsleep]'));
@@ -41,7 +43,7 @@
   await click(d.querySelector('.hs-bar [data-act=hout]'), 2200);
   ok('going out while asleep wakes them', !L.prefs().asleep.includes(id) && L.st().view === 'map');
   // fruit off the table
-  L.go('house', { x: 5330, face: 1 });
+  L.go('house', Object.assign(at(5330), { face: 1 }));
   await wait(1000);
   const fruit = [...d.querySelectorAll('.hsvg [data-h=fruit][data-fx=eat]')].find((f) => f.textContent === '🍇');
   ok('fruit on the table to eat (and in the kitchen’s bowl)', d.querySelectorAll('.hsvg [data-h=fruit][data-fx=eat]').length >= 7);

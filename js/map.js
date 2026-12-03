@@ -23,7 +23,7 @@
   const WGAP = 150; // extra room where one world turns into the next
   const START = 300; // room below the first stop (start meadow)
   const TOP = 680; // room above the last stop: the summit, clear of the horizon at the top of the screen
-  const HOME_H = 420; // (v2.14.1) more room above the Garden's pavilion: My House in its own garden
+  const HOME_H = 900; // (v2.14.1) more room above the Garden's pavilion: My House in its own garden (v2.15.0: and its backyard)
   const DOT = 30; // distance between the stepping dots of the path
   const EX_FOOT = 33; // the explorer is drawn 72 px wide with its feet at 92/200 of the width
   const BH = 130; // height of the border strip between two worlds (LHQ_ART.BORDER_H)
@@ -393,6 +393,7 @@
       // (v2.14.1) My House: its garden past a gate above the pavilion, and the house itself (tap it to go in)
       if (cfg.home) {
         const T = homeT();
+        if (cfg.backyard) html.push(`<div class="mback" style="left:0;top:${(T - 1000).toFixed(1)}px;width:${width}px;height:620px">${ART.backyard(L.cx, T, width, cfg.night, cfg.backyard)}</div>`); // (v2.15.0)
         html.push(`<div class="mhome" data-x="${L.cx.toFixed(1)}" data-y="${(T - 220).toFixed(1)}" style="left:0;top:${(T - 470).toFixed(1)}px;width:${width}px;height:500px" aria-hidden="true">${ART.homeYard(L.cx, T, width, cfg.night)}</div>`);
         html.push(`<button class="mhouse" data-act="house" data-x="${L.cx.toFixed(1)}" data-y="${(T - 316).toFixed(1)}" style="left:${(L.cx - 116).toFixed(1)}px;top:${(T - 532).toFixed(1)}px" aria-label="My House">${ART.cottage(cfg.night)}</button>`);
       }

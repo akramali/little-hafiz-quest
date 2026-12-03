@@ -67,15 +67,43 @@
     prof.prog[100] = full(2);
     L.go('elder', { i: idx(100), p: 0, qs: [{ k: 2, kind: 'next', cut: 0, throw: 'sand' }, { k: 4, kind: 'next', cut: 0, throw: 'water' }, { k: 6, kind: 'next', cut: 0, throw: 'sand' }], q: 1, marks: [true], hurt: false, fallen: [], phase: 'ask', anytime: false, rematch: false, result: null, ack: '' });
   }
-  else if (shot === 'house' || shot === 'kitchen' || shot === 'sleep') {
-    // (v2.14.9) My House: the hall (the newest sticks in their stand, bags on hooks); the kitchen, the fridge and a
-    // cupboard open; asleep in bed
+  else if (shot === 'house' || shot === 'kitchen' || shot === 'sleep' || shot === 'loft') {
+    // (v2.14.9) My House: (v2.15.0: two floors) the foyer (the front door, the newest sticks in their stand, bags on
+    // hooks, the stairs up); the kitchen, the fridge and a cupboard open; asleep in bed; the loft (armchairs, the easel)
+    const HS = w.LHQ_ART.HOUSE;
     prof.items.push('crystal-staff', 'star-staff', 'reading-satchel', 'book-pouch');
     if (shot === 'sleep') L.prefs().asleep = [prof.id];
     L.garden(true);
-    L.go('house', { x: { house: 640, kitchen: 4380, sleep: 2770 }[shot], face: 1 });
+    L.go('house', { house: { x: 2700, fl: 0 }, kitchen: { x: Math.round(HS.at(5, 4380, 0)[0]), fl: 0 }, sleep: { x: Math.round(HS.at(3, 2770, 0)[0]), fl: 1 }, loft: { x: 2950, fl: 1 } }[shot]);
     await wait(1200);
     if (shot === 'kitchen') d.querySelectorAll('.hsvg [data-h=fridge]')[1].classList.add('isopen'), d.querySelector('.hsvg [data-h=cupboard][data-hinge=r]').classList.add('isopen');
+  } else if (shot === 'backyard') {
+    // (v2.15.0) on the map, the backyard behind the house: My Tree's world, fenced, the tap, rabbits and squirrels
+    w.__treeSize = 0.72;
+    prof.items.push('kitten-buddy', 'bee-buddy', 'turtle-buddy');
+    L.garden(true);
+    L.go('map');
+    await wait(1500);
+    d.querySelector('.mback').scrollIntoView({ block: 'start' });
+    w.scrollBy(0, 60);
+  } else if (shot === 'water') {
+    // (v2.15.0) the backyard close up: watering a flower (the can tipped, drops, the earth darker, a sparkle)
+    w.__treeSize = 0.72;
+    prof.items.push('kitten-buddy', 'bee-buddy', 'turtle-buddy');
+    L.garden(true);
+    L.go('yard');
+    await wait(1200);
+    const v = d.querySelector('.ys-view'), svg = v.querySelector('.ysvg'), ex = svg.querySelector('.yex');
+    const cx = -760 + (v.scrollLeft + v.clientWidth / 2) / (v.clientHeight / 900) - 70;
+    svg.querySelector('.yhold').classList.remove('gone');
+    svg.querySelector('.ycan-t').classList.add('gone');
+    ex.style.transition = 'none';
+    ex.style.transform = `translate(${cx}px,690px)`;
+    svg.querySelector('.ypour').setAttribute('transform', 'rotate(36)');
+    svg.querySelector('.yexf').removeAttribute('transform');
+    svg.querySelectorAll('.ywl').forEach((e) => e.style.setProperty('--l', '.7'));
+    svg.querySelector('.yfx').innerHTML = `<g>${[0, 1, 2, 3, 4, 5].map((j) => `<path d="M${cx + 82 + (j % 3) * 7} ${646 + j * 8} q-4 9 0 12 q4 -3 0 -12z" fill="#7fd8ff" stroke="#3d7be0" stroke-width="1.4"/>`).join('')}</g><text x="${cx + 110}" y="590" font-size="44" text-anchor="middle">✨</text>`;
+    svg.querySelector('.ywet').innerHTML = `<ellipse cx="${cx + 104}" cy="700" rx="46" ry="8" fill="#6b4426" opacity=".4"/>`;
   }
   await wait(shot === 'summit' ? 9000 : 1500);
   done();

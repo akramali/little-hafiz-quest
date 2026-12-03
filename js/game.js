@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.14.13';
+  const VERSION = '2.15.0';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -2064,6 +2064,8 @@
     if (st.view === 'surah') showSelectedCheckpoint();
     if (st.view === 'tree') placeSun();
     if (st.view === 'house') houseMount(); // (v2.14.4)
+    if (st.view === 'easel') easelMount(); // (v2.15.0)
+    if (st.view === 'yard') yardMount(); // (v2.15.0)
     // a new āyah in Look & Repeat or Word Steps slides in from its side, however it came (a swipe, a popped bubble,
     // its number, Next), like turning a page (v2.9.4)
     const ak = st.view + ':' + st.i + ':' + st.p;
@@ -2351,6 +2353,7 @@
       topProp: 'garden-pavilion',
       bedfire: { lit: true, svg: ART.campfire(3) }, // (v2.13.0; v2.13.4: lit any time, the way into bedtime by day too)
       home: true, // (v2.14.1) My House, in its garden past the pavilion
+      backyard: yardLayers(prof, isNight()), // (v2.15.0) its backyard: My Tree's world, behind the house
       spot, // (v2.14.1) standing by the campfire after bedtime, or by the house after a visit
       startLabel: '🌷 Start',
       gate: { at: 'start', act: 'gardenout', label: 'Back to the Summit' },
@@ -4940,7 +4943,7 @@
           break;
         }
         // (v2.14.9) asleep in My House: the game goes on from there (in bed, to wake up)
-        const to = () => (houseAsleep() ? ((inGarden = true), go('house', { x: ART.HOUSE.BED.x + ART.HOUSE.BED.len / 2, face: 1 })) : go('map'));
+        const to = () => (houseAsleep() ? ((inGarden = true), go('house', { x: houseBedAt().side, fl: 1, face: 1 })) : go('map'));
         const sp = $app.querySelector('.splash');
         if (sp && !reduceMotion) {
           sp.classList.add('leaving');
@@ -5343,6 +5346,11 @@
         if (houseAsleep()) houseDua('wake', $app.querySelector('.hs-ex'));
         else houseGo(+b.dataset.d);
         break;
+      case 'hfl':
+        // (v2.15.0) up the stairs to the loft, or down to the foyer
+        if (houseAsleep()) houseDua('wake', $app.querySelector('.hs-ex'));
+        else houseFloor();
+        break;
       case 'hsleep':
         // (v2.14.9) to bed: comfy clothes, under the quilt, eyes shut; the bedroom's light off
         sfx.chime();
@@ -5356,7 +5364,8 @@
         sfx.chime();
         houseDuaHide();
         houseSleep(false);
-        st.x = ART.HOUSE.BED.x + ART.HOUSE.BED.len / 2;
+        st.x = houseBedAt().side;
+        st.fl = 1;
         st.face = 1;
         if (houseLights && isNight()) houseLights[3] = true;
         render();
@@ -5368,7 +5377,7 @@
       case 'hbag':
         // (v2.14.4) from the wardrobe's duʿā: My Explorer, and Back into the house there
         sfx.tap();
-        go('bag', { tab: 'hat', ret: { view: 'house', x: st.x, face: st.face } });
+        go('bag', { tab: 'hat', ret: { view: 'house', x: st.x, fl: st.fl, face: st.face } });
         break;
       case 'hx':
         houseTap(b);
@@ -5389,6 +5398,52 @@
         sfx.tap();
         houseDuaHide();
         break;
+      case 'yard':
+        // (v2.15.0) the backyard, from the map
+        sfx.tap();
+        closeRail();
+        spot = 'home';
+        go('yard');
+        break;
+      case 'ytap':
+        sfx.tap();
+        yardFill();
+        break;
+      case 'ywater': {
+        const svg = b.closest('.ysvg'),
+          p = svg && new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+        if (!p) break;
+        sfx.tap();
+        if (b.dataset.t === 'tree') yardWater(200, 606, true);
+        else yardWater(Math.max(-400, Math.min(1300, p.x)), Math.max(560, p.y), false);
+        break;
+      }
+      case 'yin':
+        houseTrip(true);
+        break;
+      case 'eztool':
+      case 'ezcol': {
+        // (v2.15.0) the easel: a tool, a colour
+        sfx.tap();
+        if (act === 'eztool') ezTool = b.dataset.t;
+        else ezCol = b.dataset.c;
+        $app.querySelectorAll('.' + (act === 'eztool' ? 'ez-t' : 'ez-c')).forEach((x) => {
+          const on = x === b;
+          x.classList.toggle('on', on);
+          x.setAttribute('aria-pressed', on);
+        });
+        break;
+      }
+      case 'ezclear': {
+        sfx.whoosh();
+        const cv = $app.querySelector('.ez-cv');
+        if (cv) {
+          const g = cv.getContext('2d');
+          g.fillStyle = EZ_PAPER;
+          g.fillRect(0, 0, cv.width, cv.height);
+        }
+        break;
+      }
       case 'tfruit':
         treeFruit(b);
         break;
@@ -5554,6 +5609,7 @@
           if (scr) scr.classList.remove('fullv');
           break;
         }
+        if (st.view === 'easel') easelSave(); // (v2.15.0: the drawing stays on the easel)
         const to = b.dataset.to;
         if (to === 'map') go('map');
         else if (to === 'splash') go('splash');
@@ -7387,7 +7443,7 @@
     if (st.view !== 'house') return;
     const v = $app.querySelector('.hs-view'),
       k = houseScale();
-    if (v) v.scrollLeft = Math.max(0, st.x * k - v.clientWidth / 2);
+    if (v) houseCam(v, k, st.x, houseFeet(st.fl), 'auto');
   });
   // a fallen fruit is gone (eaten, picked up or faded): it stays off the tree until it grows back
   function fruitGone(el) {
@@ -8215,6 +8271,22 @@
     document.body.appendChild(p);
     setTimeout(() => p.remove(), 1700);
   }
+  // (v2.15.0) a dollhouse of two floors: where things are. The area (room) at x on a floor; where the explorer's feet
+  // are on a floor; the areas of a floor, left to right; where the arrows walk to in an area
+  const houseFeet = (fl) => (fl ? ART.HOUSE.Yu : ART.HOUSE.Yg) + 794;
+  const houseAreas = (fl) => ART.HOUSE.AREAS.filter((a) => a.fl === (fl ? 1 : 0));
+  function houseArea(x, fl) {
+    const A = houseAreas(fl);
+    return (A.find((a) => x >= a.x0 && x < a.x1) || (x < A[0].x0 ? A[0] : A[A.length - 1])).z;
+  }
+  const houseStop = (a) => (a.col !== 'F' ? a.cx : a.fl ? ART.HOUSE.HOLE[0] - 60 : ART.HOUSE.ENTRY.x + 150);
+  // asleep in bed: where the explorer lies, the quilt, the z's (the bedroom's drawing, in the house)
+  function houseBedAt() {
+    const HS = ART.HOUSE,
+      { s, tx, ty } = HS.XF[3],
+      B = HS.BED;
+    return { ex: tx + (B.x + 117) * s, ey: ty + 750 * s, s, zx: tx + (B.x + 118) * s, zy: ty + (B.top - 236) * s, side: Math.round(tx + (B.x + B.len / 2) * s) };
+  }
   // (v2.14.8) the lights, room by room: each room's switch (on at night, off by day, until switched; only while in the house)
   let houseLights = null;
   const houseLit = (z) => (houseLights ? houseLights[z] : isNight());
@@ -8223,7 +8295,16 @@
     if (!scr) return;
     scr.querySelectorAll('.hsvg [data-z]').forEach((el) => el.classList.toggle('on', houseLit(+el.dataset.z)));
     const ex = scr.querySelector('.hs-ex');
-    if (ex) ex.classList.toggle('dim', isNight() && !houseLit(houseRoom(st.x)));
+    if (ex) ex.classList.toggle('dim', isNight() && !houseLit(houseArea(st.x, st.fl)));
+  }
+  // (v2.15.0) the drawing on the loft's easel: the one drawn this time the game is open (not kept), else the house
+  let easelPic = '';
+  function houseEasel() {
+    const e = $app.querySelector('.hsvg [data-h=easel]'),
+      im = e && e.querySelector('.easel-img');
+    if (!im || !easelPic) return;
+    im.setAttribute('href', easelPic);
+    e.classList.add('drawn');
   }
   function houseSvg(prof, night) {
     const t = treeArt(treeOpts(prof, treeSeen(prof), night)),
@@ -8234,44 +8315,52 @@
     if (!houseKept || houseKept[0] !== key) houseKept = [key, ART.house({ night, tree: t, sticks, bags })];
     return houseKept[1];
   }
-  const HZ = () => ART.HOUSE.ZW;
-  const houseRoom = (x) => Math.max(0, Math.min(ART.HOUSE.NZ - 1, Math.floor(x / HZ())));
+  const houseDots = (fl, z) => houseAreas(fl).map((a) => `<i class="${a.z === z ? 'on' : ''}" data-z="${a.z}">${a.icon}</i>`).join('');
   V.house = () => {
     const prof = P(),
       night = isNight(),
-      HS = ART.HOUSE,
-      x = st.x == null ? HZ() * (st.z || 0) + HZ() / 2 : st.x,
-      z = houseRoom(x);
-    st.x = x;
+      HS = ART.HOUSE;
+    if (st.x == null) (st.x = HS.ENTRY.x), (st.fl = 0);
+    st.fl = st.fl ? 1 : 0;
+    const z = houseArea(st.x, st.fl),
+      bed = houseBedAt();
     return `<div class="screen hscr${night ? ' night' : ''}">
-    <div class="hs-view"><div class="hs-strip">${houseSvg(prof, night)}${
+    <div class="hs-view"><div class="hs-strip" style="--ww:${HS.WW};--wh:${HS.WH}">${houseSvg(prof, night)}${
       houseAsleep()
-        ? `<div class="hs-ex asleep" data-act="hwakeq" role="button" aria-label="Wake up" style="--ex:${HS.BED.x + 117}"><div class="hs-exin">${ART.explorer(prof.look, sleepWear(prof), { view: 'front', mood: 'sleep' })}</div></div>${ART.houseQuilt()}<div class="hs-zzz" style="--zx:${HS.BED.x + 118};--zy:${HS.BED.top - 236}"><i>z</i><i>z</i><i>Z</i></div>`
-        : `<div class="hs-ex${st.face < 0 ? ' left' : ''}" style="--ex:${x}"><div class="hs-exin">${explorer({ view: 'front' })}</div></div>`
+        ? `<div class="hs-ex asleep" data-act="hwakeq" role="button" aria-label="Wake up" style="--ex:${bed.ex.toFixed(1)};--ey:${bed.ey.toFixed(1)};--es:${bed.s.toFixed(4)}"><div class="hs-exin">${ART.explorer(prof.look, sleepWear(prof), { view: 'front', mood: 'sleep' })}</div></div>${ART.houseQuilt()}<div class="hs-zzz" style="--zx:${bed.zx.toFixed(1)};--zy:${bed.zy.toFixed(1)}"><i>z</i><i>z</i><i>Z</i></div>`
+        : `<div class="hs-ex${st.face < 0 ? ' left' : ''}" style="--ex:${st.x};--ey:${houseFeet(st.fl)}"><div class="hs-exin">${explorer({ view: 'front' })}</div></div>`
     }</div></div>
-    <div class="hs-bar"><button class="icon-btn" data-act="hout" aria-label="Go out">${ICON.back}</button><div class="hs-ttl"><b>${HS.ICONS[z]} ${HS.NAMES[z]}</b><small>My House</small></div><span class="hs-sp"></span></div>
+    <div class="hs-bar"><button class="icon-btn" data-act="hout" aria-label="Go out">${ICON.back}</button><div class="hs-ttl"><b>${HS.ICONS[z]} ${HS.NAMES[z]}</b><small>My House</small></div><button class="icon-btn hs-fl" data-act="hfl" data-fl="${st.fl}" aria-label="${st.fl ? 'Go downstairs' : 'Go upstairs'}">${st.fl ? '⬇️' : '⬆️'}</button></div>
     <button class="hs-arr l" data-act="hgo" data-d="-1" aria-label="Walk left">‹</button><button class="hs-arr r" data-act="hgo" data-d="1" aria-label="Walk right">›</button>
-    <div class="hs-dots" aria-hidden="true">${HS.ICONS.map((ic, j) => `<i class="${j === z ? 'on' : ''}">${ic}</i>`).join('')}</div>
+    <div class="hs-dots" data-fl="${st.fl}" aria-hidden="true">${houseDots(st.fl, z)}</div>
     <div class="hs-dua" role="dialog" hidden></div>
   </div>`;
   };
-  // after drawing: the view scrolled to the explorer; the room's name and dots follow the scroll; a duʿā when coming in
+  // after drawing: the view on the explorer; the room's name and dots follow the view; a duʿā when coming in
   let houseScrollT = 0;
   function houseScale() {
     const scr = $app.querySelector('.hscr'),
       v = scr && scr.querySelector('.hs-view');
     if (!v) return 1;
-    const k = v.clientHeight / ART.HOUSE.H;
-    scr.style.setProperty('--hk', k.toFixed(5)); // (everything placed by the house's own height on the screen)
+    const k = v.clientHeight / ART.HOUSE.H; // (a floor fills the screen's height)
+    scr.style.setProperty('--hk', k.toFixed(5)); // (everything placed by the house's own units on the screen)
     return k;
+  }
+  // the view on a spot (the explorer's feet): their floor top to bottom, them in the middle
+  function houseCam(v, k, x, y, behavior) {
+    v.scrollTo({ left: Math.max(0, x * k - v.clientWidth / 2), top: Math.max(0, (y - 784) * k), behavior });
   }
   function houseMount() {
     const v = $app.querySelector('.hs-view');
     if (!v) return;
     const k = houseScale();
-    v.scrollLeft = Math.max(0, st.x * k - v.clientWidth / 2);
+    if (houseAsleep()) {
+      const b = houseBedAt();
+      houseCam(v, k, b.side, houseFeet(1), 'auto');
+    } else houseCam(v, k, st.x, houseFeet(st.fl), 'auto');
     houseLabel();
     houseLightsShow();
+    houseEasel();
     v.addEventListener(
       'scroll',
       () => {
@@ -8291,73 +8380,172 @@
       }, 450);
     }
   }
-  // the room in the middle of the screen: its name, its dot, the arrows
+  // the room in the middle of the view: its name, its floor's dots; the arrows; the backyard behind the windows,
+  // moving a little slower than the house (--yp)
   function houseLabel() {
     const scr = $app.querySelector('.hscr'),
       v = scr && scr.querySelector('.hs-view');
     if (!v) return;
     const HS = ART.HOUSE,
       k = v.clientHeight / HS.H,
-      z = houseRoom((v.scrollLeft + v.clientWidth / 2) / k),
+      cx = (v.scrollLeft + v.clientWidth / 2) / k,
+      cy = (v.scrollTop + v.clientHeight / 2) / k,
+      fl = cy < HS.Yg ? 1 : 0,
+      z = houseArea(cx, fl),
       t = scr.querySelector('.hs-ttl b'),
       name = `${HS.ICONS[z]} ${HS.NAMES[z]}`;
+    scr.style.setProperty('--yp', ((cx - HS.VP) * 0.8).toFixed(1));
     if (t.textContent !== name) t.textContent = name;
-    scr.querySelectorAll('.hs-dots i').forEach((x, j) => x.classList.toggle('on', j === z));
-    const xr = houseRoom(st.x);
-    scr.querySelector('.hs-arr.l').disabled = xr === 0 && st.x <= HZ() / 2 + 1;
-    scr.querySelector('.hs-arr.r').disabled = xr === HS.NZ - 1 && st.x >= HS.W - HZ() / 2 - 1;
+    const dots = scr.querySelector('.hs-dots');
+    if (dots.dataset.fl !== String(fl)) (dots.dataset.fl = fl), (dots.innerHTML = houseDots(fl, z));
+    dots.querySelectorAll('i').forEach((x) => x.classList.toggle('on', +x.dataset.z === z));
+    const A = houseAreas(st.fl),
+      i = A.findIndex((a) => a.z === houseArea(st.x, st.fl));
+    scr.querySelector('.hs-arr.l').disabled = i === 0 && st.x <= houseStop(A[0]) + 1;
+    scr.querySelector('.hs-arr.r').disabled = i === A.length - 1 && st.x >= houseStop(A[A.length - 1]) - 1;
+    const fb = scr.querySelector('.hs-fl');
+    if (fb && fb.dataset.fl !== String(st.fl)) {
+      fb.dataset.fl = st.fl;
+      fb.textContent = st.fl ? '⬇️' : '⬆️';
+      fb.setAttribute('aria-label', st.fl ? 'Go downstairs' : 'Go upstairs');
+    }
   }
-  // the explorer walks to x (house units), facing the way they go (and staying that way); the view follows; the
-  // bathroom's doors swing open as they pass and shut behind them; then (then)
+  // the way from where the explorer is to x on a floor: along the floor; upstairs round the back of the stairwell's
+  // opening; between the floors up or down the stairs (from the foyer's front, in, to the back of the loft)
+  function houseRoute(x0, y0, x1, f1) {
+    const HS = ART.HOUSE,
+      S = HS.STAIRS,
+      [h0, h1] = HS.HOLE,
+      Fu = houseFeet(1),
+      Fg = houseFeet(0),
+      top = [S.cx1, S.uB - 2],
+      foot = [S.cx0, Fg],
+      pts = [];
+    if (f1 && x1 > h0 && x1 < h1) x1 = x1 < (h0 + h1) / 2 ? h0 : h1; // (not into the stairwell)
+    const lane = (xa, xb, f) => {
+      if (f && xa <= h0 && xb >= h1) pts.push([h0, Fu], [h0, S.uB], [h1, S.uB], [h1, Fu]);
+      else if (f && xa >= h1 && xb <= h0) pts.push([h1, Fu], [h1, S.uB], [h0, S.uB], [h0, Fu]);
+      pts.push([xb, f ? Fu : Fg]);
+    };
+    const offTop = () => {
+      const sd = x1 < S.cx1 ? h0 : h1;
+      pts.push([sd, S.uB], [sd, Fu]);
+      lane(sd, x1, 1);
+    };
+    const down = () => (pts.push(top, foot), lane(S.cx0, x1, 0));
+    if (y0 > Fu + 6 && y0 < Fg - 6) {
+      // (on the stairs)
+      if (f1) pts.push(top), offTop();
+      else pts.push(foot), lane(S.cx0, x1, 0);
+    } else if (y0 <= Fu + 6) {
+      if (y0 < Fu - 6) {
+        // (at the back of the opening, crossing)
+        if (f1) {
+          const sd = x1 < x0 ? h0 : h1;
+          pts.push([sd, S.uB], [sd, Fu]);
+          lane(sd, x1, 1);
+        } else down();
+      } else if (f1) lane(x0, x1, 1);
+      else {
+        const sd = x0 < S.cx1 ? h0 : h1;
+        lane(x0, sd, 1);
+        pts.push([sd, S.uB]);
+        down();
+      }
+    } else if (!f1) lane(x0, x1, 0);
+    else pts.push(foot, top), offTop();
+    return pts;
+  }
+  // the explorer walks to x on a floor (fl), facing the way they go; the view follows; the doors on the way open as
+  // they go through and shut behind them; then (then)
   let houseWalkT = 0;
-  function houseWalkTo(x, then) {
+  function houseWalkTo(x, fl, then) {
     const scr = $app.querySelector('.hscr'),
       v = scr && scr.querySelector('.hs-view'),
       ex = scr && scr.querySelector('.hs-ex');
     if (!ex) return;
     const HS = ART.HOUSE,
-      k = v.clientHeight / HS.H;
-    x = Math.max(110, Math.min(HS.W - 110, x));
+      k = v.clientHeight / HS.H,
+      A = houseAreas(fl);
+    fl = fl ? 1 : 0;
+    x = Math.max(A[0].x0 + 110, Math.min(A[A.length - 1].x1 - 110, x));
     // (a walk already going: on from where the explorer is now)
-    const from = houseWalkT ? parseFloat(getComputedStyle(ex).left) / k : st.x;
-    clearTimeout(houseWalkT);
-    const dist = Math.abs(x - from),
-      ms = reduceMotion ? 0 : Math.round(Math.max(300, Math.min(2600, dist * 1.7)));
-    if (dist > 2) {
-      st.face = x < from ? -1 : 1;
-      ex.classList.toggle('left', st.face < 0);
+    let px = st.x,
+      py = houseFeet(st.fl);
+    if (houseWalkT) {
+      const cs = getComputedStyle(ex);
+      px = parseFloat(cs.left) / k;
+      py = parseFloat(cs.top) / k + 280;
     }
+    clearTimeout(houseWalkT);
+    const pts = houseRoute(px, py, x, fl);
+    x = pts[pts.length - 1][0];
+    // the doors on the way (and one by where they stop)
+    const segs = [[px, py], ...pts],
+      on = (y) => (y < HS.Yg ? 1 : 0);
+    scr.querySelectorAll('.hdoor').forEach((d) => {
+      const dx = +d.dataset.door,
+        df = +d.dataset.fl,
+        hit = segs.some((p, j) => j && on(p[1]) === df && on(segs[j - 1][1]) === df && (segs[j - 1][0] - dx) * (p[0] - dx) <= 0) || (df === fl && Math.abs(x - dx) < 60);
+      if (hit) d.classList.remove('closing'), d.classList.add('open');
+    });
     const svg = ex.querySelector('.ex');
-    const doors = [...scr.querySelectorAll('.hdoor')].filter((d) => (from - +d.dataset.door) * (x - +d.dataset.door) <= 0 || Math.abs(x - +d.dataset.door) < 60);
-    doors.forEach((d) => (d.classList.remove('closing', 'open-r', 'open-l'), d.classList.add('open', x > from ? 'open-r' : 'open-l')));
-    if (dist > 2 && svg) svg.classList.add('walk');
+    if (svg && pts.some((p) => Math.hypot(p[0] - px, p[1] - py) > 2)) svg.classList.add('walk');
     ex.style.transition = 'none';
-    ex.style.setProperty('--ex', from);
+    ex.style.setProperty('--ex', px.toFixed(1));
+    ex.style.setProperty('--ey', py.toFixed(1));
     void ex.offsetWidth;
-    ex.style.transition = `left ${ms}ms linear`;
-    ex.style.setProperty('--ex', x);
-    v.scrollTo({ left: Math.max(0, x * k - v.clientWidth / 2), behavior: reduceMotion ? 'auto' : 'smooth' });
     st.x = x;
-    houseWalkT = setTimeout(() => {
-      houseWalkT = 0;
-      if (svg) svg.classList.remove('walk');
-      scr.querySelectorAll('.hdoor.open:not(.stay):not(.closing)').forEach((d) => {
-        if (Math.abs(x - +d.dataset.door) <= 60) return;
-        d.classList.add('closing'); // (v2.14.11: it swings shut, as it swung open)
-        setTimeout(() => d.classList.contains('closing') && d.classList.remove('open', 'open-r', 'open-l', 'closing'), reduceMotion ? 0 : 340);
-      });
-      houseLabel();
-      houseLightsShow();
-      if (then && st.view === 'house') then();
-    }, ms + 20);
+    st.fl = fl;
+    let i = 0;
+    const step = () => {
+      if (i >= pts.length) {
+        houseWalkT = 0;
+        if (svg) svg.classList.remove('walk');
+        scr.querySelectorAll('.hdoor.open:not(.closing)').forEach((d) => {
+          if (+d.dataset.fl === fl && Math.abs(x - +d.dataset.door) < 60) return;
+          d.classList.add('closing'); // (it swings shut, as it swung open)
+          setTimeout(() => d.classList.contains('closing') && d.classList.remove('open', 'closing'), reduceMotion ? 0 : 340);
+        });
+        houseLabel();
+        houseLightsShow();
+        if (then && st.view === 'house') then();
+        return;
+      }
+      const [nx, ny] = pts[i++],
+        dd = Math.hypot(nx - px, ny - py),
+        ms = reduceMotion || dd < 2 ? 0 : Math.round(Math.max(160, Math.min(2600, dd * 1.7)));
+      if (Math.abs(nx - px) > 2) {
+        st.face = nx < px ? -1 : 1;
+        ex.classList.toggle('left', st.face < 0);
+      }
+      ex.style.transition = ms ? `left ${ms}ms linear, top ${ms}ms linear` : 'none';
+      ex.style.setProperty('--ex', nx.toFixed(1));
+      ex.style.setProperty('--ey', ny.toFixed(1));
+      houseCam(v, k, nx, ny, reduceMotion ? 'auto' : 'smooth');
+      px = nx;
+      py = ny;
+      houseWalkT = setTimeout(step, ms + 20);
+    };
+    step();
   }
-  // the arrows: on to the middle of the next room
+  // the arrows: on to the next room along the floor; the stairs button: up to the loft, or down to the foyer
   function houseGo(d) {
     sfx.tap();
     houseDuaHide();
-    const z = houseRoom(st.x) + d;
-    if (z < 0 || z >= ART.HOUSE.NZ) return;
-    houseWalkTo(z * HZ() + HZ() / 2);
+    const A = houseAreas(st.fl),
+      i = A.findIndex((a) => a.z === houseArea(st.x, st.fl)),
+      s0 = houseStop(A[i]),
+      j = Math.abs(st.x - s0) > 200 && (d < 0 ? st.x > s0 : st.x < s0) ? i : i + d; // (far from its middle: there first)
+    if (j < 0 || j >= A.length) return;
+    houseWalkTo(houseStop(A[j]), st.fl);
+  }
+  function houseFloor() {
+    sfx.tap();
+    houseDuaHide();
+    const HS = ART.HOUSE;
+    if (st.fl) houseWalkTo(HS.STAIRS.cx0 - 260, 0);
+    else houseWalkTo(HS.HOLE[0] - 80, 1);
   }
   function houseDuaHide() {
     const c = $app.querySelector('.hs-dua');
@@ -8388,7 +8576,7 @@
       v = $app.querySelector('.hs-view'),
       strip = v && v.querySelector('.hs-strip');
     houseDuaHide();
-    if (k === 'switch' || k === 'bedlamp' || k === 'desklamp') {
+    if (k === 'switch' || k === 'bedlamp' || k === 'desklamp' || k === 'floorlamp') {
       // (v2.14.8) a room's light switch: that room's lights on or off (v2.14.12: its reading or bedside lamp too)
       const z = +b.dataset.z;
       if (!houseLights) houseLights = ART.HOUSE.NAMES.map((_, j) => houseLit(j));
@@ -8415,7 +8603,7 @@
       (sfx[HOUSE_SND[fx]] || sfx.tap)();
       if (fx === 'doors') b.classList.add('tog'), b.classList.toggle('shut');
       else b.classList.toggle('isopen');
-    } else if (!HOUSE_DUA_AT[k] && !['journal', 'mushaf', 'tree'].includes(k) && k !== 'bed') {
+    } else if (!HOUSE_DUA_AT[k] && !['journal', 'mushaf', 'tree', 'easel'].includes(k) && k !== 'bed') {
       (sfx[HOUSE_SND[fx]] || sfx.tap)();
       if (fx === 'pop') {
         // (v2.14.12) a bubble pops, or floats up first and pops up there
@@ -8430,12 +8618,17 @@
         b._fxT = setTimeout(() => b.classList.remove('fx-' + fx), 1800);
       }
     } else sfx.tap();
-    // where it is in the house: the explorer stops beside it, on the near side
+    // where it is in the house (which floor): the explorer stops beside it, on the near side (the side they come from)
     const r = b.getBoundingClientRect(),
-      k2 = v.clientHeight / ART.HOUSE.H,
-      ox = (r.left + r.width / 2 - strip.getBoundingClientRect().left) / k2,
-      to = Math.abs(ox - st.x) < 70 ? st.x : ox > st.x ? ox - 64 : ox + 64;
-    const ret = () => ({ view: 'house', x: st.x, face: st.face });
+      sr = strip.getBoundingClientRect(),
+      HS = ART.HOUSE,
+      k2 = v.clientHeight / HS.H,
+      ox = (r.left + r.width / 2 - sr.left) / k2,
+      oy = (r.top + r.height / 2 - sr.top) / k2,
+      fl = oy < HS.Yg ? 1 : 0,
+      from = fl === st.fl ? st.x : fl ? HS.STAIRS.cx1 : HS.STAIRS.cx0,
+      to = fl === st.fl && Math.abs(ox - st.x) < 70 ? st.x : ox > from ? ox - 64 : ox + 64;
+    const ret = () => ({ view: 'house', x: st.x, fl: st.fl, face: st.face });
     const then = () => {
       if (fx === 'eat') return houseEat(b);
       if (k === 'brush') return houseBrush(b);
@@ -8445,9 +8638,321 @@
       if (k === 'journal') return go('journal', { w: inGarden ? GARDEN_W : Math.max(0, worldOf(S[P().at] || S[0])), ret: ret() });
       if (k === 'mushaf') return go('mushaf', { i: Math.max(0, Math.min(S.length - 1, P().at || 0)), p: 0, sel: null, ret: ret() });
       if (k === 'tree') return openTree(ret());
+      if (k === 'easel') return go('easel', { ret: ret() });
     };
     if (houseAsleep()) then(); // (asleep: nobody walks)
-    else houseWalkTo(to, then);
+    else houseWalkTo(to, fl, then);
+  }
+  // (v2.15.0) the loft's easel, full screen: a page to draw on with a marker, a paintbrush, a crayon, a pencil, an eraser
+  // and a paint bucket, in twelve colours; 🗑️ for a fresh page. What's drawn stays on the easel while the game is open
+  // (not kept: next time it's the child's house again).
+  const EZ_TOOLS = [
+    ['marker', 'Marker', `<g transform="rotate(35)"><rect x="-6" y="-22" width="12" height="30" rx="3" fill="#9b82ff" stroke="#2b2340" stroke-width="2"/><rect x="-6" y="-24" width="12" height="8" rx="2" fill="#fff" stroke="#2b2340" stroke-width="2"/><path d="M-5 8 h10 l-2 10 h-6z" fill="#7a5cd8" stroke="#2b2340" stroke-width="2"/></g>`],
+    ['brush', 'Brush', `<g transform="rotate(35)"><rect x="-3" y="-24" width="6" height="26" rx="3" fill="#c98d4e" stroke="#2b2340" stroke-width="1.8"/><rect x="-5" y="2" width="10" height="6" fill="#c9d2e3" stroke="#2b2340" stroke-width="1.8"/><path d="M-5 8 q5 14 0 18 q5 -4 5 0 q0 -4 5 0 q-5 -4 0 -18z" fill="#3d7be0" stroke="#2b2340" stroke-width="1.8"/></g>`],
+    ['crayon', 'Crayon', `<g transform="rotate(35)"><rect x="-6" y="-20" width="12" height="28" rx="2" fill="#ef4b4b" stroke="#2b2340" stroke-width="2"/><rect x="-6" y="-12" width="12" height="12" fill="#fff" opacity=".7"/><path d="M-6 8 l6 12 l6 -12z" fill="#ef4b4b" stroke="#2b2340" stroke-width="2"/></g>`],
+    ['pencil', 'Pencil', `<g transform="rotate(35)"><rect x="-5" y="-22" width="10" height="28" fill="#ffd23f" stroke="#2b2340" stroke-width="2"/><rect x="-5" y="-26" width="10" height="6" rx="2" fill="#ff8fbf" stroke="#2b2340" stroke-width="2"/><path d="M-5 6 l5 14 l5 -14z" fill="#f2d3a6" stroke="#2b2340" stroke-width="2"/><path d="M-1.6 16 l1.6 4 l1.6 -4z" fill="#2b2340"/></g>`],
+    ['eraser', 'Eraser', `<g transform="rotate(-20)"><rect x="-14" y="-9" width="28" height="18" rx="4" fill="#ff8fbf" stroke="#2b2340" stroke-width="2"/><rect x="-14" y="-9" width="10" height="18" rx="3" fill="#7fc8ff" stroke="#2b2340" stroke-width="2"/></g>`],
+    ['fill', 'Fill', `<g><path d="M-14 -6 l12 -12 l16 16 l-12 12z" fill="#c9d2e3" stroke="#2b2340" stroke-width="2"/><path d="M-2 -18 q-10 -8 -14 2" fill="none" stroke="#2b2340" stroke-width="2"/><path d="M14 0 q6 8 0 14 q-6 -6 0 -14z" fill="#3fae6a" stroke="#2b2340" stroke-width="1.6"/></g>`],
+  ];
+  const EZ_COLS = ['#2b2340', '#ffffff', '#ef4b4b', '#ff8a3d', '#ffd23f', '#3fae6a', '#7fd8ff', '#3d7be0', '#9b82ff', '#ff8fbf', '#8a5a35', '#9aa6b8'];
+  const EZ_PAPER = '#fffaf0';
+  let ezTool = 'marker',
+    ezCol = '#ef4b4b';
+  V.easel = () => `<div class="screen ezscr">${bar('🎨 My drawing', 'On the easel', 'ret', '<button class="icon-btn" data-act="ezclear" aria-label="A fresh page">🗑️</button>')}
+    <div class="ez-stand"><div class="ez-pad"><canvas class="ez-cv" width="600" height="780" aria-label="The drawing"></canvas></div></div>
+    <div class="ez-box"><div class="ez-tools">${EZ_TOOLS.map(([k, nm, art]) => `<button class="ez-t${k === ezTool ? ' on' : ''}" data-act="eztool" data-t="${k}" aria-pressed="${k === ezTool}"><svg viewBox="-26 -28 52 52" aria-hidden="true">${art}</svg><small>${nm}</small></button>`).join('')}</div>
+    <div class="ez-cols">${EZ_COLS.map((c) => `<button class="ez-c${c === ezCol ? ' on' : ''}" data-act="ezcol" data-c="${c}" style="--c:${c}" aria-label="Colour ${c}" aria-pressed="${c === ezCol}"></button>`).join('')}</div></div>
+  </div>`;
+  function easelFit() {
+    const s = $app.querySelector('.ez-stand'),
+      pad = s && s.querySelector('.ez-pad');
+    if (!pad) return;
+    const k = Math.min((s.clientWidth - 24) / 600, (s.clientHeight - 24) / 780);
+    pad.style.width = Math.floor(600 * k) + 'px';
+    pad.style.height = Math.floor(780 * k) + 'px';
+  }
+  function easelMount() {
+    const cv = $app.querySelector('.ez-cv');
+    if (!cv) return;
+    easelFit();
+    const g = cv.getContext('2d');
+    g.fillStyle = EZ_PAPER;
+    g.fillRect(0, 0, cv.width, cv.height);
+    if (easelPic) {
+      const im = new Image();
+      im.onload = () => g.drawImage(im, 0, 0, cv.width, cv.height);
+      im.src = easelPic;
+    }
+    let last = null;
+    const at = (e) => {
+      const r = cv.getBoundingClientRect();
+      return [((e.clientX - r.left) / r.width) * cv.width, ((e.clientY - r.top) / r.height) * cv.height];
+    };
+    cv.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      try {
+        cv.setPointerCapture(e.pointerId);
+      } catch (er) {}
+      const p = at(e);
+      if (ezTool === 'fill') return ezFill(g, p, ezCol);
+      last = p;
+      ezStroke(g, p, p);
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (!last) return;
+      const p = at(e);
+      ezStroke(g, last, p);
+      last = p;
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => cv.addEventListener(t, () => (last = null)));
+  }
+  addEventListener('resize', () => st.view === 'easel' && easelFit());
+  // a stroke from a to b: a marker (bold), a paintbrush (wide, soft-edged), a crayon (waxy specks), a pencil (thin),
+  // the eraser (the paper again)
+  function ezStroke(g, a, b) {
+    const c = ezTool === 'eraser' ? EZ_PAPER : ezCol;
+    g.save();
+    g.lineCap = g.lineJoin = 'round';
+    g.strokeStyle = g.fillStyle = c;
+    if (ezTool === 'crayon') {
+      const d = Math.hypot(b[0] - a[0], b[1] - a[1]),
+        n = Math.max(1, Math.ceil(d / 2));
+      g.globalAlpha = 0.6;
+      for (let i = 0; i <= n; i++) {
+        const x = a[0] + ((b[0] - a[0]) * i) / n,
+          y = a[1] + ((b[1] - a[1]) * i) / n;
+        for (let j = 0; j < 6; j++) g.fillRect(x + (Math.random() - 0.5) * 14, y + (Math.random() - 0.5) * 14, 2.6, 2.6);
+      }
+    } else {
+      g.lineWidth = { marker: 12, brush: 24, pencil: 3, eraser: 44 }[ezTool] || 12;
+      if (ezTool === 'brush') (g.shadowColor = c), (g.shadowBlur = 8);
+      if (ezTool === 'pencil') g.globalAlpha = 0.9;
+      g.beginPath();
+      g.moveTo(a[0], a[1]);
+      g.lineTo(b[0] + 0.01, b[1]);
+      g.stroke();
+    }
+    g.restore();
+  }
+  // the paint bucket: the shape tapped (all of the colour touching it, near enough) filled
+  function ezFill(g, p, col) {
+    const W = g.canvas.width,
+      H = g.canvas.height,
+      img = g.getImageData(0, 0, W, H),
+      d = img.data,
+      x0 = Math.max(0, Math.min(W - 1, Math.floor(p[0]))),
+      y0 = Math.max(0, Math.min(H - 1, Math.floor(p[1]))),
+      i0 = (y0 * W + x0) * 4,
+      t = [d[i0], d[i0 + 1], d[i0 + 2]],
+      c = [1, 3, 5].map((j) => parseInt(col.slice(j, j + 2), 16));
+    if (Math.abs(t[0] - c[0]) + Math.abs(t[1] - c[1]) + Math.abs(t[2] - c[2]) < 10) return;
+    const near = (i) => Math.abs(d[i] - t[0]) + Math.abs(d[i + 1] - t[1]) + Math.abs(d[i + 2] - t[2]) < 120,
+      seen = new Uint8Array(W * H),
+      stack = [y0 * W + x0];
+    while (stack.length) {
+      const q = stack.pop();
+      if (seen[q]) continue;
+      seen[q] = 1;
+      const i = q * 4;
+      if (!near(i)) continue;
+      d[i] = c[0];
+      d[i + 1] = c[1];
+      d[i + 2] = c[2];
+      d[i + 3] = 255;
+      const x = q % W;
+      if (x > 0) stack.push(q - 1);
+      if (x < W - 1) stack.push(q + 1);
+      if (q >= W) stack.push(q - W);
+      if (q < W * (H - 1)) stack.push(q + W);
+    }
+    g.putImageData(img, 0, 0);
+    sfx.splash();
+  }
+  function easelSave() {
+    const cv = $app.querySelector('.ez-cv');
+    if (cv) easelPic = cv.toDataURL('image/png');
+  }
+  /* ================= THE BACKYARD (v2.15.0) =================
+     Behind My House, fenced all round: My Tree in its own world (as in My Tree), the back of the house, the tap on its
+     post. On the map, tap the lawn to come here (the tree itself opens My Tree). Here: tap the tap and the watering
+     can fills; tap a flower, a bush or the tree and the explorer walks over and waters it (drops, the earth darker, a
+     sparkle). Rabbits and squirrels run across now and then. */
+  // My Tree's layers, without their own taps (the backyard has its own)
+  function yardLayers(prof, night) {
+    const t = treeArt(treeOpts(prof, treeSeen(prof), night)),
+      off = (h) => h.replace(/ data-act="[^"]*"/g, '');
+    return { far: t.far, near: off(t.near), tree: off(t.tree), front: off(t.front) };
+  }
+  const YARD_VB = [-760, -150, 2180, 900];
+  let yardSt = null, // where the explorer is, which way they face, how full the can is, whether they hold it
+    yardBusy = 0,
+    yardRunT = 0;
+  V.yard = () => {
+    const prof = P(),
+      night = isNight(),
+      Y = ART.yardScene(yardLayers(prof, night)),
+      GY = Y.GY;
+    if (!yardSt) yardSt = { x: -230, face: -1, lvl: 0.2, hold: false };
+    const pals = ITEMS.filter((it) => it.slot === 'pet' && /buddy/.test(it.id) && !it.vof && !it.base && prof.items.includes(it.id)).slice(0, 3);
+    const buds = pals.map((it, j) => { const x = [30, 470, 860][j], sz = 84; return `<g class="yx" data-act="yx" data-fx="hop">${ART.item(it.id).replace('<svg ', `<svg x="${x - sz / 2}" y="${GY + 10 - sz}" width="${sz}" height="${sz}" `)}</g>`; }).join('');
+    const can = (cls, lvl) => `<g class="${cls}">${Y.can(lvl)}</g>`;
+    return `<div class="screen yscr${night ? ' night' : ''}">${bar('🌳 Backyard', 'Tap the tap, then a plant', 'map')}
+    <div class="ys-view"><svg class="lhq-art ysvg" viewBox="${YARD_VB.join(' ')}" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">${Y.far}${Y.back}<g data-act="ywater">${Y.near}</g>${Y.sides}${Y.house}<g data-act="ywater">${Y.bits}</g>${Y.tap}<g class="ytree" data-act="ywater" data-t="tree">${Y.tree}</g><g data-act="ywater">${Y.front}</g>${buds}${Y.fence}<g class="ywet"></g>
+    <g class="ycan-t${yardSt.hold ? ' gone' : ''}" transform="translate(-344 ${GY + 30}) scale(.8)">${can('', yardSt.lvl)}</g>
+    <g class="yex" style="transform:translate(${yardSt.x}px,${GY + 40}px)"><g class="yexf"${yardSt.face < 0 ? ' transform="scale(-1 1)"' : ''}>${explorer({ view: 'front' }).replace('<svg ', '<svg x="-50" y="-150" width="100" height="150" ')}<g class="yhold${yardSt.hold ? '' : ' gone'}" transform="translate(34 -40) scale(.7)"><g class="ypour">${Y.can(yardSt.lvl)}</g></g></g></g>
+    <g class="yfx"></g></svg></div>
+  </div>`;
+  };
+  function yardMount() {
+    const v = $app.querySelector('.ys-view'),
+      svg = v && v.querySelector('.ysvg');
+    if (!svg) return;
+    const w = (v.clientHeight * YARD_VB[2]) / YARD_VB[3]; // (layout sizes: the screen may still be scaling in)
+    v.scrollLeft = Math.max(0, ((200 - YARD_VB[0]) / YARD_VB[2]) * w - v.clientWidth / 2);
+    clearTimeout(yardRunT);
+    const run = () => {
+      yardRunT = setTimeout(() => {
+        if (st.view !== 'yard') return;
+        yardCritter();
+        run();
+      }, 7000 + Math.random() * 8000);
+    };
+    run();
+    setTimeout(() => st.view === 'yard' && yardCritter(), 1500);
+  }
+  // a rabbit or a squirrel runs across the lawn (hopping), from one side to the other
+  function yardCritter() {
+    const fx = $app.querySelector('.ysvg .yfx');
+    if (!fx || reduceMotion) return;
+    const r = Math.random() < 0.5,
+      ltr = Math.random() < 0.5,
+      k = r ? 'meadow-rabbit' : 'forest-squirrel',
+      y = 640 + 60 + Math.round(Math.random() * 120),
+      sz = r ? 110 : 96,
+      g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'yrun' + (ltr ? '' : ' rtl'));
+    g.style.setProperty('--y', y + 'px');
+    g.innerHTML = `<g class="yrun-h"><g transform="scale(${ltr ? -1 : 1} 1)">${ART.props[k].replace('<svg ', `<svg x="${-sz / 2}" y="${-sz}" width="${sz}" height="${sz}" `)}</g></g>`;
+    fx.appendChild(g);
+    setTimeout(() => g.remove(), 6500);
+  }
+  // the explorer walks to x (feet at y), facing the way they go; then (then)
+  function yardWalk(x, y, then) {
+    const ex = $app.querySelector('.ysvg .yex'),
+      f = ex && ex.querySelector('.yexf'),
+      svg = ex && ex.querySelector('.ex');
+    if (!ex) return;
+    const m = (ex.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/) || [0, yardSt.x, 680]).slice(1).map(Number),
+      d = Math.hypot(x - m[0], y - m[1]),
+      ms = reduceMotion ? 0 : Math.round(Math.max(200, Math.min(2600, d * 2.2)));
+    if (Math.abs(x - m[0]) > 4) {
+      yardSt.face = x < m[0] ? -1 : 1;
+      yardFace(f);
+    }
+    if (svg && d > 4) svg.classList.add('walk');
+    ex.style.transition = `transform ${ms}ms linear`;
+    ex.style.transform = `translate(${x}px,${y}px)`;
+    yardSt.x = x;
+    const v = $app.querySelector('.ys-view'),
+      w = (v.clientHeight * YARD_VB[2]) / YARD_VB[3];
+    v.scrollTo({ left: Math.max(0, ((x - YARD_VB[0]) / YARD_VB[2]) * w - v.clientWidth / 2), behavior: reduceMotion ? 'auto' : 'smooth' });
+    setTimeout(() => {
+      if (svg) svg.classList.remove('walk');
+      if (then && st.view === 'yard') then();
+    }, ms + 30);
+  }
+  // (an SVG group: turned by its attribute, round its own origin, the explorer's feet)
+  const yardFace = (f) => (yardSt.face < 0 ? f.setAttribute('transform', 'scale(-1 1)') : f.removeAttribute('transform'));
+  const yardLevel = (l) => {
+    yardSt.lvl = Math.max(0, Math.min(1, l));
+    $app.querySelectorAll('.ysvg .ywl').forEach((el) => el.style.setProperty('--l', yardSt.lvl.toFixed(2)));
+  };
+  // to the tap: the water runs into the can, and the explorer picks it up
+  function yardFill(then) {
+    if (yardBusy) return;
+    yardBusy = 1;
+    const svg = $app.querySelector('.ysvg'),
+      put = () => {
+        // (put down under the tap first, if they have it)
+        yardSt.hold = false;
+        svg.querySelector('.yhold').classList.add('gone');
+        svg.querySelector('.ycan-t').classList.remove('gone');
+        sfx.splash();
+        svg.querySelector('.ytap').classList.add('on');
+        let k = 0;
+        const fill = setInterval(() => {
+          yardLevel(yardSt.lvl + 0.1);
+          if (++k % 4 === 0) sfx.splash();
+          if (yardSt.lvl >= 1 || st.view !== 'yard') {
+            clearInterval(fill);
+            svg.querySelector('.ytap').classList.remove('on');
+            setTimeout(() => {
+              yardSt.hold = true;
+              svg.querySelector('.ycan-t').classList.add('gone');
+              svg.querySelector('.yhold').classList.remove('gone');
+              sfx.chime();
+              yardBusy = 0;
+              if (then) then();
+            }, 250);
+          }
+        }, reduceMotion ? 20 : 140);
+      };
+    yardWalk(-250, 680, () => {
+      yardSt.face = -1;
+      yardFace(svg.querySelector('.yexf'));
+      put();
+    });
+  }
+  // water what was tapped (wx, wy: its foot): over to it, the can tipped, drops, the earth darker, a sparkle
+  function yardWater(wx, wy, tree) {
+    if (yardBusy) return;
+    if (!yardSt.hold || yardSt.lvl < 0.1) return yardFill(() => yardWater(wx, wy, tree));
+    yardBusy = 1;
+    const left = wx - 110 < -420,
+      sx = left ? wx + 110 : wx - 110,
+      sy = Math.max(660, Math.min(880, wy + 40));
+    yardWalk(sx, sy, () => {
+      const svg = $app.querySelector('.ysvg'),
+        ex = svg.querySelector('.yex');
+      yardSt.face = left ? -1 : 1;
+      yardFace(svg.querySelector('.yexf'));
+      ex.classList.add('pour');
+      svg.querySelector('.ypour').setAttribute('transform', 'rotate(36)');
+      const fx = svg.querySelector('.yfx'),
+        ns = 'http://www.w3.org/2000/svg',
+        sp = left ? -1 : 1,
+        drops = document.createElementNS(ns, 'g');
+      drops.setAttribute('class', 'ydrops');
+      drops.innerHTML = [0, 1, 2, 3, 4, 5].map((j) => `<path style="--j:${j}" d="M${sx + sp * (80 + (j % 3) * 7)} ${sy - 44} q-4 9 0 12 q4 -3 0 -12z" fill="#7fd8ff" stroke="#3d7be0" stroke-width="1.4"/>`).join('');
+      fx.appendChild(drops);
+      [0, 450, 900].forEach((ms) => setTimeout(() => sfx.splash(), ms));
+      const wet = document.createElementNS(ns, 'ellipse');
+      wet.setAttribute('class', 'ywetp');
+      wet.setAttribute('cx', wx);
+      wet.setAttribute('cy', tree ? 612 : Math.max(612, wy));
+      wet.setAttribute('rx', tree ? 70 : 46);
+      wet.setAttribute('ry', tree ? 10 : 8);
+      wet.setAttribute('fill', '#6b4426');
+      svg.querySelector('.ywet').appendChild(wet);
+      setTimeout(() => {
+        ex.classList.remove('pour');
+        svg.querySelector('.ypour').removeAttribute('transform');
+        drops.remove();
+        yardLevel(yardSt.lvl - 0.34);
+        const t = document.createElementNS(ns, 'text');
+        t.setAttribute('class', 'yspark');
+        t.setAttribute('x', wx);
+        t.setAttribute('y', tree ? 300 : wy - 40);
+        t.setAttribute('font-size', tree ? 64 : 44);
+        t.setAttribute('text-anchor', 'middle');
+        t.textContent = '✨';
+        fx.appendChild(t);
+        sfx.chime();
+        setTimeout(() => t.remove(), 1600);
+        setTimeout(() => wet.remove(), 9000);
+        yardBusy = 0;
+      }, reduceMotion ? 200 : 1500);
+    });
   }
   // in and out of the house: its door glows warm, a glow fills the screen and the other side comes up through it
   function houseTrip(into, el) {
@@ -8456,7 +8961,7 @@
     houseDuaHide();
     const swap = () => {
       houseLights = null;
-      if (into) go('house', { x: 250, face: 1, enter: true });
+      if (into) go('house', { x: ART.HOUSE.ENTRY.x, fl: 0, face: 1, enter: true });
       else {
         spot = 'home';
         inGarden = true;

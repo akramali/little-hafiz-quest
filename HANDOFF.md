@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.14.13 (2026-11-30) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.15.0 (2026-12-02) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -221,6 +221,34 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   name (the scene dims). The duʿā for lying down (Allāhumma bismika amūtu wa aḥyā, `BT_DUA`) is the bed's in My House
   since v2.14.1 (it was bedtime's last step, v2.13.1–v2.14.0). Listen in the bar plays the sūrah with its Basmalah (`fabTarget`). No gifts,
   no timer, nothing saved.
+- **My House as a dollhouse (v2.15.0):** two floors seen from the middle of the house (one vanishing point, `VP`).
+  Geometry in `ART.HOUSE` (house units, the explorer 280 tall): `AREAS` (upstairs: bedroom, play, loft, wardrobe,
+  bathroom; downstairs: kitchen, dining, foyer, living, study; `z` = the old strip room number, living 8, loft 9;
+  `NAMES`/`ICONS` are indexed by `z`), `COL` (column x's), `Yu`/`Yg` (each floor's top), `XF[z]` (strip drawing →
+  house: `matrix(s,0,0,s,tx,ty)`, `at(z, x, y)`), `STAIRS`, `HOLE` (the stairwell opening in the loft's floor),
+  `ENTRY` (the mat), `BED` (strip units). `ART.house(o)` still draws each room as before along a strip (`sec(k)` keeps
+  each room's part apart, `bgFor(i)` its walls and floor, `<!--HLIT{i}-->` its light), then composes the house: each
+  room clipped (`#hc{z}`) and scaled as the back wall of a box (ceiling, floor, the one side wall: left rooms their left,
+  right rooms their right); a door in the inner rooms' side wall and both foyer walls (`.hdoor[data-door][data-fl]`,
+  `.hd-shut`/`.hd-open`, open only while the explorer walks through; the bathroom door's 🤲 above the wardrobe's);
+  windows on the outer walls; the foyer (the hall as it was, the stairs straight in and up), the loft (two wingback
+  armchairs, table, floor lamp `data-z="9"`, the easel), plants (`data-h=plant`), cuts, roof, chimney (over the
+  fireplace), lawn. The backyard (`#hyard`: sky, hills, My Tree further off, fence) is seen through every window via
+  `<use>` in `.hyp`, moved by `--yp` (set from the view's middle in `houseLabel`) so it lags the house (parallax);
+  upstairs windows see it raised (looking down). Game: `st.x` + `st.fl`; `.hs-view` scrolls both ways, a floor fills
+  the screen's height (`--hk`); the explorer placed by its feet (`--ex`, `--ey`, `--es`); `houseRoute` (along a floor;
+  upstairs round the back of `HOLE`; between floors up/down `STAIRS`), `houseWalkTo(x, fl, then)` walks it segment by
+  segment; ‹ › walk to the next room on the floor (`houseStop`), ⬆️/⬇️ in the bar (`hfl`) takes the stairs; a tap on
+  anything works out its floor from its height. Sleep/quilt via `houseBedAt()`. **The easel** (`V.easel`, `ezTool`,
+  `ezCol`): a 600×780 canvas, marker/brush/crayon/pencil/eraser/fill (`ezFill`, flood fill), 12 colours, 🗑️; on Back the
+  page goes to `easelPic` (memory only: not saved) and shows on the loft's easel (`.easel-img`, `.drawn`). **The
+  backyard:** `ART.tree` also returns `far`/`near`; `yardLayers()` = My Tree's layers without their taps. On the
+  Garden map `ART.backyard()` (`.mback`, `HOME_H` 900) behind the cottage: lawn → `yard`, tree → My Tree; two critters
+  run across by CSS (`.mb-run`). `V.yard` (`ART.yardScene`): swiped sideways; `ytap` fills the can (`yardFill`), a tap
+  on the ground/flowers/tree (`ywater`) walks over and pours (`yardWater`: drops, wet earth, ✨, the can lighter;
+  refills itself first if empty); a rabbit or squirrel runs by every 7–15 s; the back door (`yin`) goes in. In SVG,
+  flips/tilts are attributes (CSS transforms on SVG groups turn round the wrong origin). Tests: `v2150` (and `v2141`,
+  `v2149`, `v21412` use `at(stripX)` to place the explorer).
 - **Zooming (v2.14.13):** pinched in, everything keeps moving (children zoom in to see moving things; never pause
   them). A phone can leave parts of a moving drawing (an explorer's hair, hat: the head group moves) unpainted at the
   new size until zoomed back out, so `visualViewport` resize: once the zoom settles (220 ms), and every 2 s while
@@ -899,6 +927,8 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
 
 ## Open items and ideas
 
+- **My House on a phone (v2.15.0):** check panning every way, the stairs walk, the parallax windows and the frame
+  rate (12 `<use>`s of the backyard, My Tree in each) on a real phone; and the backyard view's swipe and watering.
 - **The Hidden Garden (v2.12.0):** the user to read over the 146 simple meanings (and hooks) of its stops; the
   trail idea (scenes where gear helps, a campfire rest) is pinned for later. **Later (the user's plan): a house at the
   pavilion** at the top of the Garden that the explorer can go into (the pavilion lights up when tapped since v2.12.1).

@@ -6,6 +6,8 @@
 (async () => {
   fixture();
   const { w, d, L } = await openGame();
+  // (v2.15.0) a place in the old one-floor strip of rooms, in the two-floor house
+  const HS = w.LHQ_ART.HOUSE, at = (sx) => { const z = Math.min(7, Math.floor(sx / 820)); return { x: Math.round(HS.at(z, sx, 0)[0]), fl: HS.AREAS.find((a) => a.z === z).fl }; };
   w.__occasion = '';
   const errs = watchErrors(w);
   const X = w.__lhq, prof = L.store().profiles[0];
@@ -34,22 +36,22 @@
   await wait(200);
   ok('tapping the house: its door glows, a warm glow fills the screen', !!d.querySelector('.gtrip.htrip.in') && /#ffd36a/.test(house.innerHTML));
   await wait(2000);
-  ok('…inside, at the front door: the duʿā for coming home', L.st().view === 'house' && /Front door/.test(d.querySelector('.hs-ttl').textContent) && !!card() && /Coming home/.test(card().textContent) && /وَلَجْنَا/.test(card().textContent));
+  ok('…inside, at the front door: the duʿā for coming home', L.st().view === 'house' && /Foyer/.test(d.querySelector('.hs-ttl').textContent) && !!card() && /Coming home/.test(card().textContent) && /وَلَجْنَا/.test(card().textContent));
   const newest = (slot) => [...prof.items].reverse().filter((id) => (w.LHQ_ART.ITEMS.find((it) => it.id === id) || {}).slot === slot).slice(0, 4).length;
   ok('by the front door: the newest sticks in a stand, the newest bags on hooks (v2.14.8)', d.querySelectorAll('.hsvg [data-h=stick]').length === newest('stick') && newest('stick') >= 1 && d.querySelectorAll('.hsvg [data-h=bag]').length === newest('bag') && newest('bag') >= 2, newest('stick') + ' sticks, ' + newest('bag') + ' bags');
   // a tap outside the card closes it
   await click(d.querySelector('.hs-ttl'), 150);
   ok('a tap outside the duʿā card closes it', !card());
-  ok('…a long space of eight rooms; only the duʿā places marked (🤲); lots of things to tap', d.querySelectorAll('.hs-dots i').length === 8 && d.querySelectorAll('.hsvg .hdua').length === 8 && d.querySelectorAll('.hsvg .hx').length > 150);
+  ok('…two floors of five rooms (v2.15.0: the dots, a floor’s); only the duʿā places marked (🤲); lots of things to tap', d.querySelectorAll('.hs-dots i').length === 5 && HS.AREAS.length === 10 && d.querySelectorAll('.hsvg .hdua').length === 8 && d.querySelectorAll('.hsvg .hx').length > 150);
   // 3. the arrows: the explorer walks to the next room (the view follows), facing that way
   await tap('.hs-arr.r', 120);
   const walking = !!d.querySelector('.hs-ex svg.ex.walk');
-  await wait(2200);
-  ok('› walks into the wardrobe room (walking, the view following, the room named)', walking && L.st().x === 1230 && Math.abs(exMid() - w.innerWidth / 2) < 30 && /Wardrobe/.test(d.querySelector('.hs-ttl').textContent));
+  await wait(3300);
+  ok('› walks into the living room (walking, the view following, the room named)', walking && L.st().x === 3790 && L.st().fl === 0 && Math.abs(exMid() - w.innerWidth / 2) < 30 && /Living room/.test(d.querySelector('.hs-ttl').textContent));
   await tap('.hs-arr.l', 2200);
   ok('‹ walks back, facing left, and stays facing left after', !!d.querySelector('.hs-ex.left') && L.st().face === -1);
   // 4. tap anything: it moves, and the explorer walks over to it
-  L.go('house', { x: 1230, face: 1 });
+  L.go('house', Object.assign(at(1230), { face: 1 }));
   await wait(700);
   const hat = d.querySelector('.hsvg [data-h=hat]');
   await click(hat, 120);
@@ -62,45 +64,47 @@
   await click(card().querySelector('[data-act=hbag]'), 500);
   ok('…Get dressed opens My Explorer', L.st().view === 'bag');
   await tap('.bar [data-act=back]', 600);
-  ok('…Back: in the house again, by the wardrobe', L.st().view === 'house' && Math.abs(L.st().x - 1230) < 200);
+  ok('…Back: in the house again, by the wardrobe', L.st().view === 'house' && L.st().fl === 1 && Math.abs(L.st().x - at(1230).x) < 200);
   // the mirror's own duʿā; no transliteration when it's switched off
   L.prefs().translit = false;
   await tap('.hsvg .hdua[data-h=mirror]', 1200);
   ok('the mirror: the duʿā for looking in the mirror, no transliteration (switched off)', /Looking in the mirror/.test(card().textContent) && /حَسَّنْتَ/.test(card().textContent) && !card().querySelector('.tr'));
   L.prefs().translit = true;
   // 5. the study: the journal (a real tap lands on it), the muṣḥaf
-  L.go('house', { x: 1880, face: 1 });
+  L.go('house', Object.assign(at(1880), { face: 1 }));
   await wait(700);
   const j = d.querySelector('.hsvg [data-h=journal]'), jr = j.getBoundingClientRect(), under = d.elementFromPoint(jr.left + jr.width / 2, jr.top + jr.height / 2);
   ok('the journal on the desk is what a finger lands on', !!under && !!under.closest('[data-h=journal]'), under && under.tagName);
   await click(j, 1300);
-  ok('…it opens the Journal; Back: the study', L.st().view === 'journal' && (await tap('.bar [data-act=back]', 600), L.st().view === 'house' && L.prefs() && Math.abs(L.st().x - 2050) < 260));
+  ok('…it opens the Journal; Back: the study', L.st().view === 'journal' && (await tap('.bar [data-act=back]', 600), L.st().view === 'house' && L.prefs() && Math.abs(L.st().x - at(2050).x) < 260));
   await tap('.hsvg [data-h=mushaf]', 1400);
   ok('the muṣḥaf on its rehal opens Read; Back: the study', L.st().view === 'mushaf' && (await tap('.bar [data-act=back]', 600), L.st().view === 'house'));
   // 6. the bedroom: My Tree's picture; the bed by day and by night; the lights
-  L.go('house', { x: 2870, face: 1 });
+  L.go('house', Object.assign(at(2870), { face: 1 }));
   await wait(700);
   await tap('.hsvg [data-h=tree]', 900);
-  ok('the picture of My Tree opens My Tree; Back: the bedroom', L.st().view === 'tree' && (await tap('.bar [data-act=back]', 600), L.st().view === 'house' && Math.abs(L.st().x - 2870) < 260));
+  ok('the picture of My Tree opens My Tree; Back: the bedroom', L.st().view === 'tree' && (await tap('.bar [data-act=back]', 600), L.st().view === 'house' && Math.abs(L.st().x - at(2870).x) < 260));
   L.prefs().theme = 'light';
   await tap('.hsvg .hdua[data-h=bed]', 1000);
   ok('the bed (awake, by day too): before sleeping, with 😴 Go to sleep (v2.14.9: sleeping or waking by whether they are in bed)', /Before sleeping/.test(card().textContent) && !!card().querySelector('[data-act=hsleep]'));
   ok('…by day the lights are off; the bedroom’s own switch turns on its lights only (v2.14.8: a switch in each room, none in the bar)', !d.querySelector('.hsvg .hrlit[data-z="3"].on') && (await tap('.hsvg .hsw[data-z="3"]', 300), !!d.querySelector('.hsvg .hrlit[data-z="3"].on') && !d.querySelector('.hsvg .hrlit[data-z="2"].on') && !d.querySelector('[data-act=hlight]')));
   L.prefs().theme = 'dim';
-  L.go('house', { x: 2870, face: 1 });
+  L.go('house', Object.assign(at(2870), { face: 1 }));
   await wait(700);
   await tap('.hsvg .hdua[data-h=bed]', 1000);
   ok('…by night: before sleeping (Allāhumma bismika), the lights on', /Before sleeping/.test(card().textContent) && /Allāhumma bismika/.test(card().textContent) && !!d.querySelector('.hscr.night .hsvg .hrlit[data-z="3"].on'));
   ok('…the night lights small and soft (no big beams)', !d.querySelector('.hsvg [fill="url(#hbeam)"]') && d.querySelectorAll('.hsvg .hrlit ellipse').length > 15);
   L.prefs().theme = 'light';
-  // 7. the bathroom's doors: shut, open as the explorer walks through, shut again behind
-  L.go('house', { x: 2870, face: 1 });
+  // 7. the bathroom's door (v2.15.0: in the wardrobe's side wall, its duʿā above it): shut, open as the explorer walks
+  // through, shut again behind
+  L.go('house', Object.assign(at(1230), { face: 1 }));
   await wait(700);
-  const door = d.querySelector('.hdoor[data-door="3280"]');
-  ok('the bathroom door is shut', !!door && !door.classList.contains('open'));
-  await tap('.hs-arr.r', 300);
-  ok('…walking through, it swings open, flat against the bathroom side (v2.14.8: thin walls, the door edge on when shut)', door.classList.contains('open-r') && !!door.querySelector('.hd-edge') && w.getComputedStyle(door.querySelector('.hd-face.hd-r')).display !== 'none');
-  await wait(1800);
+  const door = d.querySelector('.hdoor[data-door="4200"][data-fl="1"]');
+  ok('the bathroom door is shut (panelled, a knob, hinges; open drawn apart)', !!door && !door.classList.contains('open') && !!door.querySelector('.hd-shut') && !!door.querySelector('.hd-open') && w.getComputedStyle(door.querySelector('.hd-open')).opacity === '0');
+  await tap('.hs-arr.r', 500);
+  ok('…walking through, it opens', door.classList.contains('open') && w.getComputedStyle(door.querySelector('.hd-open')).opacity === '1');
+  await wait(2200);
+  ok('…and shuts behind them, in the bathroom', !door.classList.contains('open') && /Bathroom/.test(d.querySelector('.hs-ttl').textContent));
   ok('…the bathroom: going in and coming out, at its door', (await tap('.hsvg .hdua[data-h=bathdoor]', 1200), /Going into the bathroom/.test(card().textContent) && /Ghufrānak/.test(card().textContent)));
   const bub = await tap('.hsvg [data-h=bubble]', 150);
   ok('a bubble pops, or floats up and pops (v2.14.12)', bub.classList.contains('fx-pop') || bub.classList.contains('fx-float'));
@@ -113,7 +117,7 @@
   const tub = await tap('.hsvg [data-h=tub]', 200);
   ok('…the tub splashes and its bubbles bob', tub.classList.contains('fx-splash') && w.getComputedStyle(d.querySelector('.hsvg [data-h=bubble]:not(.fx-pop)')).animationName === 'hxBubBob');
   // 8. the kitchen, the dining room, the play corner
-  L.go('house', { x: 4510, face: 1 });
+  L.go('house', Object.assign(at(4510), { face: 1 }));
   await wait(700);
   const fr = await tap('.hsvg [data-h=fridge]', 150), ket = await tap('.hsvg [data-h=kettle]', 150);
   ok('the fridge opens (and stays open: food inside), the kettle steams', fr.classList.contains('isopen') && ket.classList.contains('fx-steam') && d.querySelectorAll('.hsvg [data-h=food]').length >= 12);
@@ -121,19 +125,19 @@
   ok('…tapped again, it shuts', !fr.classList.contains('isopen'));
   const cb = await tap('.hsvg [data-h=cupboard]', 150), dr = await tap('.hsvg [data-h=drawer]', 150);
   ok('a cupboard opens (plates, cups inside), a drawer pulls out', cb.classList.contains('isopen') && dr.classList.contains('isopen'));
-  L.go('house', { x: 5330, face: 1 });
+  L.go('house', Object.assign(at(5330), { face: 1 }));
   await wait(700);
   const plate = await tap('.hsvg [data-h=plate]', 150);
   ok('a plate hops a little (no spinning food, v2.14.8)', plate.classList.contains('fx-hop') && !d.querySelector('.hsvg [data-fx=spin], .hsvg [data-fx=flip], .hsvg [data-fx=wiggle]'));
   await tap('.hsvg .hdua[data-h=table]', 1200);
   ok('the table: before eating and after', /Before eating/.test(card().textContent) && /After eating/.test(card().textContent));
-  L.go('house', { x: 6150, face: 1 });
+  L.go('house', Object.assign(at(6150), { face: 1 }));
   await wait(700);
   const rocket = [...d.querySelectorAll('.hsvg [data-h=ride][data-fx=fly]')][0];
   await click(rocket, 150);
   ok('the toy rocket flies', rocket.classList.contains('fx-fly'));
   // 9. out: the door's duʿā, Go out, standing by the house
-  L.go('house', { x: 250, face: 1 });
+  L.go('house', Object.assign(at(250), { face: 1 }));
   await wait(700);
   await tap('.hsvg .hdua[data-h=door]', 800);
   ok('the front door: the duʿā for going out, and Go out', /Going out/.test(card().textContent) && !!card().querySelector('[data-act=hout]'));
