@@ -1,7 +1,10 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.15.10",
+ "latest": "2.15.11",
  "versions": [
+  { "v": "2.15.11", "notes": [
+   "Small visual tweaks"
+  ] },
   { "v": "2.15.10", "notes": [
    "A learning clock in the bedroom, with the real time",
    "Small visual tweaks"
