@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.15.12';
+  const VERSION = '2.15.13';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8275,7 +8275,7 @@
       strip = v && v.querySelector('.hs-strip');
     if (!ex || !strip || houseAsleep()) return;
     const HS = ART.HOUSE,
-      k = v.clientHeight / HS.H,
+      k = houseK(v),
       r = b.getBoundingClientRect(),
       sr = strip.getBoundingClientRect(),
       x = (r.left + r.width / 2 - sr.left) / k + HS.IN.x,
@@ -8501,6 +8501,11 @@
     <div class="hs-dua" role="dialog" hidden></div>
   </div>`;
   };
+  // (v2.15.13) the house's zoom: 1, a floor fills the screen's height; pinched out down to the whole house (both floors,
+  // its ceiling to its floor) and no further, pinched in to 2.5 for a close look; kept while the game is open
+  let houseZ = 1;
+  const houseZMin = () => ART.HOUSE.H / ART.HOUSE.IN.h;
+  const houseK = (v) => (v.clientHeight / ART.HOUSE.H) * houseZ;
   // after drawing: the view on the explorer; the room's name and dots follow the view; a duʿā when coming in
   let houseScrollT = 0,
     houseRepaintT = 0;
@@ -8508,7 +8513,8 @@
     const scr = $app.querySelector('.hscr'),
       v = scr && scr.querySelector('.hs-view');
     if (!v) return 1;
-    const k = v.clientHeight / ART.HOUSE.H; // (a floor fills the screen's height)
+    houseZ = Math.max(houseZMin(), Math.min(2.5, houseZ));
+    const k = houseK(v); // (a floor fills the screen's height, at the zoom of 1)
     scr.style.setProperty('--hk', k.toFixed(5)); // (everything placed by the house's own units on the screen)
     return k;
   }
@@ -8553,6 +8559,38 @@
     const pb = $app.querySelector('.hsvg [data-h=curtain][data-w=patio]');
     if (pb) pb.classList.toggle('shut', patioShut);
     ['touchstart', 'wheel', 'mousedown'].forEach((t) => v.addEventListener(t, () => houseFollow(false), { passive: true }));
+    // (v2.15.13) pinch to zoom the house (out to both floors, in for a close look): the spot between the fingers stays put
+    const zoomTo = (z, px, py) => {
+      const r = v.getBoundingClientRect(),
+        k0 = houseK(v),
+        hx = (v.scrollLeft + px - r.left) / k0,
+        hy = (v.scrollTop + py - r.top) / k0;
+      houseZ = Math.max(houseZMin(), Math.min(2.5, z));
+      const k = houseScale();
+      v.scrollLeft = hx * k - (px - r.left);
+      v.scrollTop = hy * k - (py - r.top);
+      houseLabel();
+    };
+    let pinch = null;
+    const two = (e) => [e.touches[0], e.touches[1]],
+      dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    v.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 2) return;
+      const t = two(e);
+      pinch = { d: dist(t), z: houseZ };
+    }, { passive: true });
+    v.addEventListener('touchmove', (e) => {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      const t = two(e);
+      zoomTo((pinch.z * dist(t)) / pinch.d, (t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2);
+    }, { passive: false });
+    v.addEventListener('touchend', (e) => e.touches.length < 2 && (pinch = null), { passive: true });
+    v.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      zoomTo(houseZ * Math.exp(-e.deltaY / 200), e.clientX, e.clientY);
+    }, { passive: false });
     v.addEventListener(
       'scroll',
       () => {
@@ -8584,7 +8622,7 @@
       v = scr && scr.querySelector('.hs-view');
     if (!v) return;
     const HS = ART.HOUSE,
-      k = v.clientHeight / HS.H,
+      k = houseK(v),
       cx = (v.scrollLeft + v.clientWidth / 2) / k + HS.IN.x,
       cy = (v.scrollTop + v.clientHeight / 2) / k + HS.IN.y,
       fl = cy < HS.Yg ? 1 : 0,
@@ -8666,7 +8704,7 @@
       const v = $app.querySelector('.hs-view'),
         ex = v && v.querySelector('.hs-ex');
       if (!ex || !houseWalkT) return (houseFollowR = 0);
-      const k = v.clientHeight / ART.HOUSE.H,
+      const k = houseK(v),
         cs = getComputedStyle(ex);
       v.scrollLeft = parseFloat(cs.left) - v.clientWidth / 2;
       v.scrollTop = parseFloat(cs.top) - 504 * k;
@@ -8685,7 +8723,7 @@
       ex.querySelector('.hs-exin').innerHTML = explorer({ view: 'front' });
     }
     const HS = ART.HOUSE,
-      k = v.clientHeight / HS.H,
+      k = houseK(v),
       A = houseAreas(fl);
     fl = fl ? 1 : 0;
     x = Math.max(A[0].x0 + 110, Math.min(A[A.length - 1].x1 - 110, x));
@@ -8862,7 +8900,7 @@
     const r = (b.querySelector('.hyimg') ? b.querySelector('rect') : b).getBoundingClientRect(),
       sr = strip.getBoundingClientRect(),
       HS = ART.HOUSE,
-      k2 = v.clientHeight / HS.H,
+      k2 = houseK(v),
       ox = (r.left + r.width / 2 - sr.left) / k2 + HS.IN.x,
       oy = (r.top + r.height / 2 - sr.top) / k2 + HS.IN.y,
       fl = oy < HS.Yg ? 1 : 0,

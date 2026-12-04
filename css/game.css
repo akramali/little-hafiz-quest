@@ -14415,3 +14415,10 @@ body.v-house #bg {
     transition: none;
   }
 }
+
+/* ---- v2.15.13 (2026-12-04): My House zooms itself (a pinch: out to both floors, in for a close look), so the page's
+   own pinch-zoom is off there ---- */
+.hscr,
+.hscr .hs-view {
+  touch-action: pan-x pan-y;
+}

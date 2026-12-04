@@ -34,6 +34,17 @@
   ok('a learning clock in the bedroom too, telling the time (v2.15.10)', svg.querySelectorAll('[data-h=clock]').length === 2 && !!svg.querySelectorAll('[data-h=clock]')[1].querySelector('.hclk-s'));
   ok('the hall’s clock tells the real time (v2.15.7): hour, minute and second hands', Math.abs(ang('.hclk-m') - (now.getMinutes() + now.getSeconds() / 60) * 6) < 7 && Math.abs(ang('.hclk-h') - ((now.getHours() % 12) + now.getMinutes() / 60) * 30) < 3 && !!ck.querySelector('.hclk-s'), ang('.hclk-h') + ' ' + ang('.hclk-m'));
   ok('the duʿā places marked (the bathroom door; v2.15.3: the stairs, up and down)', !!svg.querySelector('.hdua[data-h=bathdoor]') && !!svg.querySelector('.hdua[data-h=stairsup]') && !!svg.querySelector('.hdua[data-h=stairsdown]') && svg.querySelectorAll('.hdua').length === 10);
+  // 1b. (v2.15.13) zoomed out (a pinch; ctrl + wheel here) to the whole house, both floors, and no further; back in
+  const vz = d.querySelector('.hs-view'), strip = () => d.querySelector('.hs-strip');
+  for (let i = 0; i < 6; i++) vz.dispatchEvent(new w.WheelEvent('wheel', { deltaY: 400, ctrlKey: true, clientX: 200, clientY: 400, bubbles: true, cancelable: true }));
+  await wait(300);
+  ok('zoomed out: both floors on the screen, ceiling to floor, no further out (v2.15.13)', Math.abs(strip().getBoundingClientRect().height - vz.clientHeight) < 2 && vz.scrollHeight - vz.clientHeight < 2 && vz.scrollWidth > vz.clientWidth, strip().getBoundingClientRect().height + ' ' + vz.clientHeight);
+  for (let i = 0; i < 6; i++) vz.dispatchEvent(new w.WheelEvent('wheel', { deltaY: -400, ctrlKey: true, clientX: 200, clientY: 400, bubbles: true, cancelable: true }));
+  await wait(200);
+  for (let i = 0; i < 6; i++) vz.dispatchEvent(new w.WheelEvent('wheel', { deltaY: 400, ctrlKey: true, clientX: 200, clientY: 400, bubbles: true, cancelable: true }));
+  vz.dispatchEvent(new w.WheelEvent('wheel', { deltaY: -200 * Math.log(2), ctrlKey: true, clientX: 200, clientY: 400, bubbles: true, cancelable: true })); // (×2: from both floors to one)
+  await wait(200);
+  ok('…and back in: a floor fills the screen again', Math.abs(+getComputedStyle(d.querySelector('.hscr')).getPropertyValue('--hk') - vz.clientHeight / HS.H) < 0.02, getComputedStyle(d.querySelector('.hscr')).getPropertyValue('--hk'));
   // 2. (v2.15.3) the stairs' duʿā: tapped, going up, with ⬆️ Go up
   await click(svg.querySelector('.hdua[data-h=stairsup]'), 1600);
   const card = () => d.querySelector('.hs-dua:not([hidden])');

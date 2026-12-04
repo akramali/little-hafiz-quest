@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.15.12 (2026-12-03) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.15.13 (2026-12-04) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -331,7 +331,12 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   fence in the backyard seen through the windows (`houseYardArt`: the lawn goes on, flowers dotted in it).
   **v2.15.12:** the Hidden Garden's far scenery (the map's fixed horizon, `horizon()` for `garden`) is My Tree's own
   (`treeFar`: its mountains, hills, river, trees), the same as behind the tree and the backyard; the masjid it showed
-  appeared nowhere else (v2.15.11 put it into the backyard's distance as well: reverted, the user didn't want it). Tests: `v2150` (and `v2141`,
+  appeared nowhere else (v2.15.11 put it into the backyard's distance as well: reverted, the user didn't want it).
+  **v2.15.13:** My House zooms itself: a pinch (two fingers; ctrl + wheel, a trackpad's pinch) zooms round the spot
+  between the fingers, `houseZ` from 1 (a floor fills the screen's height) out to `houseZMin()` (the whole inside,
+  both floors, ceiling to floor: never beyond the house) and in to 2.5; kept while the game is open. Every scale goes
+  through `houseK(v)`; the page's own pinch-zoom is off on the house (`touch-action: pan-x pan-y`), the moving parts
+  keep moving at any zoom. Tests: `v2150` (and `v2141`,
   `v2149`, `v21412` use `at(stripX)` to place the explorer).
 - **Zooming (v2.14.13):** pinched in, everything keeps moving (children zoom in to see moving things; never pause
   them). A phone can leave parts of a moving drawing (an explorer's hair, hat: the head group moves) unpainted at the
