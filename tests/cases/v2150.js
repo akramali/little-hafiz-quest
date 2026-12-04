@@ -45,6 +45,20 @@
   vz.dispatchEvent(new w.WheelEvent('wheel', { deltaY: -200 * Math.log(2), ctrlKey: true, clientX: 200, clientY: 400, bubbles: true, cancelable: true })); // (×2: from both floors to one)
   await wait(200);
   ok('…and back in: a floor fills the screen again', Math.abs(+getComputedStyle(d.querySelector('.hscr')).getPropertyValue('--hk') - vz.clientHeight / HS.H) < 0.02, getComputedStyle(d.querySelector('.hscr')).getPropertyValue('--hk'));
+  // (v2.15.14) a two-finger pinch: smooth while the fingers move (the drawn house only scaled), drawn afresh when let go
+  const T = (id, x, y) => new w.Touch({ identifier: id, target: vz, clientX: x, clientY: y }),
+    TE = (type, a, b) => vz.dispatchEvent(new w.TouchEvent(type, { touches: a ? [a, b] : [], changedTouches: a ? [a, b] : [], bubbles: true, cancelable: true }));
+  const hk0 = +getComputedStyle(d.querySelector('.hscr')).getPropertyValue('--hk');
+  TE('touchstart', T(1, 100, 400), T(2, 300, 400));
+  for (let i = 1; i <= 5; i++) TE('touchmove', T(1, 100 + i * 10, 400), T(2, 300 - i * 10, 400));
+  await wait(100);
+  const during = d.querySelector('.hs-strip').style.transform, hkDuring = +getComputedStyle(d.querySelector('.hscr')).getPropertyValue('--hk');
+  TE('touchend');
+  await wait(150);
+  const hk1 = +getComputedStyle(d.querySelector('.hscr')).getPropertyValue('--hk');
+  ok('a pinch: while the fingers move the house is only scaled (smooth); let go, it is drawn at its new size (v2.15.14)', /scale\(0\.[0-9]/.test(during) && hkDuring === hk0 && Math.abs(hk1 / hk0 - 0.5) < 0.02 && !d.querySelector('.hs-strip').style.transform, during + ' ' + hk0 + ' ' + hk1);
+  vz.dispatchEvent(new w.WheelEvent('wheel', { deltaY: -200 * Math.log(2), ctrlKey: true, clientX: 200, clientY: 400, bubbles: true, cancelable: true }));
+  await wait(250);
   // 2. (v2.15.3) the stairs' duʿā: tapped, going up, with ⬆️ Go up
   await click(svg.querySelector('.hdua[data-h=stairsup]'), 1600);
   const card = () => d.querySelector('.hs-dua:not([hidden])');

@@ -1,7 +1,10 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.15.13",
+ "latest": "2.15.14",
  "versions": [
+  { "v": "2.15.14", "notes": [
+   "My House: smoother zooming"
+  ] },
   { "v": "2.15.13", "notes": [
    "My House: pinch to zoom out and see both floors"
   ] },

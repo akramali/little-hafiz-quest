@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.15.13 (2026-12-04) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.15.14 (2026-12-04) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -336,7 +336,12 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   between the fingers, `houseZ` from 1 (a floor fills the screen's height) out to `houseZMin()` (the whole inside,
   both floors, ceiling to floor: never beyond the house) and in to 2.5; kept while the game is open. Every scale goes
   through `houseK(v)`; the page's own pinch-zoom is off on the house (`touch-action: pan-x pan-y`), the moving parts
-  keep moving at any zoom. Tests: `v2150` (and `v2141`,
+  keep moving at any zoom.
+  **v2.15.14:** the pinch is smooth: while the fingers move only a CSS `transform` (translate + scale round the spot
+  between them) is put on `.hs-strip` (once a frame), the drawn house scaled as one picture; let go (or the wheel
+  resting 160 ms), `houseZ` takes the new zoom, `--hk` is set and the house drawn afresh, sharp, the scroll put so the
+  spot stays under the fingers (`zStart`, `zMove`, `zEnd`). Changing `--hk` on every move redrew the whole big
+  drawing each time: choppy. Tests: `v2150` (and `v2141`,
   `v2149`, `v21412` use `at(stripX)` to place the explorer).
 - **Zooming (v2.14.13):** pinched in, everything keeps moving (children zoom in to see moving things; never pause
   them). A phone can leave parts of a moving drawing (an explorer's hair, hat: the head group moves) unpainted at the

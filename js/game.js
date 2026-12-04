@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.15.13';
+  const VERSION = '2.15.14';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8559,37 +8559,79 @@
     const pb = $app.querySelector('.hsvg [data-h=curtain][data-w=patio]');
     if (pb) pb.classList.toggle('shut', patioShut);
     ['touchstart', 'wheel', 'mousedown'].forEach((t) => v.addEventListener(t, () => houseFollow(false), { passive: true }));
-    // (v2.15.13) pinch to zoom the house (out to both floors, in for a close look): the spot between the fingers stays put
-    const zoomTo = (z, px, py) => {
-      const r = v.getBoundingClientRect(),
-        k0 = houseK(v),
-        hx = (v.scrollLeft + px - r.left) / k0,
-        hy = (v.scrollTop + py - r.top) / k0;
-      houseZ = Math.max(houseZMin(), Math.min(2.5, z));
+    // (v2.15.13) pinch to zoom the house (out to both floors, in for a close look): the spot between the fingers stays put.
+    // (v2.15.14: smooth: while the fingers move the drawn house is only scaled as one picture (the graphics card's
+    // work, every frame); let go, it's drawn afresh at its new size, sharp, in one go)
+    const strip = v.querySelector('.hs-strip');
+    let zg = null, zraf = 0;
+    const zStart = (cx, cy) => {
+      const r = v.getBoundingClientRect();
+      zg = { z0: houseZ, ox: v.scrollLeft + cx - r.left, oy: v.scrollTop + cy - r.top, cx: cx - r.left, cy: cy - r.top, s: 1, dx: 0, dy: 0 };
+      strip.style.transformOrigin = `${zg.ox}px ${zg.oy}px`;
+      strip.style.willChange = 'transform';
+    };
+    const zShow = () => {
+      zraf = 0;
+      if (zg) strip.style.transform = `translate(${zg.dx}px, ${zg.dy}px) scale(${zg.s})`;
+    };
+    const zMove = (s, dx, dy) => {
+      zg.s = Math.max(houseZMin(), Math.min(2.5, zg.z0 * s)) / zg.z0;
+      zg.dx = dx;
+      zg.dy = dy;
+      if (!zraf) zraf = requestAnimationFrame(zShow);
+    };
+    const zEnd = () => {
+      if (!zg) return;
+      const g = zg;
+      zg = null;
+      cancelAnimationFrame(zraf);
+      zraf = 0;
+      const k0 = houseK(v),
+        hx = g.ox / k0,
+        hy = g.oy / k0;
+      houseZ = g.z0 * g.s;
       const k = houseScale();
-      v.scrollLeft = hx * k - (px - r.left);
-      v.scrollTop = hy * k - (py - r.top);
+      strip.style.transform = '';
+      strip.style.willChange = '';
+      v.scrollLeft = hx * k - (g.cx + g.dx);
+      v.scrollTop = hy * k - (g.cy + g.dy);
       houseLabel();
     };
-    let pinch = null;
     const two = (e) => [e.touches[0], e.touches[1]],
-      dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY),
+      mid = (t) => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+    let pinch = null;
     v.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 2) return;
-      const t = two(e);
-      pinch = { d: dist(t), z: houseZ };
+      const t = two(e),
+        m = mid(t);
+      pinch = { d: dist(t), m };
+      zStart(m[0], m[1]);
     }, { passive: true });
     v.addEventListener('touchmove', (e) => {
       if (!pinch || e.touches.length !== 2) return;
       e.preventDefault();
-      const t = two(e);
-      zoomTo((pinch.z * dist(t)) / pinch.d, (t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2);
+      const t = two(e),
+        m = mid(t);
+      zMove(dist(t) / pinch.d, m[0] - pinch.m[0], m[1] - pinch.m[1]);
     }, { passive: false });
-    v.addEventListener('touchend', (e) => e.touches.length < 2 && (pinch = null), { passive: true });
+    const tEnd = (e) => {
+      if (pinch && e.touches.length < 2) {
+        pinch = null;
+        zEnd();
+      }
+    };
+    v.addEventListener('touchend', tEnd, { passive: true });
+    v.addEventListener('touchcancel', tEnd, { passive: true });
+    // ctrl + wheel (a trackpad's pinch): the same, drawn afresh once the wheel rests
+    let wT = 0;
     v.addEventListener('wheel', (e) => {
       if (!e.ctrlKey) return;
       e.preventDefault();
-      zoomTo(houseZ * Math.exp(-e.deltaY / 200), e.clientX, e.clientY);
+      if (!zg) zStart(e.clientX, e.clientY);
+      zMove(zg.s * Math.exp(-e.deltaY / 200), 0, 0);
+      clearTimeout(wT);
+      wT = setTimeout(zEnd, 160);
     }, { passive: false });
     v.addEventListener(
       'scroll',
