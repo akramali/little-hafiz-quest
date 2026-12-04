@@ -5382,7 +5382,8 @@
     yard += `<path d="M-3000 ${YB - 160} Q${MX + HW * 0.25} ${YB - 330} ${MX + HW * 0.55} ${YB - 150} T${WW + 3000} ${YB - 220} V${YB + 400} H-3000Z" fill="${night ? '#3b5a6a' : '#b9e3a2'}"/><rect x="-3000" y="${YB - 20}" width="${WW + 6000}" height="1400" fill="${night ? '#2f5a4a' : '#9bd987'}"/>`;
     yard += [-300, 500, 1300, 3400, 4200, 5000].map((x, k) => bush(MX + x, YB - 4, 70 + (k % 3) * 14)).join('');
     const treeSvg = o.tree ? `<svg x="${n(VP - TWd / 2)}" y="${n(YB + 10 - TH * 0.93)}" width="${n(TWd)}" height="${TH}" viewBox="-40 -92 480 702" overflow="visible">${o.tree.tree}${o.tree.front || ''}</svg>` : '';
-    yard += `${picket(-3000, WW + 3000, YB + 120)}<rect x="-3000" y="${YB + 120}" width="${WW + 6000}" height="1400" fill="${night ? '#2a5040' : '#8fd47a'}"/>`;
+    // (v2.15.10: no fence: the lawn goes on, flowers dotted in the grass)
+    yard += `<rect x="-3000" y="${YB + 120}" width="${WW + 6000}" height="1400" fill="${night ? '#2f5a4a' : '#9bd987'}"/>${[...Array(60).keys()].map((k) => { const x = MX - 200 + ((k * 397) % (HW + 400)), y = YB + 40 + ((k * 151) % 260), c = ['#ff7aa8', '#ffd23f', '#b48cff', '#ff8a3d', '#7fd8ff'][k % 5]; return `<path d="M${x} ${y} q2 -10 0 -18" stroke="#3f9a44" stroke-width="3" fill="none"/><circle cx="${x}" cy="${y - 20}" r="7" fill="${night ? '#8a7aa8' : c}" stroke="#2b2340" stroke-width="1.6"/><circle cx="${x}" cy="${y - 20}" r="2.4" fill="#fff3c4"/>`; }).join('')}`;
     return { base: yard, tree: treeSvg, YB };
   }
   // the picture the windows look out on (a band of the backyard, My Tree in it): YARD_PIC its place in the house
@@ -5550,7 +5551,7 @@
       ${Pa(`M${DX - 136} ${FL} H${DX + 136} L${DX + 146} ${FL + 12} H${DX - 146}Z`, '#c9b79a')}${hx('mat', `${Pa(`M${DX - 100} ${FL + 22} H${DX + 100} L${DX + 112} ${FL + 44} H${DX - 112}Z`, '#3fae6a')}${Ln(`M${DX - 92} ${FL + 33} H${DX + 92}`, '#2f8a4c', 2, ' stroke-dasharray="6 4"')}${[...Array(16).keys()].map((k) => Ln(`M${DX - 104 + k * 14} ${FL + 44} v5`, '#2f8a4c', 1.6)).join('')}`, 'squish')}
       ${duaMark('door', DX + 112, DT0 - 2)}${duaMark('mat', DX, FL + 33)}${lswitch(DX + 168, FB - 250)}
       ${frame('frame', 560, 250, 220, 124, Tx(670, 326, 'بِسْمِ اللَّهِ', 32, ' font-family="Amiri Quran, serif" fill="#2a7a4e"'))}
-      ${hx('clock', `${Ci(470, 300, 40, '#a8703f')}${Ln('M438 276 Q470 252 502 276', '#c98d4e', 3)}${Ci(470, 300, 31, '#fffaf0', ' stroke-width="2"')}${[...Array(12).keys()].map((k) => `<circle cx="${n(470 + 25 * Math.sin((k * Math.PI) / 6))}" cy="${n(300 - 25 * Math.cos((k * Math.PI) / 6))}" r="${k % 3 ? 1.4 : 2.6}" fill="${INK}"/>`).join('')}<g class="hhand"><rect x="440" y="270" width="60" height="60" fill="none" stroke="none"/><g class="hclk-h">${Ln('M470 302V284', INK, 4)}</g><g class="hclk-m">${Ln('M470 303V275', INK, 3)}</g><g class="hclk-s">${Ln('M470 306V274', '#ef4b4b', 1.4)}</g></g><circle cx="470" cy="300" r="3.4" fill="#e0b84a"/><path d="M450 284 Q458 276 468 274" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`, 'clock')}
+      ${hx('clock', `${Ci(470, 300, 40, '#a8703f')}${Ln('M438 276 Q470 252 502 276', '#c98d4e', 3)}${Ci(470, 300, 31, '#fffaf0', ' stroke-width="2"')}${[...Array(12).keys()].map((k) => `<circle cx="${n(470 + 25 * Math.sin((k * Math.PI) / 6))}" cy="${n(300 - 25 * Math.cos((k * Math.PI) / 6))}" r="${k % 3 ? 1.4 : 2.6}" fill="${INK}"/>`).join('')}<g class="hhand"><rect x="440" y="270" width="60" height="60" fill="none" stroke="none"/><g class="hclk-h">${Ln('M470 302V284', INK, 4)}</g><g class="hclk-m">${Ln('M470 303V275', INK, 3)}</g><g class="hclk-s">${Ln('M470 306V274', '#ef4b4b', 1.4)}</g></g><circle cx="470" cy="300" r="3.4" fill="#e0b84a"/><path d="M450 284 Q458 276 468 274" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`, 'clock', ' data-cx="470" data-cy="300"')}
       ${pendant(470, 210)}`;
     // the stick stand (the newest sticks, standing in it) and the hooks (the newest bags; a coat on a spare one)
     const sticks = (o.sticks || []).slice(0, 4),
@@ -5617,12 +5618,33 @@
     // 3 · the bedroom: the bed, side on (sleeping or waking up): a carved headboard, a mattress, a pillow, a patchwork
     // quilt, a teddy; a bedside table (drawers, a lamp); the window; My Tree's picture; a string of little lights
     const X3 = ZW * 3;
+    // (v2.15.10) a children's learning clock on the wall: a wooden rim, the minutes 0–59 round the edge (each five in
+    // its hour's colour), the hours in rainbow circles, the quarters coloured round the middle; a red hour hand, a blue
+    // minute hand, a green second hand (the real time, houseClock)
+    const lclock = (cx, cy, r) => {
+      const HC = ['#e8433f', '#e8533f', '#f0884a', '#f2a74a', '#3fa34a', '#2f8f5a', '#3a7a6a', '#3a4a7a', '#3d5aa0', '#4a3f8a', '#6a3a7a', '#8a3050'],
+        at = (a, d) => [n(cx + d * Math.sin(a)), n(cy - d * Math.cos(a))],
+        arc = (a0, a1, d) => { const p0 = at(a0, d), p1 = at(a1, d); return `M${p0[0]} ${p0[1]} A${d} ${d} 0 0 1 ${p1[0]} ${p1[1]}`; };
+      let o = `${shadow(cx + 4, cy + r + 4, r * 0.7, 4)}<circle cx="${cx + 3}" cy="${cy + 4}" r="${r}" fill="#3a2463" opacity=".12"/>${Ci(cx, cy, r, '#d9b48a')}${Ci(cx, cy, r * 0.9, '#3a3a48', ' stroke-width="2"')}${Ci(cx, cy, r * 0.86, '#fffefa', ' stroke-width="1.6"')}<path d="${arc(-0.9, 0.6, r * 0.95)}" stroke="#f0d6b0" stroke-width="2" fill="none" opacity=".8"/>`;
+      for (let m = 0; m < 60; m++) {
+        const a = (m / 60) * Math.PI * 2,
+          [x, y] = at(a, r * 0.78);
+        o += m % 5 ? `<circle cx="${x}" cy="${y}" r="${n(r * 0.022)}" fill="#6b6385"/>` : `<rect x="${n(x - r * 0.05)}" y="${n(y - r * 0.05)}" width="${n(r * 0.1)}" height="${n(r * 0.1)}" rx="1" fill="${HC[m / 5]}" transform="rotate(${m * 6} ${x} ${y})"/>`;
+      }
+      HC.forEach((c, h) => {
+        const [x, y] = at((h / 12) * Math.PI * 2, r * 0.6);
+        o += `<circle cx="${x}" cy="${y}" r="${n(r * 0.135)}" fill="${c}"/><text x="${x}" y="${n(y + r * 0.075)}" font-size="${n(r * (h ? 0.2 : 0.17))}" font-weight="800" fill="#fff" text-anchor="middle">${h || 12}</text>`;
+      });
+      ['#f0884a', '#3fa34a', '#3a4a7a', '#6a3a7a'].forEach((c, q) => (o += `<path d="${arc((q * Math.PI) / 2 + 0.05, ((q + 1) * Math.PI) / 2 - 0.05, r * 0.3)}" stroke="${c}" stroke-width="${n(r * 0.08)}" fill="none"/>`));
+      o += `<g class="hhand"><rect x="${cx - r * 0.7}" y="${cy - r * 0.7}" width="${r * 1.4}" height="${r * 1.4}" fill="none" stroke="none"/><g class="hclk-h"><rect x="${n(cx - r * 0.045)}" y="${n(cy - r * 0.42)}" width="${n(r * 0.09)}" height="${n(r * 0.48)}" rx="${n(r * 0.04)}" fill="#e8433f" stroke="${INK}" stroke-width="1.2"/></g><g class="hclk-m"><rect x="${n(cx - r * 0.035)}" y="${n(cy - r * 0.7)}" width="${n(r * 0.07)}" height="${n(r * 0.78)}" rx="${n(r * 0.03)}" fill="#3d6ad0" stroke="${INK}" stroke-width="1.2"/></g><g class="hclk-s">${Ln(`M${cx} ${n(cy + r * 0.14)} V${n(cy - r * 0.74)}`, '#3fbf4a', 1.4)}</g></g>${Ci(cx, cy, n(r * 0.06), '#3fbf4a', ' stroke-width="1.4"')}`;
+      return hx('clock', o, 'clock', ` data-cx="${cx}" data-cy="${cy}"`);
+    };
     const pillow = (x, y, wd, ht, c, dots) => `${Pa(`M${x + 6} ${y + 4} Q${x + wd / 2} ${y - 6} ${x + wd - 6} ${y + 4} Q${x + wd + 6} ${y + ht / 2} ${x + wd - 6} ${y + ht - 2} Q${x + wd / 2} ${y + ht + 8} ${x + 6} ${y + ht - 2} Q${x - 6} ${y + ht / 2} ${x + 6} ${y + 4}Z`, c)}${Ln(`M${x + 14} ${y + 8} Q${x + wd / 2} ${y + 2} ${x + wd - 14} ${y + 8} Q${x + wd - 6} ${y + ht / 2} ${x + wd - 14} ${y + ht - 6} Q${x + wd / 2} ${y + ht} ${x + 14} ${y + ht - 6} Q${x + 6} ${y + ht / 2} ${x + 14} ${y + 8}`, dk(c, 0.15), 1.6, ' stroke-dasharray="4 3"')}${dots ? [0, 1, 2].map((k) => `<circle cx="${x + wd * (0.3 + k * 0.2)}" cy="${y + ht / 2 + (k % 2 ? 4 : -2)}" r="3" fill="${dots}"/>`).join('') : ''}${Fi(`M${x + 12} ${y + 10} q10 -4 22 -2 q-12 4 -16 10z`, '#fff', 0.7)}`;
     const bulbs = [...Array(15).keys()].map((k) => [X3 + 40 + k * 52, CE + 44 + Math.sin((k / 14) * Math.PI) * 30]);
     const BX = X3 + 196,
       BL = 470,
       BT = FB - 128;
-    g += `${lswitch(X3 + 60, FB - 300)}${windowC(X3 + 270, 290, 190, 180, '#b48cff')}${o.tree ? hx('tree', `${RF(X3 + 548, 470, 166, 8, '#3a2463', 0.1)}${R(X3 + 540, 290, 174, 174, '#c98d4e', 4)}${Ln(`M${X3 + 544} ${460} V${294} H${X3 + 710}`, '#ecc58e', 2.6)}${R(X3 + 550, 300, 154, 154, '#fffaf0', 2, ' stroke-width="2"')}<svg x="${X3 + 556}" y="306" width="142" height="142" viewBox="-40 -92 480 702" preserveAspectRatio="xMidYMax slice"><rect x="-40" y="-92" width="480" height="702" fill="${night ? '#33407a' : '#cfeaff'}"/><rect x="-40" y="520" width="480" height="100" fill="#7bcf6a"/>${o.tree.tree}${o.tree.front || ''}</svg>${Ln(`M${X3 + 609} 290 L${X3 + 627} 268 L${X3 + 645} 290`, '#6b6385', 1.8)}<circle cx="${X3 + 627}" cy="268" r="3.4" fill="#c9a24a" stroke="${INK}" stroke-width="1.6"/>`, 'swing') : ''}
+    g += `${lclock(X3 + 132, 350, 62)}${lswitch(X3 + 60, FB - 300)}${windowC(X3 + 270, 290, 190, 180, '#b48cff')}${o.tree ? hx('tree', `${RF(X3 + 548, 470, 166, 8, '#3a2463', 0.1)}${R(X3 + 540, 290, 174, 174, '#c98d4e', 4)}${Ln(`M${X3 + 544} ${460} V${294} H${X3 + 710}`, '#ecc58e', 2.6)}${R(X3 + 550, 300, 154, 154, '#fffaf0', 2, ' stroke-width="2"')}<svg x="${X3 + 556}" y="306" width="142" height="142" viewBox="-40 -92 480 702" preserveAspectRatio="xMidYMax slice"><rect x="-40" y="-92" width="480" height="702" fill="${night ? '#33407a' : '#cfeaff'}"/><rect x="-40" y="520" width="480" height="100" fill="#7bcf6a"/>${o.tree.tree}${o.tree.front || ''}</svg>${Ln(`M${X3 + 609} 290 L${X3 + 627} 268 L${X3 + 645} 290`, '#6b6385', 1.8)}<circle cx="${X3 + 627}" cy="268" r="3.4" fill="#c9a24a" stroke="${INK}" stroke-width="1.6"/>`, 'swing') : ''}
       ${Ln(`M${X3 + 14} ${CE + 26} Q${X3 + ZW / 2} ${CE + 84} ${X3 + ZW - 14} ${CE + 26}`, '#8a7a5a', 1.6)}${bulbs.map(([x, y], k) => hx('bulb', `${R(x - 3, y - 10, 6, 6, '#c9bfa8', 1, ' stroke-width="1.2"')}<circle cx="${x}" cy="${y}" r="6.5" fill="${['#ffd23f', '#ff8fbf', '#7fd8ff'][k % 3]}" stroke="${INK}" stroke-width="1.6"/><circle cx="${x - 2}" cy="${y - 2}" r="2" fill="#fff" opacity=".7"/>`, 'glow')).join('')}
       ${rugR('rug', X3 + 230, FL + 16, 380, 34, '#ff8fbf', '#fff')}
       ${shadow(BX + BL / 2, FB + 2, 260, 9)}${hx('bed', `${Pa(`M${BX - 26} ${FB} V${FB - 240} Q${BX - 26} ${FB - 268} ${BX - 4} ${FB - 268} Q${BX + 16} ${FB - 268} ${BX + 16} ${FB - 240} V${FB}Z`, '#a8703f')}${R(BX - 18, FB - 230, 26, 100, 'none', 3, ' stroke-width="1.8"')}${Ci(BX - 5, FB - 276, 11, '#e0b84a', ' stroke-width="2"')}<circle cx="${BX - 8}" cy="${FB - 279}" r="3" fill="#fff3c4"/>

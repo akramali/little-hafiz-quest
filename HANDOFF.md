@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.15.9 (2026-12-03) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.15.10 (2026-12-03) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -324,7 +324,11 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   edge on and horizontal when open, the backyard seen through and a tap on the glass going out, the slats then taking no
   taps; flat when shut, `data-o="v"`), tilted by its head rail (a big target) or the slats when shut; the same from the
   backyard (`.yblind`, `patioShut`). Blinds and curtains open with an animation too (`cuOpen`, `blOpen`: the shut
-  drawing rolls or draws back before the open one fades in), not just a fade. Tests: `v2150` (and `v2141`,
+  drawing rolls or draws back before the open one fades in), not just a fade.
+  **v2.15.10:** a children's learning clock on the bedroom wall (`lclock`: a wooden rim, the minutes round the edge, each
+  five in its hour's colour, the hours in rainbow circles, the quarters round the middle; red hour, blue minute, green
+  second hands). Each clock carries its middle (`data-cx`, `data-cy`) and `houseClock` sets every one each second. No
+  fence in the backyard seen through the windows (`houseYardArt`: the lawn goes on, flowers dotted in it). Tests: `v2150` (and `v2141`,
   `v2149`, `v21412` use `at(stripX)` to place the explorer).
 - **Zooming (v2.14.13):** pinched in, everything keeps moving (children zoom in to see moving things; never pause
   them). A phone can leave parts of a moving drawing (an explorer's hair, hat: the head group moves) unpainted at the

@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.15.9';
+  const VERSION = '2.15.10';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8522,16 +8522,18 @@
   function houseClock() {
     clearInterval(houseClockT);
     const set = () => {
-      const c = $app.querySelector('.hsvg [data-h=clock]');
-      if (!c || st.view !== 'house') return clearInterval(houseClockT);
+      const cs = $app.querySelectorAll('.hsvg [data-h=clock]'); // (v2.15.10: the hall's, and the bedroom's learning clock)
+      if (!cs.length || st.view !== 'house') return clearInterval(houseClockT);
       const d = new Date(),
         sec = d.getSeconds(),
         min = d.getMinutes() + sec / 60,
-        hr = (d.getHours() % 12) + min / 60,
-        turn = (sel, a) => c.querySelector(sel).setAttribute('transform', `rotate(${a.toFixed(1)} 470 300)`);
-      turn('.hclk-h', hr * 30);
-      turn('.hclk-m', min * 6);
-      turn('.hclk-s', sec * 6);
+        hr = (d.getHours() % 12) + min / 60;
+      cs.forEach((c) => {
+        const turn = (sel, a) => c.querySelector(sel).setAttribute('transform', `rotate(${a.toFixed(1)} ${c.dataset.cx} ${c.dataset.cy})`);
+        turn('.hclk-h', hr * 30);
+        turn('.hclk-m', min * 6);
+        turn('.hclk-s', sec * 6);
+      });
     };
     set();
     houseClockT = setInterval(set, 1000);

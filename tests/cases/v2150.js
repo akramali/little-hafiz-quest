@@ -31,6 +31,7 @@
   const pics = [...svg.querySelectorAll('.hyimg')];
   ok('the windows look out on the backyard: one still picture of it (v2.15.3: no parallax, nothing drawn live in them)', pics.length >= 7 && pics.every((p) => /^data:image\/(jpeg|svg)/.test(p.getAttribute('href') || '')) && !svg.querySelector('use[href="#hyard"], .hyp'), pics.length);
   const ck = svg.querySelector('[data-h=clock]'), ang = (sel) => +(ck.querySelector(sel).getAttribute('transform') || '').replace(/^rotate\(([-\d.]+).*$/, '$1'), now = new Date();
+  ok('a learning clock in the bedroom too, telling the time (v2.15.10)', svg.querySelectorAll('[data-h=clock]').length === 2 && !!svg.querySelectorAll('[data-h=clock]')[1].querySelector('.hclk-s'));
   ok('the hall’s clock tells the real time (v2.15.7): hour, minute and second hands', Math.abs(ang('.hclk-m') - (now.getMinutes() + now.getSeconds() / 60) * 6) < 7 && Math.abs(ang('.hclk-h') - ((now.getHours() % 12) + now.getMinutes() / 60) * 30) < 3 && !!ck.querySelector('.hclk-s'), ang('.hclk-h') + ' ' + ang('.hclk-m'));
   ok('the duʿā places marked (the bathroom door; v2.15.3: the stairs, up and down)', !!svg.querySelector('.hdua[data-h=bathdoor]') && !!svg.querySelector('.hdua[data-h=stairsup]') && !!svg.querySelector('.hdua[data-h=stairsdown]') && svg.querySelectorAll('.hdua').length === 10);
   // 2. (v2.15.3) the stairs' duʿā: tapped, going up, with ⬆️ Go up
