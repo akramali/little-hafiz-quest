@@ -5140,10 +5140,9 @@
     } else if (key === 'sky') {
       g = [[60, 70, 120], [210, 80, 150], [350, 66, 110], [130, 96, 160], [300, 100, 170]].map((c) => F(cloudD(c[0], c[1], c[2], c[2] * 0.3, 5), N(c[1] > 90 ? '#ffffff' : '#ffeaf6'), 0.95)).join('') + '<g class="pr-bob">' + G(OUT(props['sky-island'].replace(/^<svg[^>]*>|<\/svg>$/g, ''), 3 / 0.3), tf(260, 30, 0.3)) + '</g>';
     } else if (key === 'garden') {
-      g = hills(74, 5, 1.4, far('#7fcf7a'), 0.4) + F('M250 80Q250 52 280 48Q310 52 310 80Z', far('#2fb89a')) + F('M276 50L280 40L284 50Z', far('#e0a21f')) + F(rr(246, 78, 68, 14, 2), far('#f5e6c8')) +
-        [20, 70, 120, 330, 380].map((x, j) => F('M' + x + ' 96Q' + (x - 9) + ' 70 ' + x + ' ' + (44 + (j % 2) * 8) + 'Q' + (x + 9) + ' 70 ' + x + ' 96Z', midc('#2f7a4a'))).join('') +
-        F('M0 92L400 92L400 120L0 120Z', N('#e6d3a8')) + [0, 1, 2, 3, 4, 5, 6, 7].map((k) => F('M' + (k * 52 + 8) + ' 120L' + (k * 52 + 8) + ' 104Q' + (k * 52 + 26) + ' 90 ' + (k * 52 + 44) + ' 104L' + (k * 52 + 44) + ' 120Z', N('#c9ad78'))).join('') +
-        hills(108, 3, 3, N('#9fe08a'), 0);
+      // (v2.15.12) the Hidden Garden's distance is My Tree's own (its mountains, hills, river and trees: the same as
+      // seen behind the tree and the backyard), not a masjid that appeared nowhere else
+      return '<svg class="lhq-art lhq-horizon" viewBox="-200 480 800 126" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + treeFar(night) + '</svg>';
     } else {
       g = F('M0 100L60 44L100 70L170 20L230 66L290 34L350 70L400 50L400 120L0 120Z', far('#a7c4e0')) + F('M150 38L170 20L190 38L180 34L170 42L160 34Z', '#ffffff') + F('M272 50L290 34L306 48L296 46L290 52Z', '#ffffff') + hills(94, 5, 2, N('#f6fbff'), 0.3);
     }
