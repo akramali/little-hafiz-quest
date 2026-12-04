@@ -6065,12 +6065,7 @@
     // (v2.15.4) above them My Tree's own sky (the sun or the moon and stars, clouds drifting, birds), up to the map's top
     const skyTop = T - 1400,
       sky = `<svg x="0" y="${skyTop}" width="${W}" height="${yt + 12 - skyTop}" viewBox="-200 -260 800 ${606 + 260 - 140}" preserveAspectRatio="xMidYMax slice"><g class="tsvg">${L.sky}</g></svg>`;
-    // (v2.15.11) the Hidden Garden's own far scenery (the masjid, the cypresses, the arched terrace), as the map's
-    // horizon shows it further down: here in the distance, behind My Tree's hills, so it doesn't vanish at the top
-    const gi = WORLDS.findIndex((w) => w.key === 'garden'),
-      fh = Math.max(120, Math.round(W * 0.3)),
-      far0 = gi < 0 ? '' : horizon(gi, night).replace('<svg ', `<svg x="0" y="${yt - 30 - fh}" width="${W}" height="${fh}" `).replace(/class="lhq-art lhq-horizon"/, 'class="mb-far"');
-    const hills = sky + far0 + `<svg x="${ynum(cx - W * 0.75)}" y="${yt - 300}" width="${ynum(W * 1.5)}" height="330" viewBox="-200 230 800 400" preserveAspectRatio="xMidYMax slice">${L.hills}</svg>`;
+    const hills = sky + `<svg x="${ynum(cx - W * 0.75)}" y="${yt - 300}" width="${ynum(W * 1.5)}" height="330" viewBox="-200 230 800 400" preserveAspectRatio="xMidYMax slice">${L.hills}</svg>`;
     // (v2.15.5) no fences: grass all the way across, from the hills' foot (their colour there, by night a dark blue)
     // down into the map's own ground (fading into it behind the house)
     const gtop = night ? '#2f4268' : '#8fd07c',
