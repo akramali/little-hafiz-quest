@@ -6015,7 +6015,9 @@
         const dq = [pt(0.2, 0.36), pt(0.85, 0.36), pt(0.85, 1), pt(0.2, 1)],
           wq = [[fx, y0 + OT], [bxs, by], [bxs, fl], [fx, bb]],
           rails = r.slice(railsAt, r.indexOf('<g class="hdoor"', railsAt));
-        TOPW.push(`<g class="hwtop" data-door="${n(fx)}" data-fl="${a.fl}" data-z="${a.z}"><path d="M${wq.map((q) => q.map(n).join(' ')).join(' L')}Z M${[dq[0], dq[3], dq[2], dq[1]].map((q) => q.map(n).join(' ')).join(' L')}Z" fill="${WALL[a.z][1]}" fill-rule="evenodd" stroke="${INK}" stroke-width="3"/><g clip-path="url(#hwc${a.z})">${rails}</g><clipPath id="hwc${a.z}"><path d="M${wq.map((q) => q.map(n).join(' ')).join(' L')}Z M${[dq[0], dq[3], dq[2], dq[1]].map((q) => q.map(n).join(' ')).join(' L')}Z" clip-rule="evenodd"/></clipPath>${door3(...dq, side, null, true)}</g>`);
+        // (v2.16.15) only the wall nearer than the doorway: the rest is deeper in the room than they are as they go through
+        const fq = `M${[pt(0, 0), pt(0.2, 0), pt(0.2, 1), pt(0, 1)].map((q) => q.map(n).join(' ')).join(' L')}Z`;
+        TOPW.push(`<g class="hwtop" data-door="${n(fx)}" data-fl="${a.fl}" data-z="${a.z}"><path d="${fq}" fill="${WALL[a.z][1]}" stroke="none"/><g clip-path="url(#hwc${a.z})">${rails}</g><clipPath id="hwc${a.z}"><path d="${fq}"/></clipPath><path d="M${pt(0, 0).map(n).join(' ')} L${pt(0.2, 0).map(n).join(' ')} M${pt(0, 1).map(n).join(' ')} L${pt(0.2, 1).map(n).join(' ')}" stroke="${INK}" stroke-width="3"/></g>`); // (v2.16.15: no frame either: its near post was a white band they walked behind)
         if (a.z === 1) { const m = pt(0.525, 0.25); r += duaMark('bathdoor', n(m[0]), n(m[1])); } // (the bathroom's door: its duʿā)
       } else {
         const a0 = pt(0.25, 0.25), a1 = pt(0.25, 0.6), b0 = pt(0.75, 0.25), b1 = pt(0.75, 0.6);
@@ -6067,7 +6069,7 @@
           const wall = P([[xf, y0 + OT], [xb, by], [xb, bb], [xf, y0 + OB]], '#f3dfbd'),
             dp = [pt(0.05, 0.36), pt(0.95, 0.36), pt(0.95, 1), pt(0.05, 1)];
           const wq = [[xf, y0 + OT], [xb, by], [xb, bb], [xf, y0 + OB]];
-          TOPW.push(`<g class="hwtop" data-door="${n(xf)}" data-fl="${fl}" data-z="${fl ? 9 : 0}"><path d="M${wq.map((q) => q.map(n).join(' ')).join(' L')}Z M${[dp[0], dp[3], dp[2], dp[1]].map((q) => q.map(n).join(' ')).join(' L')}Z" fill="#f3dfbd" fill-rule="evenodd" stroke="${INK}" stroke-width="3"/>${door3(...dp, sd, null, true)}</g>`);
+          TOPW.push(`<g class="hwtop" data-door="${n(xf)}" data-fl="${fl}" data-z="${fl ? 9 : 0}"><path d="M${[pt(0, 0), pt(0.05, 0), pt(0.05, 1), pt(0, 1)].map((q) => q.map(n).join(' ')).join(' L')}Z" fill="#f3dfbd" stroke="none"/></g>`); // (v2.16.15: no frame either: its near post was a white band they walked behind)
           return wall + hdoor(xf, fl, ...dp, sd, peekOf(fl, sd < 0 ? 'L1' : 'R1'));
         })
         .join('');

@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.14 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.15 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -472,6 +472,9 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   both sides (`ART.bedtime`: the land is its own value, four copies either side, every other mirrored, with still
   stars; the sky, the fire's glow and the vignette 4400 wide); the bar and the words in a 560 column; the Teacher's
   bubble placed by the stage's height (`cqh`). Test: `v21614`.
+  **v2.16.15:** the walls over the explorer are only the part of a side wall nearer than its doorway (cut edge to the
+  doorway's near side, `pt(0..0.2)`; the foyer's `0..0.05`) with its rails, and no frame: the door frame's near post was
+  a white band they walked behind, and the wall beyond the doorway is deeper than they are as they go through.
 - **The Hidden Garden's home on a wide screen (v2.16.7):** the backyard's sky is clipped to its frame (`.mback svg` is
   `overflow: visible`, so its sky, scaled up on a wide screen, ran far below as a pale band over the grass and the whole
   front garden); its hills are drawn at the phone's size side by side, every other one mirrored (one scaled to the width
