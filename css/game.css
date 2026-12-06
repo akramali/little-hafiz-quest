@@ -15026,10 +15026,6 @@ body.v-house #bg {
 .hscr.night .hs-top .hwtop:not(.on) {
   filter: brightness(0.55);
 }
-/* the star projector's glow lights the dark bedroom a little */
-.hscr.night .hsvg .hrdark.pj:not(.on) {
-  opacity: 0.24;
-}
 
 /* ---- v2.16.11 (2026-12-06): the star projector's light still (only small sparkles twinkle: it all moving was drawn
    again every frame and flickered on a phone); doors' thickness drawn (.hdedge, shown open); auto duʿā cards fade ---- */
@@ -15050,7 +15046,6 @@ body.v-house #bg {
 .hscr .hs-strip > .hs-proj {
   position: absolute;
   z-index: 2;
-  display: none;
   overflow: hidden;
   pointer-events: none;
   opacity: 0.35;
@@ -15060,10 +15055,7 @@ body.v-house #bg {
   mask-repeat: no-repeat;
   transition: opacity 0.45s;
 }
-.hscr .hs-strip > .hs-proj:not(.m0) {
-  display: block;
-}
-.hscr.night .hs-strip > .hs-proj:not(.on) {
+.hscr.night .hs-strip > .hs-proj:not(.on):not(.m0) {
   opacity: 1;
 }
 .hs-proj i {
@@ -15082,11 +15074,11 @@ body.v-house #bg {
 }
 .hs-proj .pjbeam {
   inset: 0;
-  background: linear-gradient(to top, rgba(207, 233, 255, 0.5), rgba(207, 233, 255, 0) 85%);
+  background: linear-gradient(to top, rgba(207, 233, 255, 0.2), rgba(207, 233, 255, 0) 70%);
 }
-.hs-proj.m1 .pjs,
-.hs-proj.m2 .pjb {
-  display: none;
+.hs-proj.m1 .pjst,
+.hs-proj.m2 .pjneb {
+  opacity: 0;
 }
 @keyframes pjDrift {
   from {
@@ -15111,4 +15103,29 @@ body.v-house #bg {
   .hs-proj .pjs {
     animation: none;
   }
+}
+
+/* ---- v2.16.13 (2026-12-06): the projector's modes only fade its parts (shown, hidden and drawn again they held the
+   switch up for seconds); off it's see-through and still; the room's darkness as it is; green laser stars ---- */
+.hscr .hs-strip > .hs-proj.m0 {
+  opacity: 0;
+}
+.hs-proj.m0 i {
+  animation-play-state: paused;
+}
+.hs-proj .pjneb,
+.hs-proj .pjst {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+  transition: opacity 0.5s;
+}
+.hs-proj .pjs {
+  background-size: 100% 100%;
+}
+.hs-proj .pjbeam {
+  transition: opacity 0.5s;
+}
+.hs-proj.m0 .pjbeam {
+  opacity: 0;
 }

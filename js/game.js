@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.16.12';
+  const VERSION = '2.16.13';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8545,20 +8545,26 @@
       p = $app.querySelector('.hs-proj');
     if (p) {
       p.className = 'hs-proj m' + houseProj + (houseLit(3) ? ' on' : '');
-      // (its stencil made the first time it's switched on)
-      const pr = houseKept && houseKept[3];
-      if (houseProj && pr && !p._mask) {
-        p._mask = 1;
-        // (the room's drawing, read by the page's forgiving parser, written out again as strict XML: an image must be)
-        const t = document.createElement('template');
-        t.innerHTML = pr.mask;
-        const u = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(t.content.firstElementChild)) + '")';
-        p.style.webkitMaskImage = u;
-        p.style.maskImage = u;
-      }
+      houseProjMask(p);
     }
     if (a) a.classList.toggle('lit', houseProj > 0);
-    if (dk) dk.classList.toggle('pj', houseProj > 0); // (v2.16.8: the dark room a little less dark: its glow lights it)
+    if (dk) dk.classList.remove('pj'); // (v2.16.13: the room stays as dark as it is; only the walls glow)
+  }
+  // (v2.16.13) the layer's stencil, made once a house is shown (a moment later, not on a tap: made on the tap it held
+  // the switch up for seconds); kept as an image URL for as long as the house's drawing is the same
+  let houseProjUrl = ['', ''];
+  function houseProjMask(p) {
+    const pr = houseKept && houseKept[3];
+    if (!p || !pr || p._mask) return;
+    if (houseProjUrl[0] !== houseKept[0]) {
+      // (the room's drawing, read by the page's forgiving parser, written out again as strict XML: an image must be)
+      const t = document.createElement('template');
+      t.innerHTML = pr.mask;
+      houseProjUrl = [houseKept[0], 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(t.content.firstElementChild)) + '")'];
+    }
+    p._mask = 1;
+    p.style.webkitMaskImage = houseProjUrl[1];
+    p.style.maskImage = houseProjUrl[1];
   }
   /* (v2.16.12) the star projector's light, as at first (nebula clouds drifting in many colours, stars twinkling, a beam
      from the visor) but in a layer of its own over the house (moved by the phone's compositor: smooth; in the house's
@@ -8580,12 +8586,25 @@
         return `<i class="pjb" style="left:${pc(rnd() * (1 - w))};top:${pc(0.02 + rnd() * (0.62 - h))};width:${pc(w)};height:${pc(h)};background:radial-gradient(closest-side, rgba(${c1},.78), rgba(${c2},.34) 55%, rgba(${c2},0));--d:${(9 + rnd() * 8).toFixed(1)}s;--dl:-${(rnd() * 9).toFixed(1)}s;--r:${Math.round(rnd() * 50 - 25)}deg"></i>`;
       })
       .join('');
-    const stars = [0, 1, 2]
-      .map((k) => `<i class="pjs" style="--d:${[2.4, 1.8, 3.2][k]}s;--dl:-${k * 0.9}s;background-image:${[...Array(34).keys()].map(() => { const r = (1.2 + rnd() * 1.6).toFixed(1); return `radial-gradient(circle at ${pc(0.02 + rnd() * 0.96)} ${pc(0.02 + rnd() * 0.7)}, ${['#fff', '#d9fff4', '#ffeefb'][k]} ${r}px, transparent ${(+r + 1.2).toFixed(1)}px)`; }).join(',')}"></i>`)
-      .join('');
+    // (v2.16.13) the stars: green laser dots, as such a projector throws (a few white), each layer one still image
+    // that only fades in and out (100 painted gradients were slow to draw)
+    const SW = 720,
+      SH = Math.round((720 * pr.h) / pr.w),
+      starImg = (k) => {
+        let o = '';
+        for (let j = 0; j < 70; j++) {
+          const x = (6 + rnd() * (SW - 12)).toFixed(1),
+            y = (4 + rnd() * SH * 0.74).toFixed(1),
+            r = (1.6 + rnd() * (k === 2 ? 1.6 : 2.6)).toFixed(1),
+            c = k === 2 ? '#e8fff2' : ['#3dff7a', '#7dffb0', '#22e06a'][j % 3];
+          o += `<circle cx="${x}" cy="${y}" r="${(+r * 2.6).toFixed(1)}" fill="${c}" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+        }
+        return `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SW} ${SH}" width="${SW}" height="${SH}">${o}</svg>`)}')`;
+      };
+    const stars = [0, 1, 2].map((k) => `<i class="pjs" style="--d:${[2.4, 1.8, 3.2][k]}s;--dl:-${k * 0.9}s;background-image:${starImg(k)}"></i>`).join('');
     const lx = (pr.lens[0] - pr.x) / pr.w,
       ly = (pr.lens[1] - pr.y) / pr.h;
-    return `<div class="hs-proj m${houseProj}" aria-hidden="true" style="left:${pc((pr.x - IN.x) / IN.w)};top:${pc((pr.y - IN.y) / IN.h)};width:${pc(pr.w / IN.w)};height:${pc(pr.h / IN.h)}"><i class="pjbeam" style="clip-path:polygon(${pc(lx)} ${pc(ly)}, 22% 0%, 96% 0%)"></i>${blobs}${stars}</div>`;
+    return `<div class="hs-proj m${houseProj}" aria-hidden="true" style="left:${pc((pr.x - IN.x) / IN.w)};top:${pc((pr.y - IN.y) / IN.h)};width:${pc(pr.w / IN.w)};height:${pc(pr.h / IN.h)}"><i class="pjbeam" style="clip-path:polygon(${pc(lx)} ${pc(ly)}, 22% 0%, 96% 0%)"></i><div class="pjneb">${blobs}</div><div class="pjst">${stars}</div></div>`;
   }
   const houseLit = (z) => (houseLights ? houseLights[z] : true); // (v2.15.6: all on to start with; as switched while the game is open)
   function houseLightsShow() {
@@ -8735,6 +8754,7 @@
     } else houseCam(v, k, st.x, houseFeet(st.fl), 'auto');
     houseLabel();
     houseLightsShow();
+    setTimeout(() => st.view === 'house' && houseProjMask($app.querySelector('.hs-proj')), 900); // (v2.16.13: the projector's stencil, ahead)
     houseEasel();
     houseClock();
     const pb = $app.querySelector('.hsvg [data-h=curtain][data-w=patio]');

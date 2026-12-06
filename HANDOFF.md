@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.12 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.13 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -455,6 +455,12 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   (`SEC[3]`) drawn black over them in an SVG mask; made the first time the projector is switched on, read by a
   `template` and written out by `XMLSerializer` (the room's drawing has repeated attributes the page forgives but an
   image doesn't), used as the layer's `mask-image`. Nothing of the light is in the house's drawing any more.
+  **v2.16.13:** switching hung for seconds: the stencil was made on the first tap and every mode hid and showed parts
+  (`display`), so they were drawn again. Now the stencil is made a moment after the house is shown (`houseProjMask`,
+  kept by the drawing's key in `houseProjUrl`) and the layer is always there: off it's see-through with its motion
+  paused (`.m0`), and a mode only fades its two groups (`.pjneb`, `.pjst`): instant. The stars are three still images of
+  green laser dots (a few white), as such a projector throws, not a hundred painted gradients. The room is no lighter
+  for it (the `.hrdark.pj` lightening is gone; the beam much fainter), so only the walls and ceiling glow.
 - **The Hidden Garden's home on a wide screen (v2.16.7):** the backyard's sky is clipped to its frame (`.mback svg` is
   `overflow: visible`, so its sky, scaled up on a wide screen, ran far below as a pale band over the grass and the whole
   front garden); its hills are drawn at the phone's size side by side, every other one mirrored (one scaled to the width
