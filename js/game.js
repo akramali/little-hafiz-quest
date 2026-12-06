@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.16.4';
+  const VERSION = '2.16.5';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -3845,7 +3845,8 @@
     for (const n in from.fire || {}) if (!into.fire[n] || from.fire[n][0] > into.fire[n][0]) into.fire[n] = [from.fire[n][0], Math.max(from.fire[n][1], (into.fire[n] || [0, 0])[1])];
     into.found = [...new Set([...into.found, ...(from.found || [])])];
     into.best = Math.max(into.best || 0, from.best || 0);
-    if (from.streak[0] > into.streak[0] || (from.streak[0] === into.streak[0] && from.streak[1] > into.streak[1])) into.streak = from.streak.slice();
+    into.streak = joinStreaks(into.streak, from.streak); // (v2.16.5: the two phones' days in a row joined, not the later one alone)
+    into.best = Math.max(into.best, into.streak[1]);
     into.greeted = into.greeted || !!from.greeted;
     // the riddles and the buddies: the later day's, with the higher counts (more stamps, more feeds)
     ['riddle', 'griddle', 'buddy'].forEach((k) => {
@@ -3868,6 +3869,20 @@
     giveStarBadges(into);
     giveWorldRides(into);
     unlockDesigns(into);
+  }
+  /* (v2.16.5) two phones' days in a row, as one: each streak is the run of days up to its last day ([last day, how
+     many]); runs that meet or overlap (one phone played yesterday, the other today) make one longer run; apart, the later
+     one is the streak. Before, the later one alone was kept: 17 days on one phone and today's first day on the other
+     became 1. */
+  function joinStreaks(a, b) {
+    const dn = (d) => Math.round(Date.parse(d + 'T12:00:00Z') / 864e5);
+    if (!a[0] || !a[1]) return b.slice();
+    if (!b[0] || !b[1]) return a.slice();
+    const [late, early] = dn(a[0]) >= dn(b[0]) ? [a, b] : [b, a],
+      end = dn(late[0]),
+      lateStart = end - late[1] + 1,
+      earlyStart = dn(early[0]) - early[1] + 1;
+    return lateStart <= dn(early[0]) + 1 ? [late[0], end - Math.min(lateStart, earlyStart) + 1] : late.slice();
   }
   function doSync() {
     const from = incoming.from;
@@ -11193,5 +11208,5 @@
   registerOffline();
   if (linkCode) setTimeout(() => openSync(linkCode, `${appURL()}#sync=${linkCode}`), 400);
   if (justUpdated) loadChangelog().then(() => st.view === 'splash' && render());
-  window.__lhq = { starBadges: giveStarBadges, st: () => st, store: () => store, go, player, elder: { strikeFor, blocksOf, WORLD_THROWS, maybe: maybeElder, world: elderWorld, size: testSize, tap: tapElder }, sunDown, journal: JKEYS, countDay, installSteps: showInstallSteps, cleanStore, cleanProfile, syncCtx, openSync, markNow, fabTarget, riddleNow, riddleCount, occasion, treeInfo, hungry: () => treeHungry, treeReset: () => (treeFedAt = 0), critterFor, riddleSet: (k, clue) => riddleOn && ((riddleOn.k = k), (riddleOn.pic = null), clue && (riddleOn.clue = clue)), riddleKey: () => riddleOn && riddleOn.k, riddlePic: () => riddleOn && riddleOn.pic, picAt, spot: () => spot, houseTrip, bonusSticker: giveBonusSticker, surprise: giveSurprise, levelGift: giveLevelGift, lastKind, garden: (v) => (v != null && (inGarden = !!v), inGarden), gardenGift: giveGardenGift, riddleKeys: (rz) => RIDDLE_SETS(rz).flat(), riddleSets: (rz) => RIDDLE_SETS(rz), pieces: piecesOf, chainNow, prefs: () => prefs, achievements, winnable, mergeInto, wind: { worlds: () => windWorlds(P()), game: () => windG, maybe: maybeWind, gift: windGift }, scrap: { pages: () => scrapGet(), reset: () => (scrapPages = null) } }; // for testing in the browser console
+  window.__lhq = { starBadges: giveStarBadges, st: () => st, store: () => store, go, player, elder: { strikeFor, blocksOf, WORLD_THROWS, maybe: maybeElder, world: elderWorld, size: testSize, tap: tapElder }, sunDown, journal: JKEYS, countDay, installSteps: showInstallSteps, cleanStore, cleanProfile, syncCtx, openSync, markNow, fabTarget, riddleNow, riddleCount, occasion, treeInfo, hungry: () => treeHungry, treeReset: () => (treeFedAt = 0), critterFor, riddleSet: (k, clue) => riddleOn && ((riddleOn.k = k), (riddleOn.pic = null), clue && (riddleOn.clue = clue)), riddleKey: () => riddleOn && riddleOn.k, riddlePic: () => riddleOn && riddleOn.pic, picAt, spot: () => spot, houseTrip, bonusSticker: giveBonusSticker, surprise: giveSurprise, levelGift: giveLevelGift, lastKind, garden: (v) => (v != null && (inGarden = !!v), inGarden), gardenGift: giveGardenGift, riddleKeys: (rz) => RIDDLE_SETS(rz).flat(), riddleSets: (rz) => RIDDLE_SETS(rz), pieces: piecesOf, chainNow, prefs: () => prefs, achievements, winnable, mergeInto, joinStreaks, wind: { worlds: () => windWorlds(P()), game: () => windG, maybe: maybeWind, gift: windGift }, scrap: { pages: () => scrapGet(), reset: () => (scrapPages = null) } }; // for testing in the browser console
 })();

@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.4 (2026-12-05) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.5 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -78,6 +78,11 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   "Sync anyway" (safe: the incoming explorer goes through `cleanProfile`, which tidies what older versions got wrong). **A new field = add it to the extras block (bump its
   version) and to `mergeInto`.** `tests/cases/v271.js` round-trips every field through both and fails on any
   difference.
+- **Days in a row across phones (v2.16.5):** `mergeInto` joins the two streaks (`joinStreaks`): each is the run of days
+  up to its last day (`[last day, count]`); runs that meet or overlap become one (17 days up to yesterday on one phone +
+  today's first day on the other = 18), apart the later run is kept; `best` follows. Before, only the phone with the
+  later last day counted, so the other phone's run was lost (a family reported 17 on one phone, 1 on the other). A phone
+  that already took the 1 gets the full run back at its next sync with the phone that still has it. Test: `v2165`.
 - **Up to 10 explorers**, all shown on the map in the world of the sūrah they're on (`cfg.others` → `js/map.js`).
 - **Surprises are paced** (v2.7.22): the everyday things (`DROPS`, ~160 per explorer since v2.8.4, incl. pattern
   versions) and 40 stickers come at most `6 + pool × stars / 505` (`surpriseRoom`), so they last to the last star; paced: the
