@@ -14876,7 +14876,7 @@ body.v-house #bg {
   background: #25233b;
 }
 .ez-tools {
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(2, 1fr) 2px repeat(6, 1fr);
   gap: 5px;
   max-width: 470px;
 }
@@ -14896,7 +14896,7 @@ body.v-house #bg {
   box-shadow: inset 0 0 0 2px #e0a21f;
 }
 .ez-u + .ez-t:not(.ez-u) {
-  margin-left: 6px;
+  grid-column-start: 4; /* (v2.16.4: a thin empty column after Redo, not a margin: every button the same width) */
 }
 .ez-t:disabled {
   opacity: 0.35;

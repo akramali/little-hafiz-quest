@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.3 (2026-12-05) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.4 (2026-12-05) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -356,7 +356,9 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   **v2.16.3:** the study's desk is 40 wider (to `X2 + 396`, its right leg and kneehole with it) so its things have room:
   books, the pencil cup (`translate(-86 0)`), the journal (`X2 + 152`), the scrapbook (`translate(16 0)`), the lamp
   (`translate(44 0)`, its light in `LIGHTS` moved too); the chair (`translate(46 0)`) so its back stands between the
-  scrapbook and the lamp, not in front of the scrapbook. Empty
+  scrapbook and the lamp, not in front of the scrapbook.
+  **v2.16.4:** the easel's row is `repeat(2, 1fr) 2px repeat(6, 1fr)` (the tools from column 4): a margin to set the tools
+  apart from Undo/Redo made the first tool (the marker) narrower than the rest; every button the same width now. Empty
   (or every page taken out), its page 1 is the easel's own drawing (`ART.easelDraw()`, the loft easel's `easelDef`, as an
   SVG page that takes stickers like any other and counts as one of the ten). Its
   pages are drawings saved from the easel: **📒 Save** in the easel's bar (`ezToBook`: a JPEG of the canvas; a blank page
