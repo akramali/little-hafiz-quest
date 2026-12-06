@@ -16,19 +16,22 @@
   await wait(1200);
   const doors = [...d.querySelectorAll('.hsvg .hdoor')];
   ok('every side wall door knows its doorway’s foot', doors.length === 8 && doors.every((x) => isFinite(+x.dataset.cx) && isFinite(+x.dataset.cy)));
-  ok('…and shows the next room through it when open (not a dark hole)', !d.querySelector('.hsvg .hd-open').innerHTML.includes('#2e2228') && d.querySelector('.hsvg .hd-open').innerHTML.includes('url(#hplanks)'));
+  ok('…and shows the next room through it when open: its own wallpaper (v2.16.8; not a dark hole)', !d.querySelector('.hsvg .hd-open').innerHTML.includes('#2e2228') && /url\(#hwp\d\)|url\(#htiles\)/.test(d.querySelector('.hsvg .hd-open').innerHTML));
   // walk from the living room into the study: out of sight in the doorway a moment
   const ex = d.querySelector('.hs-ex');
   let hid = false;
   const study = HS.AREAS.find((a) => a.z === 2);
   const t0 = Date.now();
-  const iv = setInterval(() => ex.classList.contains('thru') && (hid = true), 30);
+  const iv = setInterval(() => (d.querySelector('.hs-top .hwtop.x') && (hid = true)) || (ex.classList.contains('thru') && (hid = 'faded')), 30);
   const arrow = d.querySelector('[data-act=hgo][data-d="1"]') || d.querySelector('.hs-next');
   if (arrow) await click(arrow, 100);
   while (L.st().x < study.x0 && Date.now() - t0 < 8000) await wait(100);
-  await wait(800);
+  await wait(300);
+  while (d.querySelector('.hs-ex .walk') && Date.now() - t0 < 12000) await wait(100); // (till they get there)
+  await wait(300);
   clearInterval(iv);
-  ok('walking into the next room: through the door (out of sight a moment), not over the wall', hid && L.st().x > study.x0, L.st().x + ' ' + hid);
+  ok('walking into the next room: through the door, behind the wall and its cut edge (drawn over the explorer: v2.16.8), never fading', hid === true && L.st().x > study.x0 && !d.querySelector('.hs-top .hwtop.x'), L.st().x + ' ' + hid);
+  ok('the walls’ cut edges are always drawn over the explorer (v2.16.8)', d.querySelectorAll('.hs-top > rect').length >= 4 && +getComputedStyle(d.querySelector('.hs-top')).zIndex > +getComputedStyle(ex).zIndex);
   const gl = d.querySelector('.hsvg [data-h=globe]');
   ok('a globe of its own on the bookcase: a ring, lines, lands that go round', !!gl && gl.querySelectorAll('.hgl-land path').length >= 12 && !!gl.querySelector('clipPath'));
   // drawers: the inside in its own slot

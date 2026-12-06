@@ -14903,9 +14903,6 @@ body.v-house #bg {
 }
 
 /* ---- v2.16.7 (2026-12-06): through a side wall's door, out of sight a moment (not walking over the wall) ---- */
-.hscr .hs-ex.thru {
-  opacity: 0;
-}
 /* the globe on the living room's bookcase spins when tapped (its lands go round behind the edge, then slow down) */
 .hsvg .hx.fx-globe .hgl-land {
   animation: hglSpin 1.7s cubic-bezier(0.15, 0.6, 0.3, 1);
@@ -15045,11 +15042,12 @@ body.v-house #bg {
    shows), seen turned: 40% of their width, slanting with the turn, a little shaded (a sliver an eighth wide, over the
    inside, looked thin and odd) */
 .hsvg .hx[data-fx='open'].isopen {
-  transform: scaleX(-0.4) skewY(12deg);
-  filter: brightness(0.93);
+  transform: scaleX(-0.32) skewY(12deg);
+  filter: brightness(0.93) drop-shadow(30px 0 0 rgba(58, 44, 72, 0.62)); /* (v2.16.8: its thickness, along its free edge) */
 }
 .hsvg .hx[data-fx='open'][data-hinge='r'].isopen {
-  transform: scaleX(-0.4) skewY(-12deg);
+  transform: scaleX(-0.32) skewY(-12deg);
+  filter: brightness(0.93) drop-shadow(-30px 0 0 rgba(58, 44, 72, 0.62));
 }
 /* the glass door's blind (v2.16.7): vertical slats, edge on (open) or flat (shut) */
 .hsvg [data-w='patio'] .vbs,
@@ -15080,4 +15078,27 @@ body.v-house #bg {
 }
 .bar::after {
   left: 100%;
+}
+
+/* ---- v2.16.8 (2026-12-06): over the explorer, the walls' cut edges between rooms, and a side wall with its door while
+   they go through it (they walked over them); dimmed with the room at night when its light is off ---- */
+.hscr .hs-strip > svg.hs-top {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6; /* (over the explorer, 3, and the quilt) */
+  pointer-events: none;
+}
+.hs-top .hwtop {
+  display: none;
+}
+.hs-top .hwtop.x {
+  display: inline;
+}
+.hscr.night .hs-top .hwtop:not(.on) {
+  filter: brightness(0.55);
+}
+/* the star projector's glow lights the dark bedroom a little */
+.hscr.night .hsvg .hrdark.pj:not(.on) {
+  opacity: 0.24;
 }

@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.16.8';
+  const VERSION = '2.16.9';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8538,16 +8538,17 @@
   let houseLights = null,
     houseProj = 0; // (v2.16.7) the bedroom's star projector: 0 off, 1 nebula, 2 stars, 3 both
   function houseProjShow() {
-    const p = $app.querySelector('.hsvg .hproj'),
-      a = $app.querySelector('.hsvg [data-h=proj]');
-    if (p) p.setAttribute('class', 'hproj m' + houseProj + (houseLit(3) ? ' on' : ''));
+    const a = $app.querySelector('.hsvg [data-h=proj]'),
+      dk = $app.querySelector('.hsvg .hrdark[data-z="3"]');
+    $app.querySelectorAll('.hsvg .hproj').forEach((p) => p.setAttribute('class', 'hproj m' + houseProj + (houseLit(3) ? ' on' : ''))); // (the back wall's and the ceiling's)
     if (a) a.classList.toggle('lit', houseProj > 0);
+    if (dk) dk.classList.toggle('pj', houseProj > 0); // (v2.16.8: the dark room a little less dark: its glow lights it)
   }
   const houseLit = (z) => (houseLights ? houseLights[z] : true); // (v2.15.6: all on to start with; as switched while the game is open)
   function houseLightsShow() {
     const scr = $app.querySelector('.hscr');
     if (!scr) return;
-    scr.querySelectorAll('.hsvg [data-z]').forEach((el) => el.classList.toggle('on', houseLit(+el.dataset.z)));
+    scr.querySelectorAll('.hsvg [data-z], .hs-top [data-z]').forEach((el) => el.classList.toggle('on', houseLit(+el.dataset.z)));
     houseProjShow();
     const ex = scr.querySelector('.hs-ex');
     if (ex) ex.classList.toggle('dim', isNight() && !houseLit(houseArea(st.x, st.fl)));
@@ -8583,7 +8584,7 @@
       yk = night + '|' + (treeKept ? treeKept.key : ''),
       pic = yardPic && yardPic[0] === yk ? yardPic[1] : '',
       key = yk + '|' + sticks + '|' + bags + '|' + !!pic;
-    if (!houseKept || houseKept[0] !== key) houseKept = [key, ART.house({ night, tree: t, sticks, bags, yardPic: pic })];
+    if (!houseKept || houseKept[0] !== key) houseKept = [key, ART.house({ night, tree: t, sticks, bags, yardPic: pic }), ART.houseParts().top || ''];
     if (!pic) houseYardPic(yk, night, t);
     return houseKept[1];
   }
@@ -8631,7 +8632,7 @@
       houseAsleep()
         ? `<div class="hs-ex asleep" data-act="hwakeq" role="button" aria-label="Wake up" style="--ex:${bed.ex.toFixed(1)};--ey:${bed.ey.toFixed(1)};--es:${bed.s.toFixed(4)}"><div class="hs-exin">${ART.explorer(prof.look, sleepWear(prof), { view: 'front', mood: 'sleep' })}</div></div>${ART.houseQuilt()}<div class="hs-zzz" style="--zx:${bed.zx.toFixed(1)};--zy:${bed.zy.toFixed(1)}"><i>z</i><i>z</i><i>Z</i></div>`
         : `<div class="hs-ex${st.face < 0 ? ' left' : ''}" style="--ex:${st.x};--ey:${houseFeet(st.fl)}"><div class="hs-exin">${explorer({ view: 'front' })}</div></div>`
-    }</div></div>
+    }${houseKept ? houseKept[2] : ''}</div></div>
     <div class="hs-bar"><button class="icon-btn" data-act="hout" aria-label="Go out">${ICON.back}</button><div class="hs-ttl"><b>${HS.ICONS[z]} ${HS.NAMES[z]}</b><small>My House</small></div><button class="icon-btn hs-fl" data-act="hfl" data-fl="${st.fl}" aria-label="${st.fl ? 'Go downstairs' : 'Go upstairs'}">${st.fl ? '⬇️' : '⬆️'}</button></div>
     <button class="hs-arr l" data-act="hgo" data-d="-1" aria-label="Walk left">‹</button><button class="hs-arr r" data-act="hgo" data-d="1" aria-label="Walk right">›</button>
     <div class="hs-dots" data-fl="${st.fl}" aria-hidden="true">${houseDots(st.fl, z)}</div>
@@ -8926,28 +8927,13 @@
         hit = segs.some((p, j) => j && on(p[1]) === df && on(segs[j - 1][1]) === df && (segs[j - 1][0] - dx) * (p[0] - dx) <= 0) || (df === fl && Math.abs(x - dx) < 60);
       if (hit) d.classList.remove('closing'), d.classList.add('open');
     });
-    // (v2.16.7) through a side wall's door, not over the wall: into the doorway (its foot), out of sight there, back in
-    // view just past the wall on the other side (or the other way round)
-    const doors = [...scr.querySelectorAll('.hdoor')].map((d) => ({ x: +d.dataset.door, fl: +d.dataset.fl, cx: +d.dataset.cx, cy: +d.dataset.cy })).filter((d) => isFinite(d.cx));
-    let qx = px,
-      qy = py;
-    const thru = [];
-    pts.forEach((p) => {
-      const f = on(p[1]);
-      doors
-        .filter((d) => d.fl === f && on(qy) === f && (qx - d.x) * (p[0] - d.x) < 0)
-        .sort((a, b) => Math.abs(a.x - qx) - Math.abs(b.x - qx))
-        .forEach((d) => {
-          const inner = Math.sign(d.cx - d.x), // (the doorway's side of the wall)
-            out = [d.x - inner * 90, qy];
-          if (Math.sign(qx - d.x) === inner) thru.push([d.cx, d.cy, 0], [out[0], out[1], 'show']);
-          else thru.push([out[0], out[1], 0], [d.cx, d.cy, 'show']);
-        });
-      thru.push(p);
-      qx = p[0];
-      qy = p[1];
+    // (v2.16.8) through a side wall's door: the explorer walks on as usual, the wall (its cut edge, the side wall and the
+    // door) drawn over them as they pass (.hs-top: .hwtop.x), so they go behind it, not over it
+    $app.querySelectorAll('.hs-top .hwtop.x').forEach((g) => g.classList.remove('x'));
+    scr.querySelectorAll('.hdoor.open:not(.closing)').forEach((d) => {
+      const t = scr.querySelector(`.hs-top .hwtop[data-door="${d.dataset.door}"][data-fl="${d.dataset.fl}"]`);
+      if (t && segs.some((p, j) => j && (segs[j - 1][0] - +d.dataset.door) * (p[0] - +d.dataset.door) <= 0)) t.classList.add('x');
     });
-    pts.splice(0, pts.length, ...thru);
     const svg = ex.querySelector('.ex');
     if (svg && pts.some((p) => Math.hypot(p[0] - px, p[1] - py) > 2)) svg.classList.add('walk');
     ex.style.transition = 'none';
@@ -8961,6 +8947,7 @@
       if (i >= pts.length) {
         houseWalkT = 0;
         if (svg) svg.classList.remove('walk');
+        scr.querySelectorAll('.hs-top .hwtop.x').forEach((g) => (+g.dataset.fl === fl && Math.abs(x - +g.dataset.door) < 60) || g.classList.remove('x'));
         scr.querySelectorAll('.hdoor.open:not(.closing)').forEach((d) => {
           if (+d.dataset.fl === fl && Math.abs(x - +d.dataset.door) < 60) return;
           d.classList.add('closing'); // (it swings shut, as it swung open)
@@ -8971,23 +8958,8 @@
         if (then && st.view === 'house') then();
         return;
       }
-      const [nx, ny, mode] = pts[i++];
-      if (mode === 'show' && !reduceMotion) {
-        // (v2.16.7) gone through the door: out of sight, over to the other side of the wall, and in view again
-        ex.style.transition = 'opacity 0.16s';
-        ex.classList.add('thru');
-        houseWalkT = setTimeout(() => {
-          ex.style.setProperty('--ex', nx.toFixed(1));
-          ex.style.setProperty('--ey', ny.toFixed(1));
-          void ex.offsetWidth;
-          ex.classList.remove('thru');
-          px = nx;
-          py = ny;
-          houseWalkT = setTimeout(step, 170);
-        }, 170);
-        return;
-      }
-      const dd = Math.hypot(nx - px, ny - py),
+      const [nx, ny] = pts[i++],
+        dd = Math.hypot(nx - px, ny - py),
         ms = reduceMotion || dd < 2 ? 0 : Math.round(Math.max(160, Math.min(2600, dd * 1.7)));
       if (Math.abs(nx - px) > 2) {
         st.face = nx < px ? -1 : 1;
@@ -9101,6 +9073,8 @@
       (sfx[HOUSE_SND[fx]] || sfx.tap)();
       if (fx === 'doors') b.classList.add('tog'), b.classList.toggle('shut');
       else b.classList.toggle('isopen');
+      // (v2.16.8) a drawer pulled out comes forward: drawn over the drawer below it (and whatever else is under it)
+      if (fx === 'slide' && b.classList.contains('isopen') && b.parentNode) b.parentNode.appendChild(b);
     } else if (!HOUSE_DUA_AT[k] && !['journal', 'mushaf', 'tree', 'easel', 'scrap'].includes(k) && k !== 'bed') {
       (sfx[HOUSE_SND[fx]] || sfx.tap)();
       if (fx === 'pop') {

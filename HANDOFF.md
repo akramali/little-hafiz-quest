@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.8 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.9 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -423,6 +423,20 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   bushes); My Tree's sky, far hills and grass are drawn from x −3000 to 3400 (a 7:1 screen; they stopped at −800…1200,
   bare page at the sides on a wide screen); every top bar's colour runs to the screen's edges (`.bar::before/::after`,
   its own background and blur; it stopped at the page's column). Test: `v2168`.
+- **My House, v2.16.9 (the user's corrections to v2.16.7):** the explorer walks between rooms as usual (no fading); the
+  walls are drawn over them instead: `ART.house` also makes `houseParts().top` (kept as `houseKept[2]`, an
+  `svg.hs-top` after the explorer in `.hs-strip`, z-index 6 over the explorer's 3), with the walls' cut edges between
+  rooms (always) and, for each side wall door, the wall with its doorway cut out (even-odd), its rails and the door open
+  (`.hwtop`, shown while they go through it: `.x`, set in `houseWalkTo` for an open door the route crosses, cleared when
+  they arrive). So they pass behind the cut edge and the wall and are seen through the doorway. The doorway shows the
+  next room's own wallpaper and wainscot (`peekV(…, z)`, `url(#hwp{z})`), not a flat colour and a strip of floor. The
+  star projector's light is on the bedroom's back wall (`projWall()`, between its wallpaper and its furniture, masked
+  to fade toward the floor) and its ceiling (in `roomBox`, clipped to it), not over everything; both are `.hproj`;
+  on, it lightens the bedroom's darkness (`.hrdark.pj`, 0.24). The foyer's stick stand is a barrel drawn in layers (its
+  dark inside, the sticks, its bulging front with curved bands and grain, the rim's lip): the sticks stand in it.
+  Swinging doors open 32% wide (the fridge's no longer runs past the kitchen's side wall, where the room is cut) with
+  their thickness along the free edge (`drop-shadow` before the flip); a drawer pulled out is moved to the end of its
+  group so its front is drawn over the drawer below.
 - **The Hidden Garden's home on a wide screen (v2.16.7):** the backyard's sky is clipped to its frame (`.mback svg` is
   `overflow: visible`, so its sky, scaled up on a wide screen, ran far below as a pale band over the grass and the whole
   front garden); its hills are drawn at the phone's size side by side, every other one mirrored (one scaled to the width

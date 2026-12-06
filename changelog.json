@@ -1,7 +1,11 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.16.8",
+ "latest": "2.16.9",
  "versions": [
+  { "v": "2.16.9", "notes": [
+   "My House: the star projector lights the walls and ceiling",
+   "Small visual tweaks"
+  ] },
   { "v": "2.16.8", "notes": [
    "Backyard: butterflies fly off when tapped; water the tree",
    "Small visual tweaks"
