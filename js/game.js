@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.16.7';
+  const VERSION = '2.16.8';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -9944,10 +9944,14 @@
       p = svg && new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
     if (!p) return;
     if (b.dataset.t === 'tree') return yardWater(200, 606, true);
-    if (p.y < 560) return; // (the sky)
     const size = treeInfo(P()).size,
       bush = ART.treeBushes(size).some((bb) => bb.w && Math.abs(p.x - bb.x) < bb.w / 2 && p.y > bb.top - 4 && p.y < 616);
     if (e.target.closest('.tmflower, .yplant, .tbushfront') || bush) return yardWater(yardClamp(p.x, -400, 1150), p.y, false);
+    // (v2.16.8) a tap in the tree's crown, between its leaves (the sky shows there): the tree is watered too
+    const tg = svg.querySelector('.ytree'),
+      tb = tg && tg.getBBox();
+    if (tb && tb.width && p.x > tb.x && p.x < tb.x + tb.width && p.y > tb.y && p.y < tb.y + tb.height) return yardWater(200, 606, true);
+    if (p.y < 560) return; // (the sky)
     yardWalk(yardClamp(p.x, -560, 1150), yardClamp(p.y + 30, 656, 692));
   }
   // the can: put down where they stand (if they hold it), or picked up where it lies

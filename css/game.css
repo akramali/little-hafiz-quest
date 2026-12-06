@@ -15060,3 +15060,24 @@ body.v-house #bg {
 .ysvg .yblind.shut .vbs {
   transform: none;
 }
+
+/* ---- v2.16.8 (2026-12-06): on a wide screen the top bar's colour runs to both edges (it stopped at the page's
+   column, a pale box with the sky either side, unlike the status bar above it) ---- */
+.bar::before,
+.bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100vmax;
+  background: inherit;
+  -webkit-backdrop-filter: inherit;
+  backdrop-filter: inherit;
+  pointer-events: none;
+}
+.bar::before {
+  right: 100%;
+}
+.bar::after {
+  left: 100%;
+}

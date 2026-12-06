@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.7 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.8 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -418,6 +418,11 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   with the lights on or by day (0.32) and full when the bedroom is dark at night. The dining room's glass door has a
   **vertical** blind (the user, v2.16.7, after asking for horizontal in v2.15.9), slats to the door's foot, in the house
   and from the backyard. Test: `v2167` (and the `house` area in `t.sh`).
+- **v2.16.8:** the backyard's butterflies are tappable (`.ybut`, the birds' `ybird` action: off and back); a tap in the
+  tree's crown between its leaves (the sky behind) waters the tree (`yardAct` checks the `.ytree` box after flowers and
+  bushes); My Tree's sky, far hills and grass are drawn from x −3000 to 3400 (a 7:1 screen; they stopped at −800…1200,
+  bare page at the sides on a wide screen); every top bar's colour runs to the screen's edges (`.bar::before/::after`,
+  its own background and blur; it stopped at the page's column). Test: `v2168`.
 - **The Hidden Garden's home on a wide screen (v2.16.7):** the backyard's sky is clipped to its frame (`.mback svg` is
   `overflow: visible`, so its sky, scaled up on a wide screen, ran far below as a pale band over the grass and the whole
   front garden); its hills are drawn at the phone's size side by side, every other one mirrored (one scaled to the width

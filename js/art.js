@@ -3582,7 +3582,7 @@
       cs = night ? ['#141a3f', '#262d68', '#3d4a72'] : ['#8fd0ff', '#cdeeff', '#f2fbea'];
     // (one solid colour from the picture's top up, the screen's own background and the phone's status bar the same)
     let m = '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="0" y1="-200" x2="0" y2="620"><stop offset="0" stop-color="' + cs[0] + '"/><stop offset="0.6" stop-color="' + cs[1] + '"/><stop offset="1" stop-color="' + cs[2] + '"/></linearGradient></defs>' +
-      '<rect x="-800" y="-900" width="2000" height="1520" fill="url(#' + gid + ')"/>';
+      '<rect x="-3000" y="-900" width="6400" height="1520" fill="url(#' + gid + ')"/>';
     if (night) {
       for (let i = 0; i < 46; i++) {
         const x = n(-120 + rnd() * 640),
@@ -3657,9 +3657,9 @@
       // mountains, far and pale, with a little snow
       F('M-160 566L-40 520Q-30 512 -18 520L60 548L120 506Q132 496 144 506L250 566Z', c.mt, 0.9) + F('M238 566L330 524Q342 515 354 524L470 566Z', c.mt, 0.75) +
       F('M110 513L120 506Q132 496 144 506L154 513Q146 510 140 515Q132 509 124 515Q118 510 110 513Z M-28 525L-40 520Q-30 512 -18 520L-10 525Q-16 522 -20 526Q-24 522 -28 525Z', c.cap, 0.9) +
-      F('M-800 606L-800 556Q-620 530 -440 552Q-260 522 -80 548Q40 528 150 550Q270 520 390 546Q540 518 700 548Q920 530 1200 556L1200 606Z', c.h1, 0.9) +
+      F('M-3000 606L-3000 552Q-1900 530 -800 556Q-620 530 -440 552Q-260 522 -80 548Q40 528 150 550Q270 520 390 546Q540 518 700 548Q920 530 1200 556Q2300 534 3400 552L3400 606Z', c.h1, 0.9) +
       trees([-60, -44, 8, 26, 64, 214, 238, 300, 318, 336, 420, 438, 470, 560], 552, 0.8) +
-      F('M-800 606L-800 584Q-560 568 -360 582Q-180 566 -10 580Q110 570 220 584Q370 568 500 582Q760 568 1200 586L1200 606Z', c.h2, 0.9) +
+      F('M-3000 606L-3000 584Q-1900 570 -800 584Q-560 568 -360 582Q-180 566 -10 580Q110 570 220 584Q370 568 500 582Q760 568 1200 586Q2300 572 3400 584L3400 606Z', c.h2, 0.9) +
       F(river, 'url(#' + rg + ')') + F(current, 'url(#' + cg + ')') +
       grass([[112, 600], [96, 604], [186, 591], [196, 596], [160, 582], [118, 570], [138, 560]], 0.7) +
       grass([[-40, 590], [20, 592], [60, 588], [250, 592], [290, 590], [330, 594], [380, 590], [440, 592]], 0.9) +
@@ -3765,7 +3765,7 @@
     });
     const live = nodes.filter((nd) => nd.seg);
     // the ground and two bushes (still), then the plant (swaying a little in the wind), from a soil mound
-    const ground = OUT(F('M-800 606Q-300 590 -40 604Q100 586 200 600Q300 586 440 604Q700 590 1200 606L1200 1100L-800 1100Z', '#7acb6a') + F('M-800 642Q-300 628 -40 640Q120 624 230 640Q330 628 440 642Q700 630 1200 644L1200 1100L-800 1100Z', '#69bb59') +
+    const ground = OUT(F('M-3000 606Q-1900 594 -800 606Q-300 590 -40 604Q100 586 200 600Q300 586 440 604Q700 590 1200 606Q2300 594 3400 606L3400 1100L-3000 1100Z', '#7acb6a') + F('M-3000 642Q-1900 630 -800 642Q-300 628 -40 640Q120 624 230 640Q330 628 440 642Q700 630 1200 644Q2300 632 3400 644L3400 1100L-3000 1100Z', '#69bb59') +
       treeBushes(size).map((b) => b.d).join(''), 2),
       groundN = nightTint(ground, o.night);
     // a flower in the grass for every sūrah memorized (its own colour; tap: its name), from the very first
@@ -6290,7 +6290,7 @@
     bits += `<g transform="translate(1000 ${GY + 42})"><g class="yx" data-act="yx" data-fx="hop">${ybath2()}</g></g><g transform="translate(560 ${GY + 46})"><g class="ybench" data-act="ybench" role="button" aria-label="The bench">${ybench(2.2)}</g></g>`;
     // (v2.15.5) butterflies (wings that flap), shrubs and flowers about, the swing (tap: the explorer has a go)
     const bfly = (c, c2) => `<g class="ybf"><path d="M0 0 C-4 -16 -22 -22 -24 -10 C-25 -2 -12 2 0 0Z M0 0 C4 -16 22 -22 24 -10 C25 -2 12 2 0 0Z" fill="${c}" stroke="${INK}" stroke-width="1.4"/><path d="M0 1 C-6 10 -16 14 -16 6 C-16 2 -8 1 0 1Z M0 1 C6 10 16 14 16 6 C16 2 8 1 0 1Z" fill="${c2}" stroke="${INK}" stroke-width="1.4"/><circle cx="-12" cy="-10" r="2.6" fill="#fff" opacity=".8"/><circle cx="12" cy="-10" r="2.6" fill="#fff" opacity=".8"/></g><ellipse cx="0" cy="0" rx="2" ry="8" fill="${INK}"/><path d="M-1 -7 q-4 -8 -8 -9 M1 -7 q4 -8 8 -9" stroke="${INK}" stroke-width="1.4" fill="none"/>`;
-    bits += [[120, GY - 140, '#ffb347', '#ffd23f'], [700, GY - 100, '#9b82ff', '#ff8fcf'], [1120, GY - 170, '#ff7aa8', '#ffd23f'], [-240, GY - 200, '#7fd8ff', '#b48cff']].map(([x, y, c, c2], j) => `<g transform="translate(${x} ${y})"><g class="yfly" style="--j:${j}">${bfly(c, c2)}</g></g>`).join('');
+    bits += [[120, GY - 140, '#ffb347', '#ffd23f'], [700, GY - 100, '#9b82ff', '#ff8fcf'], [1120, GY - 170, '#ff7aa8', '#ffd23f'], [-240, GY - 200, '#7fd8ff', '#b48cff']].map(([x, y, c, c2], j) => `<g transform="translate(${x} ${y})"><g class="ybird-t ybut" data-act="ybird" role="button" aria-label="A butterfly"><circle r="44" fill="transparent"/><g class="yfly" style="--j:${j}">${bfly(c, c2)}</g></g></g>`).join(''); // (v2.16.8: tapped, it flies off and comes back, as the birds do)
     bits += yshrub(-250, GY + 20, 1.3) + yshrub(400, GY + 6, 1.1, '#3f9a35', '#e8434f') + yshrub(1150, GY + 14, 1.4, '#4fae3e', '#b48cff') + yshrub(-470, GY + 64, 0.9, '#3f9a35', '#ffd23f');
     bits += yflowers(-140, GY + 50, 1.6) + yflowers(660, GY + 46, 1.5, ['#ff5d7a', '#fff3c4', '#ffb23d']) + yflowers(1080, GY + 56, 1.4, ['#7fd8ff', '#ff8fcf', '#ffd23f']) + yflowers(300, GY + 60, 1.3, ['#b48cff', '#ffd23f', '#ff7aa8']);
     bits += `<g transform="translate(830 ${GY + 52})"><g class="yswing" data-act="yswing" role="button" aria-label="The swing">${yswing('<g class="yseat"></g>')}</g></g>`;
