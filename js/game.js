@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.16.11';
+  const VERSION = '2.16.12';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8541,10 +8541,51 @@
     houseProj = 0; // (v2.16.7) the bedroom's star projector: 0 off, 1 nebula, 2 stars, 3 both
   function houseProjShow() {
     const a = $app.querySelector('.hsvg [data-h=proj]'),
-      dk = $app.querySelector('.hsvg .hrdark[data-z="3"]');
-    $app.querySelectorAll('.hsvg .hproj').forEach((p) => p.setAttribute('class', 'hproj m' + houseProj + (houseLit(3) ? ' on' : ''))); // (the back wall's and the ceiling's)
+      dk = $app.querySelector('.hsvg .hrdark[data-z="3"]'),
+      p = $app.querySelector('.hs-proj');
+    if (p) {
+      p.className = 'hs-proj m' + houseProj + (houseLit(3) ? ' on' : '');
+      // (its stencil made the first time it's switched on)
+      const pr = houseKept && houseKept[3];
+      if (houseProj && pr && !p._mask) {
+        p._mask = 1;
+        // (the room's drawing, read by the page's forgiving parser, written out again as strict XML: an image must be)
+        const t = document.createElement('template');
+        t.innerHTML = pr.mask;
+        const u = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(t.content.firstElementChild)) + '")';
+        p.style.webkitMaskImage = u;
+        p.style.maskImage = u;
+      }
+    }
     if (a) a.classList.toggle('lit', houseProj > 0);
     if (dk) dk.classList.toggle('pj', houseProj > 0); // (v2.16.8: the dark room a little less dark: its glow lights it)
+  }
+  /* (v2.16.12) the star projector's light, as at first (nebula clouds drifting in many colours, stars twinkling, a beam
+     from the visor) but in a layer of its own over the house (moved by the phone's compositor: smooth; in the house's
+     drawing, moving, it redrew the bedroom every frame and flickered), cut to the bedroom's walls and ceiling by a
+     stencil of the room (its furniture cut out): under the explorer, over the room's darkness */
+  function houseProjLayer() {
+    const pr = houseKept && houseKept[3],
+      IN = ART.HOUSE.IN;
+    if (!pr) return '';
+    let sd = 7;
+    const rnd = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280),
+      pc = (v) => (v * 100).toFixed(2) + '%';
+    const COLS = [['255,95,176', '155,95,255'], ['63,216,255', '61,123,224'], ['95,255,159', '47,184,154'], ['255,122,89', '255,210,63']];
+    const blobs = [...Array(12).keys()]
+      .map((j) => {
+        const [c1, c2] = COLS[j % 4],
+          w = 0.26 + rnd() * 0.3,
+          h = 0.16 + rnd() * 0.2;
+        return `<i class="pjb" style="left:${pc(rnd() * (1 - w))};top:${pc(0.02 + rnd() * (0.62 - h))};width:${pc(w)};height:${pc(h)};background:radial-gradient(closest-side, rgba(${c1},.78), rgba(${c2},.34) 55%, rgba(${c2},0));--d:${(9 + rnd() * 8).toFixed(1)}s;--dl:-${(rnd() * 9).toFixed(1)}s;--r:${Math.round(rnd() * 50 - 25)}deg"></i>`;
+      })
+      .join('');
+    const stars = [0, 1, 2]
+      .map((k) => `<i class="pjs" style="--d:${[2.4, 1.8, 3.2][k]}s;--dl:-${k * 0.9}s;background-image:${[...Array(34).keys()].map(() => { const r = (1.2 + rnd() * 1.6).toFixed(1); return `radial-gradient(circle at ${pc(0.02 + rnd() * 0.96)} ${pc(0.02 + rnd() * 0.7)}, ${['#fff', '#d9fff4', '#ffeefb'][k]} ${r}px, transparent ${(+r + 1.2).toFixed(1)}px)`; }).join(',')}"></i>`)
+      .join('');
+    const lx = (pr.lens[0] - pr.x) / pr.w,
+      ly = (pr.lens[1] - pr.y) / pr.h;
+    return `<div class="hs-proj m${houseProj}" aria-hidden="true" style="left:${pc((pr.x - IN.x) / IN.w)};top:${pc((pr.y - IN.y) / IN.h)};width:${pc(pr.w / IN.w)};height:${pc(pr.h / IN.h)}"><i class="pjbeam" style="clip-path:polygon(${pc(lx)} ${pc(ly)}, 22% 0%, 96% 0%)"></i>${blobs}${stars}</div>`;
   }
   const houseLit = (z) => (houseLights ? houseLights[z] : true); // (v2.15.6: all on to start with; as switched while the game is open)
   function houseLightsShow() {
@@ -8586,7 +8627,7 @@
       yk = night + '|' + (treeKept ? treeKept.key : ''),
       pic = yardPic && yardPic[0] === yk ? yardPic[1] : '',
       key = yk + '|' + sticks + '|' + bags + '|' + !!pic;
-    if (!houseKept || houseKept[0] !== key) houseKept = [key, ART.house({ night, tree: t, sticks, bags, yardPic: pic }), ART.houseParts().top || ''];
+    if (!houseKept || houseKept[0] !== key) houseKept = [key, ART.house({ night, tree: t, sticks, bags, yardPic: pic }), ART.houseParts().top || '', ART.houseParts().proj];
     if (!pic) houseYardPic(yk, night, t);
     return houseKept[1];
   }
@@ -8630,7 +8671,7 @@
     const z = houseArea(st.x, st.fl),
       bed = houseBedAt();
     return `<div class="screen hscr${night ? ' night' : ''}">
-    <div class="hs-view"><div class="hs-strip" style="--ww:${HS.IN.w};--wh:${HS.IN.h};--ox:${HS.IN.x};--oy:${HS.IN.y}">${houseSvg(prof, night)}${
+    <div class="hs-view"><div class="hs-strip" style="--ww:${HS.IN.w};--wh:${HS.IN.h};--ox:${HS.IN.x};--oy:${HS.IN.y}">${houseSvg(prof, night)}${houseProjLayer()}${
       houseAsleep()
         ? `<div class="hs-ex asleep" data-act="hwakeq" role="button" aria-label="Wake up" style="--ex:${bed.ex.toFixed(1)};--ey:${bed.ey.toFixed(1)};--es:${bed.s.toFixed(4)}"><div class="hs-exin">${ART.explorer(prof.look, sleepWear(prof), { view: 'front', mood: 'sleep' })}</div></div>${ART.houseQuilt()}<div class="hs-zzz" style="--zx:${bed.zx.toFixed(1)};--zy:${bed.zy.toFixed(1)}"><i>z</i><i>z</i><i>Z</i></div>`
         : `<div class="hs-ex${st.face < 0 ? ' left' : ''}" style="--ex:${st.x};--ey:${houseFeet(st.fl)}"><div class="hs-exin">${explorer({ view: 'front' })}</div></div>`

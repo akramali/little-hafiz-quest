@@ -13,8 +13,10 @@
   L.go('house', { x: Math.round(bed.x0 + 400), fl: 1, face: -1 });
   await wait(1200);
   for (let i = 0; i < 3; i++) await click(d.querySelector('.hsvg [data-h=proj]'), 200);
-  const moving = [...d.querySelectorAll('.hsvg .hproj *')].filter((e) => getComputedStyle(e).animationName !== 'none');
-  ok('the projector on: its light holds still, only its few sparkles twinkle', moving.length > 0 && moving.every((e) => e.closest('.hpj-tw')) && moving.length <= 7, moving.length + ' ' + moving.map((e) => e.parentNode.getAttribute('class')).join(','));
+  await wait(400);
+  const pl = d.querySelector('.hs-proj'), moving = [...pl.querySelectorAll('i')].filter((e) => getComputedStyle(e).animationName !== 'none');
+  ok('the projector on (v2.16.12): its light in a layer of its own over the house, drifting and twinkling there (not in the house’s drawing)', !d.querySelector('.hsvg .hproj') && getComputedStyle(pl).display === 'block' && moving.length >= 12, moving.length);
+  ok('…cut to the bedroom’s walls and ceiling by a stencil of the room (an image)', /^url\("data:image\/svg\+xml/.test(pl.style.webkitMaskImage || pl.style.maskImage) && +getComputedStyle(pl).zIndex < +getComputedStyle(d.querySelector('.hs-ex')).zIndex);
   // a cupboard / fridge door: its edge
   const kit = HS.AREAS.find((a) => a.z === 5);
   L.go('house', { x: Math.round(kit.x0 + 300), fl: 0, face: -1 });

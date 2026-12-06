@@ -1,7 +1,10 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.16.11",
+ "latest": "2.16.12",
  "versions": [
+  { "v": "2.16.12", "notes": [
+   "My House: the star projector glows and drifts again, smoothly"
+  ] },
   { "v": "2.16.11", "notes": [
    "My House: duʿās on the stairs and at the bathroom door come up by themselves, then fade",
    "Small visual tweaks"

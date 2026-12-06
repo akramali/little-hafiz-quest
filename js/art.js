@@ -5941,30 +5941,11 @@
     };
     // each room's drawing: its background, its light (behind the furniture, v2.14.10), what's in it, the views
     const ROOM = {};
-    // (v2.16.8) the star projector's light: on the bedroom's back wall (behind everything in the room, fading towards
-    // the floor) and on its ceiling (roomBox): nebula clouds in four colour pairs drifting, three sets of twinkling
-    // stars; a soft beam from the astronaut's visor; .hproj (data-z 3) faint with the light on, bright in the dark
-    let projSeed = 11;
-    const prnd = () => ((projSeed = (projSeed * 9301 + 49297) % 233280) / 233280);
-    const PCOLS = [['#ff5fb0', '#9b5fff'], ['#3fd8ff', '#3d7be0'], ['#5fff9f', '#2fb89a'], ['#ff7a59', '#ffd23f']];
-    defs += PCOLS.map(([c1, c2], k) => ['a', 'b'].map((t, j) => `<radialGradient id="hpjg${t}${k}"><stop offset="0" stop-color="${j ? c2 : c1}" stop-opacity=".8"/><stop offset=".55" stop-color="${j ? c1 : c2}" stop-opacity=".32"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></radialGradient>`).join('')).join('') +
-      `<linearGradient id="hpjfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>`;
-    const projSky = (x0, y0, w, h, nNeb, nStar) =>
-      PCOLS.map((_, k) => `<g class="hpj-neb hpj-n${k}">${[...Array(nNeb).keys()].map((j) => { const cx = x0 + w * (0.08 + prnd() * 0.84), cy = y0 + h * (0.05 + prnd() * 0.6), rx = w * (0.1 + prnd() * 0.16), ry = h * (0.07 + prnd() * 0.12); return `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="url(#hpjg${j % 2 ? 'b' : 'a'}${k})" transform="rotate(${n(prnd() * 60 - 30)} ${n(cx)} ${n(cy)})"/>`; }).join('')}</g>`).join('') +
-      [0, 1, 2].map((k) => `<g class="hpj-st hpj-s${k}">${[...Array(nStar).keys()].map(() => { const sx = x0 + 6 + prnd() * (w - 12), sy = y0 + 4 + prnd() * h * 0.78, r = 1.9 + prnd() * 2.8; return prnd() < 0.18 ? `<path d="M${n(sx)} ${n(sy - r * 2.2)} L${n(sx + r * 0.5)} ${n(sy - r * 0.5)} L${n(sx + r * 2.2)} ${n(sy)} L${n(sx + r * 0.5)} ${n(sy + r * 0.5)} L${n(sx)} ${n(sy + r * 2.2)} L${n(sx - r * 0.5)} ${n(sy + r * 0.5)} L${n(sx - r * 2.2)} ${n(sy)} L${n(sx - r * 0.5)} ${n(sy - r * 0.5)}Z" fill="#fffbe0"/>` : `<circle cx="${n(sx)}" cy="${n(sy)}" r="${n(r)}" fill="${['#ffffff', '#c9fff0', '#ffe9fb'][k]}"/>`; }).join('')}</g>`).join('');
-    // (v2.16.11) the light itself stays still (moving, all of it, it was drawn again every frame: on a phone the room
-    // flickered); only a few small sparkles twinkle
-    const projTw = (x0, y0, w, h) => `<g class="hpj-tw">${[...Array(7).keys()].map((j) => { const sx = x0 + w * (0.1 + prnd() * 0.8), sy = y0 + h * (0.05 + prnd() * 0.5), r = 5 + prnd() * 3; return `<path style="--j:${j}" d="M${n(sx)} ${n(sy - r)} L${n(sx + r * 0.25)} ${n(sy - r * 0.25)} L${n(sx + r)} ${n(sy)} L${n(sx + r * 0.25)} ${n(sy + r * 0.25)} L${n(sx)} ${n(sy + r)} L${n(sx - r * 0.25)} ${n(sy + r * 0.25)} L${n(sx - r)} ${n(sy)} L${n(sx - r * 0.25)} ${n(sy - r * 0.25)}Z" fill="#fffbe0"/>`; }).join('')}</g>`;
-    const projWall = () => {
-      const x0 = ZW * 3, y0 = CE, w = ZW, h = FL - CE, lx = x0 + 137, ly = FB - 194;
-      return `<mask id="hpjm" maskUnits="userSpaceOnUse" x="${x0}" y="${y0}" width="${w}" height="${h}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="url(#hpjfade)"/></mask><g class="hproj m0" data-z="3" pointer-events="none"><g mask="url(#hpjm)">${projSky(x0, y0, w, h, 4, 40)}</g>${projTw(x0, y0, w, h)}<path class="hpj-beam" d="M${lx} ${ly} L${n(x0 + w * 0.3)} ${y0} L${n(x0 + w * 0.9)} ${y0} Z" fill="url(#hpjbeam)"/></g>`;
-    };
-    defs += `<linearGradient id="hpjbeam" x1="0" y1="1" x2=".3" y2="0"><stop offset="0" stop-color="#cfe9ff" stop-opacity=".55"/><stop offset="1" stop-color="#cfe9ff" stop-opacity="0"/></linearGradient>`;
     for (let i = 0; i < NZ; i++) {
       const lamps = LAMPS.filter(([x]) => zOf(x) === i),
         lights = LIGHTS.filter(([x]) => zOf(x) === i),
         lit = `<g class="hrlit" data-z="${i}" pointer-events="none"><ellipse cx="${i * ZW + ZW / 2}" cy="${FL - 200}" rx="${ZW * 0.6}" ry="420" fill="url(#hroom)"/>${lamps.map(([x, y]) => `<path d="M${x - 34} ${y + 4} L${x - 170} ${FF} H${x + 170} L${x + 34} ${y + 4}Z" fill="url(#hcone)"/><ellipse cx="${x}" cy="${y + 6}" rx="74" ry="58" fill="url(#hglow)"/>`).join('')}${lights.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r * 1.7}" ry="${r * 1.5}" fill="url(#hglow)"/>`).join('')}</g>`;
-      ROOM[i] = (bgFor(i).replace(`<!--HLIT${i}-->`, lit) + (i === 3 ? projWall() : '') + SEC[i]).replace(/<!--W([-\d.]+)\|([-\d.]+)\|([-\d.]+)\|([-\d.]+)-->/g, (m, x, y, wd, ht) => view(i, +x, +y, +wd, +ht));
+      ROOM[i] = (bgFor(i).replace(`<!--HLIT${i}-->`, lit) + SEC[i]).replace(/<!--W([-\d.]+)\|([-\d.]+)\|([-\d.]+)\|([-\d.]+)-->/g, (m, x, y, wd, ht) => view(i, +x, +y, +wd, +ht));
     }
     houseLast = { rooms: ROOM, defs }; // (v2.15.4: the rooms as drawn, for the backyard's glass door and window)
     let clips = AREAS.filter((a) => a.col !== 'F')
@@ -6003,6 +5984,7 @@
     const peekOf = (fl, col) => { const a = AREAS.find((q) => q.fl === fl && q.col === col); return a ? a.z : -1; };
     // (v2.16.8) what's drawn over the explorer: each side wall with its door open (shown while they go through it: .x)
     const TOPW = [];
+    let PROJ = null; // (v2.16.12) the bedroom's box and stencil for the star projector's light
     // a room's box: its drawing as the back wall, the ceiling, the floor and the side wall going back to it (its rail,
     // skirting and cornice), a door in it (the inner rooms) or a window (the outer)
     const roomBox = (a) => {
@@ -6014,11 +5996,6 @@
         bxs = side < 0 ? bx : bx1;
       let r = roomG(a.z);
       r += P([[x0, y0 + OT], [x1, y0 + OT], [side < 0 ? x1 : bx1, by], [side < 0 ? bx : x0, by]], '#f6efe2');
-      if (a.z === 3) {
-        // (v2.16.8) the star projector's light on the ceiling too
-        const cp = [[x0, y0 + OT], [x1, y0 + OT], [side < 0 ? x1 : bx1, by], [side < 0 ? bx : x0, by]];
-        r += `<clipPath id="hpjc"><path d="M${cp.map((q) => q.map(n).join(' ')).join(' L')}Z"/></clipPath><g class="hproj m0" data-z="3" pointer-events="none" clip-path="url(#hpjc)">${projSky(x0, y0 + OT, x1 - x0, by - y0 - OT, 2, 16)}</g>`;
-      }
       r += P([[fx, bb], [bxs, bb], [bxs, fl]], 'url(#hplanks)', ' stroke="none"');
       const sideW = P([[fx, y0 + OT], [bxs, by], [bxs, fl], [fx, bb]], WALL[a.z][1]);
       r += sideW;
@@ -6039,6 +6016,23 @@
         // (v2.15.4) its roller blind, in perspective: rolled up, or down (tap)
         const bl = (f) => [pt(0.25, 0.25), pt(0.75, 0.25), pt(0.75, f), pt(0.25, f)];
         r += hx('curtain', `${P(bl(0.62), 'transparent', ' stroke="none"')}<g class="cu-shut">${P(bl(0.6), '#f6e2b8', ' stroke-width="2.2"')}${[0.33, 0.41, 0.49].map((f) => `<path d="M${pt(0.25, f).map(n).join(' ')} L${pt(0.75, f).map(n).join(' ')}" stroke="#e2c994" stroke-width="1.6"/>`).join('')}${P([pt(0.22, 0.585), pt(0.78, 0.585), pt(0.78, 0.61), pt(0.22, 0.61)], '#c98d4e', ' stroke-width="1.8"')}</g><g class="cu-open">${P([pt(0.22, 0.235), pt(0.78, 0.235), pt(0.78, 0.275), pt(0.22, 0.275)], '#f6e2b8', ' stroke-width="2"')}</g>`, 'curtain', ` data-o="b" data-w="side${a.z}"`);
+      }
+      // (v2.16.12) the bedroom: where the star projector's light falls (its ceiling, its walls fading to the floor), with
+      // everything in the room cut out (drawn black in a mask): an image for the light's own layer over the house
+      if (a.z === 3) {
+        const pd = (q) => 'M' + q.map((p) => p.map(n).join(' ')).join(' L') + 'Z',
+          cp = [[x0, y0 + OT], [x1, y0 + OT], [side < 0 ? x1 : bx1, by], [side < 0 ? bx : x0, by]],
+          wq = [[fx, y0 + OT], [bxs, by], [bxs, fl], [fx, bb]],
+          wn = [pt(0.25, 0.25), pt(0.75, 0.25), pt(0.75, 0.6), pt(0.25, 0.6)],
+          W = x1 - x0;
+        PROJ = {
+          x: x0,
+          y: y0,
+          w: W,
+          h: OB,
+          lens: HOUSE.at(3, ZW * 3 + 137, FB - 194),
+          mask: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${W} ${OB}" width="${W}" height="${OB}" preserveAspectRatio="none"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><style>.k *{fill:#000 !important;stroke:#000 !important}</style><mask id="m" maskUnits="userSpaceOnUse" x="${x0}" y="${y0}" width="${W}" height="${OB}"><rect x="${x0}" y="${y0}" width="${W}" height="${OB}" fill="#000"/><path d="${pd(cp)}" fill="#fff"/><path d="${pd(wq)}" fill="url(#f)"/><rect x="${n(bx)}" y="${n(by)}" width="${n(bx1 - bx)}" height="${n(fl - by)}" fill="url(#f)"/><path d="${pd(wn)}" fill="#000"/><g class="k" transform="matrix(${q4(XF[3].s)} 0 0 ${q4(XF[3].s)} ${n(XF[3].tx)} ${n(XF[3].ty)})">${SEC[3]}</g></mask></defs><rect x="${x0}" y="${y0}" width="${W}" height="${OB}" fill="#fff" mask="url(#m)"/></svg>`,
+        };
       }
       return r;
     };
@@ -6145,6 +6139,7 @@
       fw1 = fwall(Yu, 1); // (before the top layer: their walls go in it too)
     // (v2.16.8) over the explorer: the walls' cut edges between rooms (always), and a side wall with its door while they
     // go through it (the explorer is drawn over the house, so it walked over walls and doors)
+    houseLast.proj = PROJ;
     houseLast.top = `<svg class="lhq-art hs-top" viewBox="${IN.x} ${IN.y} ${IN.w} ${IN.h}" width="${IN.w}" height="${IN.h}" xmlns="http://www.w3.org/2000/svg" pointer-events="none" aria-hidden="true">${TOPW.join('')}${[COL.L1, COL.F, COL.R1, COL.R2].map(cutV).join('')}</svg>`;
     return `<svg class="lhq-art hsvg" viewBox="${IN.x} ${IN.y} ${IN.w} ${IN.h}" width="${IN.w}" height="${IN.h}" xmlns="http://www.w3.org/2000/svg" font-family="'Baloo 2',sans-serif"><defs>${defs}${clips}</defs>${foyer}${fw0}${fw1}${walk}${loft}${stairs}${rail(-1)}${rail(1)}${rooms}${plants}${dark}${cuts}${upRail(-1)}${upRail(1)}${duaMark('stairsup', n(st[0].xl - 36), n(gF - 276))}${duaMark('stairsdown', n(ol - 56), Yu + OB - 272)}${base}</svg>`;
     }

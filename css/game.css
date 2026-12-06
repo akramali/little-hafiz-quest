@@ -14944,36 +14944,6 @@ body.v-house #bg {
 }
 /* the bedroom's star projector (v2.16.7): its light over the walls and ceiling, faint with the lights on (or by day),
    glowing when the room is dark at night; nebula clouds drifting, stars twinkling, the lens changing colour */
-.hsvg .hproj {
-  opacity: 0.32;
-  transition: opacity 0.45s;
-}
-.hscr.night .hsvg .hproj:not(.on) {
-  opacity: 1;
-}
-.hsvg .hproj .hpj-neb,
-.hsvg .hproj .hpj-st,
-.hsvg .hproj .hpj-beam,
-.hsvg .hproj .hpj-glow,
-.hsvg .hproj .hpj-dim {
-  opacity: 0;
-  transition: opacity 0.6s;
-}
-.hsvg .hproj.m1 .hpj-neb,
-.hsvg .hproj.m3 .hpj-neb,
-.hsvg .hproj.m2 .hpj-st,
-.hsvg .hproj.m3 .hpj-st {
-  opacity: 1;
-}
-.hsvg .hproj:not(.m0) .hpj-beam {
-  opacity: 0.22;
-}
-.hsvg .hproj:not(.m0) .hpj-glow {
-  opacity: 0.45;
-}
-.hsvg .hproj:not(.m0) .hpj-dim {
-  opacity: 0.22;
-}
 @keyframes hpjTw {
   from {
     opacity: 1;
@@ -15063,18 +15033,6 @@ body.v-house #bg {
 
 /* ---- v2.16.11 (2026-12-06): the star projector's light still (only small sparkles twinkle: it all moving was drawn
    again every frame and flickered on a phone); doors' thickness drawn (.hdedge, shown open); auto duʿā cards fade ---- */
-.hsvg .hproj .hpj-tw {
-  opacity: 0;
-  transition: opacity 0.6s;
-}
-.hsvg .hproj.m2 .hpj-tw,
-.hsvg .hproj.m3 .hpj-tw {
-  opacity: 1;
-}
-.hsvg .hproj:not(.m0) .hpj-tw path {
-  animation: hpjTw 1.8s ease-in-out infinite alternate;
-  animation-delay: calc(var(--j) * -0.37s);
-}
 .hsvg .hdedge {
   display: none;
 }
@@ -15084,4 +15042,73 @@ body.v-house #bg {
 .hscr .hs-dua.fade {
   opacity: 0;
   transition: opacity 0.45s;
+}
+
+/* ---- v2.16.12 (2026-12-06): the star projector's light as at first (drifting nebula, twinkling stars, a beam) in a
+   layer of its own over the house (moved by the compositor: smooth), cut to the bedroom's walls and ceiling by a
+   stencil of the room; faint with the light on or by day, full in the dark at night ---- */
+.hscr .hs-strip > .hs-proj {
+  position: absolute;
+  z-index: 2;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.35;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition: opacity 0.45s;
+}
+.hscr .hs-strip > .hs-proj:not(.m0) {
+  display: block;
+}
+.hscr.night .hs-strip > .hs-proj:not(.on) {
+  opacity: 1;
+}
+.hs-proj i {
+  position: absolute;
+  display: block;
+}
+.hs-proj .pjb {
+  border-radius: 50%;
+  will-change: transform, opacity;
+  animation: pjDrift var(--d) ease-in-out var(--dl) infinite alternate;
+}
+.hs-proj .pjs {
+  inset: 0;
+  will-change: opacity;
+  animation: pjTw var(--d) ease-in-out var(--dl) infinite alternate;
+}
+.hs-proj .pjbeam {
+  inset: 0;
+  background: linear-gradient(to top, rgba(207, 233, 255, 0.5), rgba(207, 233, 255, 0) 85%);
+}
+.hs-proj.m1 .pjs,
+.hs-proj.m2 .pjb {
+  display: none;
+}
+@keyframes pjDrift {
+  from {
+    transform: translate(0, 0) scale(1) rotate(var(--r));
+    opacity: 0.55;
+  }
+  to {
+    transform: translate(9%, 5%) scale(1.22) rotate(calc(var(--r) + 12deg));
+    opacity: 1;
+  }
+}
+@keyframes pjTw {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-proj .pjb,
+  .hs-proj .pjs {
+    animation: none;
+  }
 }

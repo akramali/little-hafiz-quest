@@ -41,7 +41,7 @@
   const bed = HS.AREAS.find((a) => a.z === 3);
   L.go('house', { x: Math.round(bed.x0 + 400), fl: 1, face: -1 });
   await wait(1200);
-  const pj = d.querySelector('.hsvg [data-h=proj]'), cls = () => d.querySelector('.hsvg .hproj').getAttribute('class');
+  const pj = d.querySelector('.hsvg [data-h=proj]'), cls = () => d.querySelector('.hs-proj').className; // (v2.16.12: its own layer)
   ok('a star projector on the bedside table, off to start with', !!pj && /\bm0\b/.test(cls()));
   const seen = [];
   for (let i = 0; i < 4; i++) { await click(pj, 200); seen.push((cls().match(/m(\d)/) || [])[1]); }
@@ -49,7 +49,7 @@
   await click(pj, 200);
   await click(pj, 200);
   await click(pj, 200);
-  ok('its light is faint with the lights on…', getComputedStyle(d.querySelector('.hsvg .hproj')).opacity < 0.5 && /\bon\b/.test(cls()));
+  ok('its light is faint with the lights on…', getComputedStyle(d.querySelector('.hs-proj')).opacity < 0.5 && /\bon\b/.test(cls()));
   await click(d.querySelector('.hsvg [data-h=switch][data-z="3"]'), 300);
   ok('…light off: the room’s own (with the night it glows)', !/\bon\b/.test(cls()));
   // the dining room's glass door

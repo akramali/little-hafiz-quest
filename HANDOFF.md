@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.11 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.12 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -446,6 +446,15 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   smudge). The duʿā cards that come up by themselves (coming in, the stairs, and now the bathroom's door: going in,
   coming out, `bathin`/`bathout`, when a walk crosses `COL.R2` upstairs) fade away after 6.5 s (`houseDua(…, auto)`,
   `.hs-dua.fade`); the ones asked for by a tap stay until closed. Test: `v21611`.
+  **v2.16.12:** the user found the still light far worse than the first; it's back as at first (twelve nebula clouds in
+  four colour pairs drifting, three star fields twinkling, a beam), but as its own HTML layer over the house
+  (`houseProjLayer`: `.hs-proj` in `.hs-strip` after the house's drawing, z-index 2, under the explorer's 3; its parts
+  move by CSS transform and opacity, which the phone's compositor does without redrawing the house), cut to the
+  bedroom's walls and ceiling by a stencil: `ART.houseParts().proj` (kept as `houseKept[3]`) has the bedroom's box,
+  the lens and `mask`, an SVG of its ceiling, side wall and back wall (fading to the floor) with everything in the room
+  (`SEC[3]`) drawn black over them in an SVG mask; made the first time the projector is switched on, read by a
+  `template` and written out by `XMLSerializer` (the room's drawing has repeated attributes the page forgives but an
+  image doesn't), used as the layer's `mask-image`. Nothing of the light is in the house's drawing any more.
 - **The Hidden Garden's home on a wide screen (v2.16.7):** the backyard's sky is clipped to its frame (`.mback svg` is
   `overflow: visible`, so its sky, scaled up on a wide screen, ran far below as a pale band over the grass and the whole
   front garden); its hills are drawn at the phone's size side by side, every other one mirrored (one scaled to the width
