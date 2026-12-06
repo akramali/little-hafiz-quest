@@ -130,7 +130,7 @@
   await wait(800);
   // 7. the easel: full screen, drawing tools and colours; the drawing stays on the easel
   await tap('.hsvg [data-h=easel]', 3000);
-  ok('the easel: full screen, a page; marker, brush, crayon, pencil, eraser, fill; 12 colours; a fresh page', L.st().view === 'easel' && !!d.querySelector('.ez-cv') && [...d.querySelectorAll('.ez-t small')].map((x) => x.textContent).join() === 'Marker,Brush,Crayon,Pencil,Eraser,Fill' && d.querySelectorAll('.ez-c').length === 12 && !!d.querySelector('[data-act=ezclear]'));
+  ok('the easel: full screen, a page; marker, brush, crayon, pencil, eraser, fill; 12 colours; a fresh page', L.st().view === 'easel' && !!d.querySelector('.ez-cv') && [...d.querySelectorAll('.ez-t[data-act=eztool]')].map((x) => x.getAttribute('aria-label')).join() === 'Marker,Brush,Crayon,Pencil,Eraser,Fill' && d.querySelectorAll('.ez-tools > .ez-t').length === 8 /* (v2.16.2: icons only, Undo and Redo first, one row) */ && d.querySelectorAll('.ez-c').length === 12 && !!d.querySelector('[data-act=ezclear]'));
   const cv = d.querySelector('.ez-cv'), r = cv.getBoundingClientRect(), P = (x, y, t) => cv.dispatchEvent(new w.PointerEvent(t, { clientX: r.left + r.width * x, clientY: r.top + r.height * y, bubbles: true, pointerId: 1 }));
   P(0.2, 0.5, 'pointerdown');
   for (let k = 0; k <= 10; k++) P(0.2 + k * 0.06, 0.5, 'pointermove');

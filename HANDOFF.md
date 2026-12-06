@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.1 (2026-12-05) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.2 (2026-12-05) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -348,7 +348,11 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   trip like the house's and the Garden's, lighter and quicker (`bookTrip`: what was tapped pops up, `.sbpop`, a warm
   paper glow `.sbtrip` spreads from it with six sparkles, 0.62 s; the book and the drawer settle in, `.opening` on the
   screen, once). **v2.16.1:** the journal opens the same way (`journalTrip`), from the desk and from the map's journal
-  button (its sparkles a 🔎 and a leaf; `.jscr.opening .jbook`). Empty
+  button (its sparkles a 🔎 and a leaf; `.jscr.opening .jbook`).
+  **v2.16.2:** the easel's and the scrapbook's bars are solid (`#fbf3e4`; at night `#25233b`, so the dark theme's light
+  text reads) and `blendBars` gives the status bar the same colour (they cover the world scene, so the usual sky mix
+  didn't match). The easel's controls are one row of eight equal icon buttons (`.ez-tools`: ↶ Undo, ↷ Redo (`EZ_UNDO`, an
+  outlined blue curved arrow, mirrored for Redo), then the six tools; names in `aria-label`/`title`), more room for the page. Empty
   (or every page taken out), its page 1 is the easel's own drawing (`ART.easelDraw()`, the loft easel's `easelDef`, as an
   SVG page that takes stickers like any other and counts as one of the ten). Its
   pages are drawings saved from the easel: **📒 Save** in the easel's bar (`ezToBook`: a JPEG of the canvas; a blank page

@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.16.1';
+  const VERSION = '2.16.2';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -1973,6 +1973,9 @@
     } else if (st.view === 'tree' || st.view === 'yard') {
       setTopColor(night ? '#141a3f' : '#8fd0ff'); // (my tree's sky, right up under the status bar)
       document.documentElement.style.setProperty('--pagebg', night ? '#4d8456' : '#69bb59'); // (the grass, darker at night)
+    } else if (st.view === 'easel' || st.view === 'scrap') {
+      setTopColor(night ? '#25233b' : '#fbf3e4'); // (v2.16.2: their bars are solid, the status bar the same colour)
+      document.documentElement.style.setProperty('--pagebg', st.view === 'easel' ? '#efe1c8' : '#fffaf0');
     } else if (st.view === 'map') {
       const g = ART.WORLDS[0]; // the map's bottom is the first world's meadow
       document.documentElement.style.setProperty('--pagebg', night && g.dim ? g.dim.ground[1] : g.ground[1]);
@@ -9079,13 +9082,15 @@
     ['eraser', 'Eraser', `<g transform="rotate(-20)"><rect x="-14" y="-9" width="28" height="18" rx="4" fill="#ff8fbf" stroke="#2b2340" stroke-width="2"/><rect x="-14" y="-9" width="10" height="18" rx="3" fill="#7fc8ff" stroke="#2b2340" stroke-width="2"/></g>`],
     ['fill', 'Fill', `<g><path d="M-14 -6 l12 -12 l16 16 l-12 12z" fill="#c9d2e3" stroke="#2b2340" stroke-width="2"/><path d="M-2 -18 q-10 -8 -14 2" fill="none" stroke="#2b2340" stroke-width="2"/><path d="M14 0 q6 8 0 14 q-6 -6 0 -14z" fill="#3fae6a" stroke="#2b2340" stroke-width="1.6"/></g>`],
   ];
+  // (v2.16.2) Undo's curved arrow (Redo: the same, mirrored); the buttons are icons only, all in one row
+  const EZ_UNDO = ['#2b2340', '#3d7be0'].map((c, j) => `<path d="M-6 -14 L-17 -4 L-6 6 M-16 -4 H6 Q17 -4 17 7 Q17 18 6 18 H-4" fill="none" stroke="${c}" stroke-width="${j ? 3.4 : 8}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
   const EZ_COLS = ['#2b2340', '#ffffff', '#ef4b4b', '#ff8a3d', '#ffd23f', '#3fae6a', '#7fd8ff', '#3d7be0', '#9b82ff', '#ff8fbf', '#8a5a35', '#9aa6b8'];
   const EZ_PAPER = '#fffaf0';
   let ezTool = 'marker',
     ezCol = '#ef4b4b';
   V.easel = () => `<div class="screen ezscr">${bar('🎨 My drawing', `Scrapbook ${scrapGet().length} of ${SB_MAX}`, 'ret', '<button class="icon-btn ez-save" data-act="ezbook" aria-label="Save in my scrapbook">📒 Save</button><button class="icon-btn" data-act="ezclear" aria-label="A fresh page">🗑️</button>')}
     <div class="ez-stand"><div class="ez-pad"><canvas class="ez-cv" width="600" height="780" aria-label="The drawing"></canvas></div></div>
-    <div class="ez-box"><div class="ez-ur"><button class="ez-u" data-act="ezundo" aria-label="Undo" disabled>↶ <small>Undo</small></button><button class="ez-u" data-act="ezredo" aria-label="Redo" disabled>↷ <small>Redo</small></button></div><div class="ez-tools">${EZ_TOOLS.map(([k, nm, art]) => `<button class="ez-t${k === ezTool ? ' on' : ''}" data-act="eztool" data-t="${k}" aria-pressed="${k === ezTool}"><svg viewBox="-26 -28 52 52" aria-hidden="true">${art}</svg><small>${nm}</small></button>`).join('')}</div>
+    <div class="ez-box"><div class="ez-tools">${['ezundo', 'ezredo'].map((a, j) => `<button class="ez-t ez-u" data-act="${a}" aria-label="${j ? 'Redo' : 'Undo'}" title="${j ? 'Redo' : 'Undo'}" disabled><svg viewBox="-23 -22 46 46" aria-hidden="true"><g${j ? ' transform="scale(-1 1)"' : ''}>${EZ_UNDO}</g></svg></button>`).join('')}${EZ_TOOLS.map(([k, nm, art]) => `<button class="ez-t${k === ezTool ? ' on' : ''}" data-act="eztool" data-t="${k}" aria-pressed="${k === ezTool}" aria-label="${nm}" title="${nm}"><svg viewBox="-21 -24 42 42" aria-hidden="true">${art}</svg></button>`).join('')}</div>
     <div class="ez-cols">${EZ_COLS.map((c) => `<button class="ez-c${c === ezCol ? ' on' : ''}" data-act="ezcol" data-c="${c}" style="--c:${c}" aria-label="Colour ${c}" aria-pressed="${c === ezCol}"></button>`).join('')}</div></div>
   </div>`;
   function easelFit() {
