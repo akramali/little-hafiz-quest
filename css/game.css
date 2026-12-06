@@ -14974,47 +14974,6 @@ body.v-house #bg {
 .hsvg .hproj:not(.m0) .hpj-dim {
   opacity: 0.22;
 }
-.hsvg .hproj .hpj-neb ellipse {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: hpjDrift 11s ease-in-out infinite alternate;
-}
-.hsvg .hproj .hpj-n1 ellipse {
-  animation-duration: 14s;
-  animation-delay: -4s;
-}
-.hsvg .hproj .hpj-n2 ellipse {
-  animation-duration: 9s;
-  animation-delay: -7s;
-}
-.hsvg .hproj .hpj-n3 ellipse {
-  animation-duration: 16s;
-  animation-delay: -2s;
-}
-@keyframes hpjDrift {
-  0% {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(46px, 18px) scale(1.18) rotate(8deg);
-    opacity: 0.6;
-  }
-}
-.hsvg .hproj .hpj-st > * {
-  animation: hpjTw 2.6s ease-in-out infinite alternate;
-}
-.hsvg .hproj .hpj-s1 > * {
-  animation-duration: 1.9s;
-  animation-delay: -1s;
-}
-.hsvg .hproj .hpj-s2 > * {
-  animation-duration: 3.4s;
-  animation-delay: -2s;
-}
 @keyframes hpjTw {
   from {
     opacity: 1;
@@ -15043,11 +15002,10 @@ body.v-house #bg {
    inside, looked thin and odd) */
 .hsvg .hx[data-fx='open'].isopen {
   transform: scaleX(-0.32) skewY(12deg);
-  filter: brightness(0.93) drop-shadow(30px 0 0 rgba(58, 44, 72, 0.62)); /* (v2.16.8: its thickness, along its free edge) */
+  filter: brightness(0.95);
 }
 .hsvg .hx[data-fx='open'][data-hinge='r'].isopen {
   transform: scaleX(-0.32) skewY(-12deg);
-  filter: brightness(0.93) drop-shadow(-30px 0 0 rgba(58, 44, 72, 0.62));
 }
 /* the glass door's blind (v2.16.7): vertical slats, edge on (open) or flat (shut) */
 .hsvg [data-w='patio'] .vbs,
@@ -15101,4 +15059,29 @@ body.v-house #bg {
 /* the star projector's glow lights the dark bedroom a little */
 .hscr.night .hsvg .hrdark.pj:not(.on) {
   opacity: 0.24;
+}
+
+/* ---- v2.16.11 (2026-12-06): the star projector's light still (only small sparkles twinkle: it all moving was drawn
+   again every frame and flickered on a phone); doors' thickness drawn (.hdedge, shown open); auto duʿā cards fade ---- */
+.hsvg .hproj .hpj-tw {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.hsvg .hproj.m2 .hpj-tw,
+.hsvg .hproj.m3 .hpj-tw {
+  opacity: 1;
+}
+.hsvg .hproj:not(.m0) .hpj-tw path {
+  animation: hpjTw 1.8s ease-in-out infinite alternate;
+  animation-delay: calc(var(--j) * -0.37s);
+}
+.hsvg .hdedge {
+  display: none;
+}
+.hsvg .isopen > .hdedge {
+  display: inline;
+}
+.hscr .hs-dua.fade {
+  opacity: 0;
+  transition: opacity 0.45s;
 }

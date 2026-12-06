@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.16.10';
+  const VERSION = '2.16.11';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8305,6 +8305,8 @@
     down: [['Going down the stairs', 'سُبْحَانَ اللَّهِ', 'Subḥānallāh', 'Glory be to Allah.']],
     bath: [['Going into the bathroom', 'بِسْمِ اللَّهِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ', 'Bismillāh. Allāhumma innī aʿūdhu bika minal-khubuthi wal-khabāʾith', 'In the name of Allah. O Allah, I seek Your protection from all evil and bad things.'], ['Coming out', 'غُفْرَانَكَ', 'Ghufrānak', 'I ask for Your forgiveness.']],
   };
+  HOUSE_DUA.bathin = [HOUSE_DUA.bath[0]]; // (v2.16.11: on their own, going through the bathroom's door)
+  HOUSE_DUA.bathout = [HOUSE_DUA.bath[1]];
   const HOUSE_DUA_AT = { door: 'out', mat: 'in', wardrobe: 'clothes', mirror: 'mirror', bmirror: 'mirror', bathdoor: 'bath', table: 'eat', stairsup: 'up', stairsdown: 'down' };
   // what each kind of thing sounds like when it moves
   const HOUSE_SND = { doors: 'open', flow: 'splash', scrub: 'rustle', hop: 'hop', nudge: 'tap', sway: 'rustle', wiggle: 'rustle', swing: 'whoosh', lampswing: 'bell', bob: 'hop', slide: 'tap', open: 'open', squish: 'boop', fly: 'whoosh', drive: 'drum', roll: 'hop', pop: 'pop', steam: 'whoosh', drip: 'splash', splash: 'splash', glow: 'chime', clock: 'bell', globe: 'whoosh' };
@@ -8792,7 +8794,7 @@
       st.enter = false;
       setTimeout(() => {
         const m = $app.querySelector('.hsvg .hdua[data-h=mat]');
-        if (m && st.view === 'house') houseDua('in', m);
+        if (m && st.view === 'house') houseDua('in', m, false, true);
       }, 450);
     }
   }
@@ -8969,7 +8971,13 @@
       if (Math.abs(ny - py) > 300) {
         const up = ny < py,
           m = scr.querySelector(`.hsvg .hdua[data-h=${up ? 'stairsup' : 'stairsdown'}]`);
-        if (m) houseDua(up ? 'up' : 'down', m, true);
+        if (m) houseDua(up ? 'up' : 'down', m, true, true);
+      }
+      // (v2.16.11) through the bathroom's door (upstairs, where the wardrobe meets the bathroom): in, or out
+      const bx = ART.HOUSE.COL.R2;
+      if (ny < ART.HOUSE.Yg && py < ART.HOUSE.Yg && (px - bx) * (nx - bx) < 0) {
+        const m = scr.querySelector('.hsvg .hdua[data-h=bathdoor]');
+        if (m) houseDua(nx > bx ? 'bathin' : 'bathout', m, true, true);
       }
       ex.style.transition = ms ? `left ${ms}ms linear, top ${ms}ms linear` : 'none';
       ex.style.setProperty('--ex', nx.toFixed(1));
@@ -9005,10 +9013,22 @@
     if (c) c.hidden = true;
   }
   // a duʿā in its card under the bar, pointing at what was tapped (no transliteration when it's switched off)
-  function houseDua(k, el, noBtn) {
+  // (v2.16.11) one that came up by itself (coming in, the stairs, the bathroom's door) fades away after a while
+  let houseDuaT = 0;
+  function houseDua(k, el, noBtn, auto) {
     const card = $app.querySelector('.hs-dua'),
       list = HOUSE_DUA[k];
     if (!card || !list) return;
+    clearTimeout(houseDuaT);
+    card.classList.remove('fade');
+    if (auto)
+      houseDuaT = setTimeout(() => {
+        card.classList.add('fade');
+        houseDuaT = setTimeout(() => {
+          card.hidden = true;
+          card.classList.remove('fade');
+        }, 450);
+      }, 6500);
     sfx.chime();
     const btn = !noBtn && { out: ['hout', '🚪 Go out'], clothes: ['hbag', '👕 Get dressed'], sleep: ['hsleep', '😴 Go to sleep'], wake: ['hwake', '☀️ Wake up'], up: ['hfl', '⬆️ Go up'], down: ['hfl', '⬇️ Go down'] }[k],
       go2 = btn ? `<div class="row"><button class="btn go wide" data-act="${btn[0]}">${btn[1]}</button></div>` : '';
@@ -9020,6 +9040,23 @@
     const r = el.getBoundingClientRect(),
       c = card.getBoundingClientRect();
     card.style.setProperty('--tx', Math.max(8, Math.min(92, ((r.left + r.width / 2 - c.left) / c.width) * 100)).toFixed(1) + '%');
+  }
+  // (v2.16.11) a door's thickness: a board along its free edge (the side away from its hinge), its own colour a shade
+  // darker, outlined like everything else; shown only open (turned toward you, its edge shows)
+  function houseDoorEdge(b) {
+    try {
+      const bb = b.getBBox(),
+        r = b.dataset.hinge === 'r',
+        t = Math.max(18, Math.min(44, bb.width * 0.11)),
+        big = [...b.querySelectorAll('rect, path')]
+          .filter((e) => /^#[0-9a-f]{6}$/i.test(e.getAttribute('fill') || ''))
+          .map((e) => [e, e.getBBox()])
+          .sort((p, q) => q[1].width * q[1].height - p[1].width * p[1].height)[0],
+        base = big ? big[0].getAttribute('fill') : '#c98d4e',
+        sh = '#' + [1, 3, 5].map((j) => Math.round(parseInt(base.slice(j, j + 2), 16) * 0.74 + [58, 36, 99][(j - 1) / 2] * 0.26).toString(16).padStart(2, '0')).join(''),
+        x = r ? bb.x - t : bb.x + bb.width;
+      b.insertAdjacentHTML('beforeend', `<g class="hdedge"><rect x="${x.toFixed(1)}" y="${(bb.y + 2).toFixed(1)}" width="${t.toFixed(1)}" height="${(bb.height - 4).toFixed(1)}" rx="3" fill="${sh}" stroke="#2b2340" stroke-width="2.6"/><rect x="${(x + t * 0.3).toFixed(1)}" y="${(bb.y + 10).toFixed(1)}" width="${(t * 0.18).toFixed(1)}" height="${(bb.height - 20).toFixed(1)}" fill="#fff" opacity=".25"/></g>`);
+    } catch (e) {}
   }
   // a tap on anything in the house: it moves at once (each kind its own way, with its sound), the explorer walks over to
   // it, and then the duʿā, or the screen it opens
@@ -9071,6 +9108,7 @@
       // (v2.14.8) a door or a drawer: open (what's inside shows), and shut again with another tap (v2.14.11: the
       // wardrobe's doors too: open at first, shut with a tap)
       (sfx[HOUSE_SND[fx]] || sfx.tap)();
+      if (fx === 'open' && !b.querySelector('.hdedge')) houseDoorEdge(b);
       if (fx === 'doors') b.classList.add('tog'), b.classList.toggle('shut');
       else b.classList.toggle('isopen');
       // (v2.16.8) a drawer pulled out comes forward: drawn over the drawer below it (and whatever else is under it)

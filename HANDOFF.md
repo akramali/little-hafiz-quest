@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.10 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.11 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -438,6 +438,14 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   their thickness along the free edge (`drop-shadow` before the flip); a drawer pulled out is moved to the end of its
   group so its front is drawn over the drawer below.
   **v2.16.10:** the globe's latitude and longitude lines much fainter (opacity ~0.15, thinner), the earth showing.
+  **v2.16.11:** the star projector's light holds still: its nebula drifting and all its stars twinkling, inside the big
+  house drawing, made the whole bedroom be drawn again every frame (masked, over everything in it) and it flickered
+  hard on a phone (a Galaxy S24); now only seven small sparkles twinkle (`.hpj-tw`) and the lens changes colour. A
+  door opened shows its thickness: `houseDoorEdge` adds once a board along its free edge (`.hdedge`: its biggest
+  shape's colour a shade darker, outlined; shown only open), turned with the door (the drop-shadow of v2.16.8 read as a
+  smudge). The duʿā cards that come up by themselves (coming in, the stairs, and now the bathroom's door: going in,
+  coming out, `bathin`/`bathout`, when a walk crosses `COL.R2` upstairs) fade away after 6.5 s (`houseDua(…, auto)`,
+  `.hs-dua.fade`); the ones asked for by a tap stay until closed. Test: `v21611`.
 - **The Hidden Garden's home on a wide screen (v2.16.7):** the backyard's sky is clipped to its frame (`.mback svg` is
   `overflow: visible`, so its sky, scaled up on a wide screen, ran far below as a pale band over the grass and the whole
   front garden); its hills are drawn at the phone's size side by side, every other one mirrored (one scaled to the width
