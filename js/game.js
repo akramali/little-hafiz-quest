@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.16.6';
+  const VERSION = '2.16.7';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8307,7 +8307,7 @@
   };
   const HOUSE_DUA_AT = { door: 'out', mat: 'in', wardrobe: 'clothes', mirror: 'mirror', bmirror: 'mirror', bathdoor: 'bath', table: 'eat', stairsup: 'up', stairsdown: 'down' };
   // what each kind of thing sounds like when it moves
-  const HOUSE_SND = { doors: 'open', flow: 'splash', scrub: 'rustle', hop: 'hop', nudge: 'tap', sway: 'rustle', wiggle: 'rustle', swing: 'whoosh', lampswing: 'bell', bob: 'hop', slide: 'tap', open: 'open', squish: 'boop', fly: 'whoosh', drive: 'drum', roll: 'hop', pop: 'pop', steam: 'whoosh', drip: 'splash', splash: 'splash', glow: 'chime', clock: 'bell' };
+  const HOUSE_SND = { doors: 'open', flow: 'splash', scrub: 'rustle', hop: 'hop', nudge: 'tap', sway: 'rustle', wiggle: 'rustle', swing: 'whoosh', lampswing: 'bell', bob: 'hop', slide: 'tap', open: 'open', squish: 'boop', fly: 'whoosh', drive: 'drum', roll: 'hop', pop: 'pop', steam: 'whoosh', drip: 'splash', splash: 'splash', glow: 'chime', clock: 'bell', globe: 'whoosh' };
   let houseKept = null; // [key, svg] (the house is a big drawing: drawn again only when the night or the tree changes)
   // (v2.14.9) asleep in bed (this explorer, on this phone); comfy clothes for bed: the ones every explorer starts with
   const houseAsleep = () => !!store && prefs.asleep.includes(P().id);
@@ -8535,12 +8535,20 @@
     return { ex: tx + (B.x + 117) * s, ey: ty + 750 * s, s, zx: tx + (B.x + 118) * s, zy: ty + (B.top - 236) * s, side: Math.round(tx + (B.x + B.len / 2) * s) };
   }
   // (v2.14.8) the lights, room by room: each room's switch (on at night, off by day, until switched; only while in the house)
-  let houseLights = null;
+  let houseLights = null,
+    houseProj = 0; // (v2.16.7) the bedroom's star projector: 0 off, 1 nebula, 2 stars, 3 both
+  function houseProjShow() {
+    const p = $app.querySelector('.hsvg .hproj'),
+      a = $app.querySelector('.hsvg [data-h=proj]');
+    if (p) p.setAttribute('class', 'hproj m' + houseProj + (houseLit(3) ? ' on' : ''));
+    if (a) a.classList.toggle('lit', houseProj > 0);
+  }
   const houseLit = (z) => (houseLights ? houseLights[z] : true); // (v2.15.6: all on to start with; as switched while the game is open)
   function houseLightsShow() {
     const scr = $app.querySelector('.hscr');
     if (!scr) return;
     scr.querySelectorAll('.hsvg [data-z]').forEach((el) => el.classList.toggle('on', houseLit(+el.dataset.z)));
+    houseProjShow();
     const ex = scr.querySelector('.hs-ex');
     if (ex) ex.classList.toggle('dim', isNight() && !houseLit(houseArea(st.x, st.fl)));
   }
@@ -8918,6 +8926,28 @@
         hit = segs.some((p, j) => j && on(p[1]) === df && on(segs[j - 1][1]) === df && (segs[j - 1][0] - dx) * (p[0] - dx) <= 0) || (df === fl && Math.abs(x - dx) < 60);
       if (hit) d.classList.remove('closing'), d.classList.add('open');
     });
+    // (v2.16.7) through a side wall's door, not over the wall: into the doorway (its foot), out of sight there, back in
+    // view just past the wall on the other side (or the other way round)
+    const doors = [...scr.querySelectorAll('.hdoor')].map((d) => ({ x: +d.dataset.door, fl: +d.dataset.fl, cx: +d.dataset.cx, cy: +d.dataset.cy })).filter((d) => isFinite(d.cx));
+    let qx = px,
+      qy = py;
+    const thru = [];
+    pts.forEach((p) => {
+      const f = on(p[1]);
+      doors
+        .filter((d) => d.fl === f && on(qy) === f && (qx - d.x) * (p[0] - d.x) < 0)
+        .sort((a, b) => Math.abs(a.x - qx) - Math.abs(b.x - qx))
+        .forEach((d) => {
+          const inner = Math.sign(d.cx - d.x), // (the doorway's side of the wall)
+            out = [d.x - inner * 90, qy];
+          if (Math.sign(qx - d.x) === inner) thru.push([d.cx, d.cy, 0], [out[0], out[1], 'show']);
+          else thru.push([out[0], out[1], 0], [d.cx, d.cy, 'show']);
+        });
+      thru.push(p);
+      qx = p[0];
+      qy = p[1];
+    });
+    pts.splice(0, pts.length, ...thru);
     const svg = ex.querySelector('.ex');
     if (svg && pts.some((p) => Math.hypot(p[0] - px, p[1] - py) > 2)) svg.classList.add('walk');
     ex.style.transition = 'none';
@@ -8941,8 +8971,23 @@
         if (then && st.view === 'house') then();
         return;
       }
-      const [nx, ny] = pts[i++],
-        dd = Math.hypot(nx - px, ny - py),
+      const [nx, ny, mode] = pts[i++];
+      if (mode === 'show' && !reduceMotion) {
+        // (v2.16.7) gone through the door: out of sight, over to the other side of the wall, and in view again
+        ex.style.transition = 'opacity 0.16s';
+        ex.classList.add('thru');
+        houseWalkT = setTimeout(() => {
+          ex.style.setProperty('--ex', nx.toFixed(1));
+          ex.style.setProperty('--ey', ny.toFixed(1));
+          void ex.offsetWidth;
+          ex.classList.remove('thru');
+          px = nx;
+          py = ny;
+          houseWalkT = setTimeout(step, 170);
+        }, 170);
+        return;
+      }
+      const dd = Math.hypot(nx - px, ny - py),
         ms = reduceMotion || dd < 2 ? 0 : Math.round(Math.max(160, Math.min(2600, dd * 1.7)));
       if (Math.abs(nx - px) > 2) {
         st.face = nx < px ? -1 : 1;
@@ -9019,6 +9064,11 @@
       houseLights[z] = !houseLights[z];
       sfx.tap();
       houseLightsShow();
+    } else if (k === 'proj') {
+      // (v2.16.7) the star projector: nebula, stars, both, off (kept while the game is open)
+      houseProj = (houseProj + 1) % 4;
+      (houseProj ? sfx.chime : sfx.tap)();
+      houseProjShow();
     } else if (fx === 'curtain') {
       // (v2.14.12) curtains: drawn across, or open again (both of a window's together)
       const shut = !b.classList.contains('shut');
@@ -9098,7 +9148,7 @@
       if (k === 'patio') return houseYardTrip(ret());
     };
     if (houseAsleep()) then(); // (asleep: nobody walks)
-    else if (['switch', 'bedlamp', 'desklamp', 'floorlamp'].includes(k) || fx === 'curtain') return; // (v2.15.5: switched from where you are)
+    else if (['switch', 'bedlamp', 'desklamp', 'floorlamp', 'proj'].includes(k) || fx === 'curtain') return; // (v2.15.5: switched from where you are)
     else houseWalkTo(to, fl, then);
   }
   // (v2.15.0) the loft's easel, full screen: a page to draw on with a marker, a paintbrush, a crayon, a pencil, an eraser

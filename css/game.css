@@ -14901,3 +14901,162 @@ body.v-house #bg {
 .ez-t:disabled {
   opacity: 0.35;
 }
+
+/* ---- v2.16.7 (2026-12-06): through a side wall's door, out of sight a moment (not walking over the wall) ---- */
+.hscr .hs-ex.thru {
+  opacity: 0;
+}
+/* the globe on the living room's bookcase spins when tapped (its lands go round behind the edge, then slow down) */
+.hsvg .hx.fx-globe .hgl-land {
+  animation: hglSpin 1.7s cubic-bezier(0.15, 0.6, 0.3, 1);
+}
+@keyframes hglSpin {
+  to {
+    transform: translateX(-140px);
+  }
+}
+/* the teepee's flaps open like curtains tied back: each swings out round the top and lies on the canvas beside the
+   doorway (it shrank sideways before, leaving two spikes in the air) */
+.hsvg .htf-l {
+  transform-origin: 100% 0%;
+}
+.hsvg .htf-r {
+  transform-origin: 0% 0%;
+}
+.hsvg .hx[data-h='teepee'].open .htf-l {
+  transform: rotate(11deg) scaleX(0.75);
+}
+.hsvg .hx[data-h='teepee'].open .htf-r {
+  transform: rotate(-11deg) scaleX(0.75);
+}
+/* drawers (v2.16.7): the inside stays in the drawer's slot; pulled out, only the front comes forward and down, the
+   inside showing in the gap above it */
+.hsvg .hx[data-fx='slide'].isopen {
+  transform: none;
+}
+.hsvg .hx[data-fx='slide'] .hdin {
+  opacity: 1;
+}
+.hsvg .hx[data-fx='slide'] .hdfr {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 0.3s ease-out;
+}
+.hsvg .hx[data-fx='slide'].isopen .hdfr {
+  transform: translateY(13px) scale(1.04);
+}
+/* the bedroom's star projector (v2.16.7): its light over the walls and ceiling, faint with the lights on (or by day),
+   glowing when the room is dark at night; nebula clouds drifting, stars twinkling, the lens changing colour */
+.hsvg .hproj {
+  opacity: 0.32;
+  transition: opacity 0.45s;
+}
+.hscr.night .hsvg .hproj:not(.on) {
+  opacity: 1;
+}
+.hsvg .hproj .hpj-neb,
+.hsvg .hproj .hpj-st,
+.hsvg .hproj .hpj-beam,
+.hsvg .hproj .hpj-glow,
+.hsvg .hproj .hpj-dim {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.hsvg .hproj.m1 .hpj-neb,
+.hsvg .hproj.m3 .hpj-neb,
+.hsvg .hproj.m2 .hpj-st,
+.hsvg .hproj.m3 .hpj-st {
+  opacity: 1;
+}
+.hsvg .hproj:not(.m0) .hpj-beam {
+  opacity: 0.22;
+}
+.hsvg .hproj:not(.m0) .hpj-glow {
+  opacity: 0.45;
+}
+.hsvg .hproj:not(.m0) .hpj-dim {
+  opacity: 0.22;
+}
+.hsvg .hproj .hpj-neb ellipse {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: hpjDrift 11s ease-in-out infinite alternate;
+}
+.hsvg .hproj .hpj-n1 ellipse {
+  animation-duration: 14s;
+  animation-delay: -4s;
+}
+.hsvg .hproj .hpj-n2 ellipse {
+  animation-duration: 9s;
+  animation-delay: -7s;
+}
+.hsvg .hproj .hpj-n3 ellipse {
+  animation-duration: 16s;
+  animation-delay: -2s;
+}
+@keyframes hpjDrift {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(46px, 18px) scale(1.18) rotate(8deg);
+    opacity: 0.6;
+  }
+}
+.hsvg .hproj .hpj-st > * {
+  animation: hpjTw 2.6s ease-in-out infinite alternate;
+}
+.hsvg .hproj .hpj-s1 > * {
+  animation-duration: 1.9s;
+  animation-delay: -1s;
+}
+.hsvg .hproj .hpj-s2 > * {
+  animation-duration: 3.4s;
+  animation-delay: -2s;
+}
+@keyframes hpjTw {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.25;
+  }
+}
+.hsvg [data-h='proj'].lit .hpj-lens {
+  animation: hpjLens 6s linear infinite;
+}
+@keyframes hpjLens {
+  0%,
+  100% {
+    fill: #ff7ad0;
+  }
+  33% {
+    fill: #7fe8ff;
+  }
+  66% {
+    fill: #8fffb0;
+  }
+}
+/* doors that swing open (cupboards, the fridge, the wardrobe…), v2.16.7: swung out past their hinges (the whole inside
+   shows), seen turned: 40% of their width, slanting with the turn, a little shaded (a sliver an eighth wide, over the
+   inside, looked thin and odd) */
+.hsvg .hx[data-fx='open'].isopen {
+  transform: scaleX(-0.4) skewY(12deg);
+  filter: brightness(0.93);
+}
+.hsvg .hx[data-fx='open'][data-hinge='r'].isopen {
+  transform: scaleX(-0.4) skewY(-12deg);
+}
+/* the glass door's blind (v2.16.7): vertical slats, edge on (open) or flat (shut) */
+.hsvg [data-w='patio'] .vbs,
+.ysvg .yblind .vbs {
+  transform: scaleX(0.2);
+}
+.hsvg [data-w='patio'].shut .vbs,
+.ysvg .yblind.shut .vbs {
+  transform: none;
+}

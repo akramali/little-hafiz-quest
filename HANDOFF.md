@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.6 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.7 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -402,6 +402,27 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   Put them back goes through its gate (`gardenTrip`) and starts once its map is up and no card is showing. The weekly
   wind waits until the explorer has begun (`begun`). A stop with its sign back shows its name, number, tick and campfire
   again, as on the map (only `.wempty` stops hide them), so the names fill in as the order is solved.
+- **My House, v2.16.7:** through a side wall's door the explorer goes into the doorway (`.hdoor` `data-cx`/`data-cy`, its
+  foot), out of sight a moment (`.hs-ex.thru`) and back in view 90 past the wall (`houseWalkTo` adds the points; a
+  point marked `'show'` is jumped to while hidden), not over the wall; an open door shows the next room's wall colour and
+  floorboards (`peekV`, `peekOf`). The living room's globe is its own thing (`data-h=globe`, a brass half-ring, lines,
+  lands that go round behind a round clip: `.fx-globe`). The teepee's flaps open like tied-back curtains (each turns out
+  round the top: `rotate(±11deg) scaleX(.75)`). Drawers: the inside sits in the drawer's own slot behind its front
+  (`.hdin` clipped, `.hdfr` comes forward 13 and down), not a box drawn above (over whatever was there). Swinging doors
+  (cupboards, the fridge…) open out past their hinges (`scaleX(-0.4) skewY(±12deg)`, a little shaded), the inside all
+  showing (an eighth-wide sliver over it looked odd). The bedside table is wider (`X3 + 10`, 152), the lamp on its left
+  (`translate(-50 0)`, its light moved), a **star projector** on its right (`astro`, `data-h=proj`: a little astronaut on
+  a moon rock, its lens changing colour): a tap (from where you are) cycles nebula, stars, both, off (`houseProj`, kept
+  while the game is open, `houseProjShow`); its light (`.hproj`, `data-z="3"`, drawn after `.hrdark` over the bedroom,
+  fading to the floor: drifting nebula ellipses in four colour pairs, three twinkling star sets, a soft beam) is faint
+  with the lights on or by day (0.32) and full when the bedroom is dark at night. The dining room's glass door has a
+  **vertical** blind (the user, v2.16.7, after asking for horizontal in v2.15.9), slats to the door's foot, in the house
+  and from the backyard. Test: `v2167` (and the `house` area in `t.sh`).
+- **The Hidden Garden's home on a wide screen (v2.16.7):** the backyard's sky is clipped to its frame (`.mback svg` is
+  `overflow: visible`, so its sky, scaled up on a wide screen, ran far below as a pale band over the grass and the whole
+  front garden); its hills are drawn at the phone's size side by side, every other one mirrored (one scaled to the width
+  showed only its pale foot); the front garden's fence runs well past both sides (the curved-world effect shrinks the
+  front garden toward the middle as it rises, so a fence just the width left gaps at its ends).
 - **Zooming (v2.14.13):** pinched in, everything keeps moving (children zoom in to see moving things; never pause
   them). A phone can leave parts of a moving drawing (an explorer's hair, hat: the head group moves) unpainted at the
   new size until zoomed back out, so `visualViewport` resize: once the zoom settles (220 ms), and every 2 s while

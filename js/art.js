@@ -5659,7 +5659,26 @@
       ${Pa(`M${MX - 52} ${MY - 2} L${MX - 2} ${MY + 10} L${MX - 2} ${MY - 34} L${MX - 46} ${MY - 46}Z`, '#1f6b46')}${Pa(`M${MX + 52} ${MY - 2} L${MX + 2} ${MY + 10} L${MX + 2} ${MY - 34} L${MX + 46} ${MY - 46}Z`, '#1f6b46')}
       ${Pa(`M${MX - 46} ${MY - 6} L${MX} ${MY + 4} L${MX} ${MY - 36} L${MX - 41} ${MY - 44}Z`, '#fffaf0', ' stroke-width="2"')}${Pa(`M${MX + 46} ${MY - 6} L${MX} ${MY + 4} L${MX} ${MY - 36} L${MX + 41} ${MY - 44}Z`, '#fffaf0', ' stroke-width="2"')}
       ${[0, 1, 2, 3, 4].map((k) => Ln(`M${MX - 40 + k * 1.2} ${MY - 36 + k * 7} L${MX - 6} ${MY - 30 + k * 7} M${MX + 6} ${MY - 30 + k * 7} L${MX + 40 - k * 1.2} ${MY - 36 + k * 7}`, '#9b8fb8', 1.6)).join('')}${R(MX - 44, MY - 47, 6, 6, '#e0b84a', 1, ' stroke-width="1.4"')}${R(MX + 38, MY - 47, 6, 6, '#e0b84a', 1, ' stroke-width="1.4"')}${Ln(`M${MX} ${MY - 36} V${MY + 4}`, '#e0b84a', 2.4)}${Ln(`M${MX + 6} ${MY - 36} q4 18 0 40`, '#ef4b4b', 2)}`;
-    const drawer = (x, y, wd, ht, c, inside) => hx('drawer', `<g class="hdin">${R(x + 4, y - 18, wd - 8, 20, '#5a3a24', 2, ' stroke-width="2"')}${inside || ''}</g>${R(x, y, wd, ht, c, 3, ' stroke-width="2.6"')}${inset(x + 7, y + 6, wd - 14, ht - 12, c)}${pull(x + wd / 2, y + ht / 2, Math.min(36, wd * 0.36))}${sheen(x, y, wd, ht, 3)}`, 'slide');
+    // (v2.16.7) a star projector on the bedside table: a little astronaut on a moon rock, a lens glowing in its visor
+    // (tap: nebula, stars, both, off: houseProj; the light it throws, .hproj, is drawn over the room's darkness)
+    const astro = (x, y) => hx('proj', `<ellipse cx="${x}" cy="${y - 2}" rx="24" ry="5" fill="#3a2463" opacity=".2"/>
+      <path d="M${x - 22} ${y} Q${x - 24} ${y - 12} ${x - 10} ${y - 13} H${x + 12} Q${x + 24} ${y - 12} ${x + 22} ${y}Z" fill="#b9b6c6" stroke="${INK}" stroke-width="2.2"/>${[[-11, -6, 3], [4, -8, 2.4], [13, -4, 2]].map(([dx, dy, r]) => `<ellipse cx="${x + dx}" cy="${y + dy}" rx="${r}" ry="${r * 0.6}" fill="#8f8ca0"/>`).join('')}
+      <rect x="${x - 17}" y="${y - 52}" width="10" height="20" rx="3" fill="#e9e8f0" stroke="${INK}" stroke-width="2"/>
+      <path d="M${x - 8} ${y - 13} V${y - 24} M${x + 6} ${y - 13} V${y - 24}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M${x - 8} ${y - 13} V${y - 24} M${x + 6} ${y - 13} V${y - 24}" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+      <rect x="${x - 12}" y="${y - 46}" width="24" height="25" rx="8" fill="#ffffff" stroke="${INK}" stroke-width="2.2"/><rect x="${x - 4}" y="${y - 40}" width="9" height="7" rx="1.5" fill="#d9d6e4" stroke="${INK}" stroke-width="1"/><path d="M${x - 10} ${y - 27} h6 M${x + 4} ${y - 27} h6" stroke="#e0b84a" stroke-width="3"/>
+      <path d="M${x + 10} ${y - 40} q10 -6 8 -16" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${x + 10} ${y - 40} q10 -6 8 -16" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M${x - 14} ${y - 50} q-8 6 -6 18" fill="none" stroke="#cfcbd9" stroke-width="2" stroke-dasharray="2 2"/>
+      <circle cx="${x}" cy="${y - 64}" r="18" fill="#ffffff" stroke="${INK}" stroke-width="2.4"/><rect x="${x - 23}" y="${y - 70}" width="7" height="12" rx="2" fill="#e9e8f0" stroke="${INK}" stroke-width="1.6"/><rect x="${x + 16}" y="${y - 70}" width="7" height="12" rx="2" fill="#e9e8f0" stroke="${INK}" stroke-width="1.6"/>
+      <ellipse cx="${x + 2}" cy="${y - 64}" rx="13" ry="11" fill="#1d1a33" stroke="${INK}" stroke-width="1.6"/><path d="M${x - 6} ${y - 70} q3 -3 7 -3" stroke="#fff" stroke-width="1.6" opacity=".6" fill="none"/>
+      <circle class="hpj-lens" cx="${x + 5}" cy="${y - 62}" r="4.4" fill="#5a5f8a" stroke="#9aa6d8" stroke-width="1.2"/>`, 'proj');
+    // (v2.16.7) a drawer: its inside in its own slot, behind its front (dark, what's kept there peeking up); pulled out,
+    // the front comes forward and down a little and the inside shows in the gap above it (it was a box drawn above the
+    // drawer, over whatever was there)
+    let drawerN = 0;
+    const drawer = (x, y, wd, ht, c, inside) => {
+      const id = 'hdc' + drawerN++;
+      return hx('drawer', `<g class="hdin"><clipPath id="${id}"><rect x="${x}" y="${y}" width="${wd}" height="${ht}" rx="3"/></clipPath><g clip-path="url(#${id})"><rect x="${x}" y="${y}" width="${wd}" height="${ht}" fill="#3a2418"/><rect x="${x}" y="${y}" width="${wd}" height="5" fill="#2a180f"/><g transform="translate(0 18)">${inside || ''}</g></g><rect x="${x}" y="${y}" width="${wd}" height="${ht}" rx="3" fill="none" stroke="${INK}" stroke-width="2.6"/></g><g class="hdfr">${R(x, y, wd, ht, c, 3, ' stroke-width="2.6"')}${inset(x + 7, y + 6, wd - 14, ht - 12, c)}${pull(x + wd / 2, y + ht / 2, Math.min(36, wd * 0.36))}${sheen(x, y, wd, ht, 3)}</g>`, 'slide');
+    };
     g += `${lswitch(X2 + 40, FB - 250)}${windowC(X2 + 112, 290, 200, 200, '#7fc8a0')}${frame('frame', X2 + 486, 300, 240, 130, Tx(X2 + 606, 382, '﴿ ٱقۡرَأۡ ﴾', 34, ' font-family="Amiri Quran, serif" fill="#2a7a4e"'))}
       ${shadow(X2 + 226, FB + 2, 180)}${RF(X2 + 180, DK + 22, 190, 70, '#a8703f')}${Ln(`M${X2 + 180} ${DK + 92} H${X2 + 370}`, INK, 2.4)}${R(X2 + 372, DK + 22, 20, FB - DK - 22, '#c98d4e', 3)}${RF(X2 + 386, DK + 26, 4, FB - DK - 30, dk('#c98d4e', 0.2))}
       ${R(X2 + 64, DK + 22, 116, FB - DK - 22, '#c98d4e', 3)}${[0, 1, 2].map((k) => drawer(X2 + 70, DK + 28 + k * 46, 104, 42, '#e0a96a', Tx(X2 + 100 + k * 20, DK + 22 + k * 46, ['✏️', '📏', '🖍️'][k], 18))).join('')}${R(X2 + 64, FB - 12, 116, 12, '#a8703f', 2, ' stroke-width="2"')}
@@ -5715,9 +5734,9 @@
       ${hx('pillow', pillow(BX + 22, BT - 44, 120, 54, '#ffffff', '#ff8fbf'), 'squish')}
       ${hx('bed', `${Pa(`M${BX + 146} ${BT - 12} Q${BX + 300} ${BT - 28} ${BX + BL - 14} ${BT - 10} V${BT + 74} Q${BX + 300} ${BT + 86} ${BX + 136} ${BT + 74}Z`, '#7c5cf0')}${[...Array(14).keys()].map((k) => RF(BX + 152 + (k % 7) * 44, BT - 4 + Math.floor(k / 7) * 38, 40, 34, ['#9b82ff', '#ff8fbf', '#ffd23f', '#7fd8ff', '#9b82ff'][(k + Math.floor(k / 7)) % 5], 4, 0.85)).join('')}${[...Array(14).keys()].map((k) => R(BX + 152 + (k % 7) * 44, BT - 4 + Math.floor(k / 7) * 38, 40, 34, 'none', 4, ' stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"')).join('')}<path d="M${BX + 146} ${BT - 12} Q${BX + 300} ${BT - 28} ${BX + BL - 14} ${BT - 10} V${BT + 74} Q${BX + 300} ${BT + 86} ${BX + 136} ${BT + 74}Z" fill="url(#hsheen)"/>${Pa(`M${BX + 136} ${BT - 12} H${BX + 176} V${BT + 74} H${BX + 136}Z`, '#fffaf0', ' stroke-width="2.4"')}${Ln(`M${BX + 146} ${BT - 4} V${BT + 66}`, '#e6dccb', 2)}`, 'glow')}
       ${emo('teddy', BX + 226, BT - 14, '🧸', 46, 'squish')}${duaMark('bed', BX + 74, BT - 178)}
-      ${shadow(X3 + 102, FB + 2, 62, 7)}${wood(X3 + 44, FB - 132, 118, 114, '#c98d4e', 6)}${drawer(X3 + 52, FB - 124, 102, 46, '#c98d4e', Tx(X3 + 90, FB - 124, '📕', 18))}${drawer(X3 + 52, FB - 72, 102, 46, '#c98d4e', Tx(X3 + 110, FB - 72, '🔦', 18))}${tleg(X3 + 56, FB - 18, 18)}${tleg(X3 + 150, FB - 18, 18)}
-      ${hx('bedlamp', `${Pa(`M${X3 + 90} ${FB - 132} Q${X3 + 78} ${FB - 150} ${X3 + 92} ${FB - 168} H${X3 + 114} Q${X3 + 128} ${FB - 150} ${X3 + 116} ${FB - 132}Z`, '#7fc8ff', ' stroke-width="2.4"')}<path d="M${X3 + 90} ${FB - 132} Q${X3 + 78} ${FB - 150} ${X3 + 92} ${FB - 168} H${X3 + 114} Q${X3 + 128} ${FB - 150} ${X3 + 116} ${FB - 132}Z" fill="url(#hsheenx)"/>${Ln(`M${X3 + 103} ${FB - 168} V${FB - 180}`, INK, 3)}${Pa(`M${X3 + 72} ${FB - 178} L${X3 + 84} ${FB - 228} H${X3 + 122} L${X3 + 134} ${FB - 178}Z`, '#ffd6a0')}${Ln([0, 1, 2, 3, 4].map((k) => `M${X3 + 80 + k * 12} ${FB - 180} L${X3 + 88 + k * 7.5} ${FB - 226}`).join(' '), dk('#ffd6a0', 0.15), 1.4)}<path d="M${X3 + 72} ${FB - 178} L${X3 + 84} ${FB - 228} H${X3 + 122} L${X3 + 134} ${FB - 178}Z" fill="url(#hsheenx)"/><ellipse class="hbulb" cx="${X3 + 103}" cy="${FB - 176}" rx="16" ry="9" fill="#fffbe0" opacity=".9"/>`, 'glow', ' data-z="3"')}`;
-    LIGHTS.push([X3 + 103, FB - 200, 44], ...bulbs.map(([x, y]) => [x, y, 14]));
+      ${shadow(X3 + 88, FB + 2, 80, 7)}${wood(X3 + 10, FB - 132, 152, 114, '#c98d4e', 6)}${drawer(X3 + 18, FB - 124, 136, 46, '#c98d4e', Tx(X3 + 66, FB - 124, '📕', 18))}${drawer(X3 + 18, FB - 72, 136, 46, '#c98d4e', Tx(X3 + 100, FB - 72, '🔦', 18))}${tleg(X3 + 22, FB - 18, 18)}${tleg(X3 + 150, FB - 18, 18)}
+      ${astro(X3 + 132, FB - 132)}<g transform="translate(-50 0)">${hx('bedlamp', `${Pa(`M${X3 + 90} ${FB - 132} Q${X3 + 78} ${FB - 150} ${X3 + 92} ${FB - 168} H${X3 + 114} Q${X3 + 128} ${FB - 150} ${X3 + 116} ${FB - 132}Z`, '#7fc8ff', ' stroke-width="2.4"')}<path d="M${X3 + 90} ${FB - 132} Q${X3 + 78} ${FB - 150} ${X3 + 92} ${FB - 168} H${X3 + 114} Q${X3 + 128} ${FB - 150} ${X3 + 116} ${FB - 132}Z" fill="url(#hsheenx)"/>${Ln(`M${X3 + 103} ${FB - 168} V${FB - 180}`, INK, 3)}${Pa(`M${X3 + 72} ${FB - 178} L${X3 + 84} ${FB - 228} H${X3 + 122} L${X3 + 134} ${FB - 178}Z`, '#ffd6a0')}${Ln([0, 1, 2, 3, 4].map((k) => `M${X3 + 80 + k * 12} ${FB - 180} L${X3 + 88 + k * 7.5} ${FB - 226}`).join(' '), dk('#ffd6a0', 0.15), 1.4)}<path d="M${X3 + 72} ${FB - 178} L${X3 + 84} ${FB - 228} H${X3 + 122} L${X3 + 134} ${FB - 178}Z" fill="url(#hsheenx)"/><ellipse class="hbulb" cx="${X3 + 103}" cy="${FB - 176}" rx="16" ry="9" fill="#fffbe0" opacity=".9"/>`, 'glow', ' data-z="3"')}</g>`;
+    LIGHTS.push([X3 + 53, FB - 200, 44], ...bulbs.map(([x, y]) => [x, y, 14]));
     sec(4);
     // 4 · the bathroom: a pedestal sink (it drips) under a mirror and a shelf (a cup, soap); a claw-foot tub of bubbles
     // with a duck (it splashes); its curtain (v2.15.6: in front of the tub, drawn round a bath); towels; a mat; a plant
@@ -5789,8 +5808,10 @@
     const patio = hx('patio', `${R(PX0 - 20, PT - 20, PW + 40, FL - PT + 22, '#fffaf0', 4, ' stroke-width="2.6"')}${Ln(`M${PX0 - 12} ${FL} V${PT - 12} H${PX0 + PW + 12}`, '#e6d8bf', 2.4)}${sky(PX0, PT, PW, PH)}<g class="hpatio-l">${gpanel(PX0, PW / 2 + 6)}</g><g class="hpatio-r">${gpanel(PX0 + PW / 2 - 6, PW / 2 + 6, true)}</g>${R(PX0 - 6, FL - 12, PW + 12, 12, '#9aa6b8', 3, ' stroke-width="2"')}`, 'patio');
     // (v2.15.9) its venetian blind, down over the glass: its slats tilt edge on (horizontal: the backyard seen
     // through, a tap on the glass goes out) or flat (closed); the head rail and the wand tilt them, as do the slats shut
-    const vslats = [...Array(Math.floor((PH * 0.9) / 15)).keys()].map((k) => `<g class="vbs">${R(PX0 - 4, PT + 18 + k * 15, PW + 8, 12, '#f4ead8', 2, ' stroke-width="1.4"')}${RF(PX0 - 2, PT + 26 + k * 15, PW + 4, 3, '#d9c9a8')}</g>`).join('');
-    const vblind = hx('curtain', `${Ln(`M${PX0 + 26} ${PT + 12} V${PT + PH * 0.9 + 18} M${PX0 + PW - 26} ${PT + 12} V${PT + PH * 0.9 + 18}`, '#c9b79a', 1.6, ' pointer-events="none"')}<g class="vbsl">${vslats}</g><rect x="${PX0 - 12}" y="${PT - 16}" width="${PW + 24}" height="44" fill="transparent"/>${R(PX0 - 8, PT + 2, PW + 16, 16, '#e8dcc0', 4, ' stroke-width="2"')}${Ln(`M${PX0 + 16} ${PT + 18} v90`, '#c9d2e3', 4)}${Ln(`M${PX0 + 16} ${PT + 18} v90`, '#8a8f9e', 1.2)}`, 'curtain', ' data-o="v" data-w="patio"');
+    // (v2.16.7) vertical slats, as a sliding door has, hanging all the way down to the door's foot (tilt edge on: open)
+    const VSN = Math.floor((PW + 8) / 17),
+      vslats = [...Array(VSN).keys()].map((k) => `<g class="vbs">${R(PX0 - 4 + k * 17, PT + 18, 14, PH - 20, '#f4ead8', 2, ' stroke-width="1.4"')}${RF(PX0 + 2 + k * 17, PT + 20, 3, PH - 24, '#d9c9a8')}</g>`).join('');
+    const vblind = hx('curtain', `${Ln(`M${PX0 - 2} ${PT + PH - 10} H${PX0 + PW + 2}`, '#c9b79a', 1.6, ' pointer-events="none"')}<g class="vbsl">${vslats}</g><rect x="${PX0 - 12}" y="${PT - 16}" width="${PW + 24}" height="44" fill="transparent"/>${R(PX0 - 8, PT + 2, PW + 16, 16, '#e8dcc0', 4, ' stroke-width="2"')}${Ln(`M${PX0 + 16} ${PT + 18} v90`, '#c9d2e3', 4)}${Ln(`M${PX0 + 16} ${PT + 18} v90`, '#8a8f9e', 1.2)}`, 'curtain', ' data-o="v" data-w="patio"');
     g += `${lswitch(X6 + 44, FB - 250)}${frame('frame', X6 + 100, 290, 196, 140, Tx(X6 + 198, 384, '🕋', 66))}${patio}${vblind}
       ${shadow(X6 + 190, FB + 2, 124, 7)}${wood(X6 + 80, FB - 192, 220, 18, '#a8703f', 5)}${R(X6 + 86, FB - 176, 208, 150, '#c98d4e', 3)}
       ${cupboard(X6 + 92, FB - 170, 100, 138, 'l', `${wood(X6 + 96, FB - 100, 92, 7, '#c98d4e', 2)}${RF(X6 + 96, FB - 43, 92, 6, '#a8703f')}${plates(X6 + 142, FB - 106, 4)}${food(X6 + 142, FB - 47, '🥛', 26)}`, '#c98d4e')}${cupboard(X6 + 196, FB - 170, 100, 138, 'r', `${wood(X6 + 200, FB - 100, 92, 7, '#c98d4e', 2)}${RF(X6 + 200, FB - 43, 92, 6, '#a8703f')}${food(X6 + 226, FB - 104, '🍵', 26)}${food(X6 + 266, FB - 104, '🫖', 26)}${food(X6 + 246, FB - 47, '🍽️', 26)}`, '#c98d4e')}
@@ -5841,7 +5862,24 @@
         const nb = [7, 4, 6, 3, 6][r];
         for (let k = 0; k < nb; k++) { const bw = 14 + ((k * 7 + r * 3) % 9), bh = 52 + ((k * 13 + r * 5) % 24), c = BK[(k + r * 3) % BK.length]; o += `${R(x, y + 80 - bh, bw, bh, c, 2, 1.6)}<rect x="${x + 2}" y="${y + 80 - bh + 8}" width="${bw - 4}" height="4" fill="#fff" opacity=".55"/><rect x="${x + 2}" y="${y + 80 - 14}" width="${bw - 4}" height="3" fill="#fff" opacity=".4"/>`; x += bw + 1; }
         if (r === 0) o += `<path d="M${x + 4} ${y + 80} l30 -56 l12 4 l-30 56z" fill="#3d7be0" stroke="${I}" stroke-width="1.6"/>`;
-        if (r === 1) o += `<circle cx="${x + 40}" cy="${y + 50}" r="22" fill="#7fc8ff" stroke="${I}" stroke-width="2"/><path d="M${x + 26} ${y + 44} q8 -10 18 -4 q6 8 -4 12 q-10 2 -14 -8z M${x + 44} ${y + 60} q8 -4 10 4" fill="#5fbf4a" stroke="none"/><path d="M${x + 40} ${y + 72} v8 M${x + 28} ${y + 80} h24" stroke="${I}" stroke-width="3"/>`;
+        if (r === 1) {
+          // (v2.16.7) a proper globe: a brass half-ring on a stand, the earth tilted on its axis, seas shaded, lines of
+          // latitude and longitude, its lands going round behind the edge when it spins (tap it: .fx-globe)
+          const gx = x + 40,
+            gy = y + 48,
+            land = (ox) => `<path d="M${ox - 30} -10 q5 -9 14 -7 q8 2 6 9 q-2 7 -9 6 q-2 9 -8 8 q-5 -2 -4 -9 q-4 -1 1 -7z" /><path d="M${ox - 10} 2 q6 -4 11 1 q3 7 -3 13 q-5 5 -8 -1 q-3 -6 0 -13z" /><path d="M${ox + 6} -16 q9 -5 18 -1 q6 4 3 9 q4 2 2 7 q-5 4 -10 1 q-6 3 -9 -2 q-6 -6 -4 -14z" /><path d="M${ox + 20} 9 q6 -2 9 3 q-1 6 -7 6 q-4 -3 -2 -9z" />`;
+          o += `<g class="hx" data-act="hx" data-h="globe" data-fx="globe">
+            <ellipse cx="${gx}" cy="${y + 79}" rx="18" ry="4.5" fill="#c9a24a" stroke="${I}" stroke-width="2"/><path d="M${gx - 3} ${y + 78} L${gx - 2} ${y + 70} H${gx + 2} L${gx + 3} ${y + 78}Z" fill="#a8703f" stroke="${I}" stroke-width="1.6"/>
+            <g transform="translate(${gx} ${gy}) rotate(-20)">
+              <path d="M0 -27 A27 27 0 0 1 0 27" fill="none" stroke="${I}" stroke-width="6"/><path d="M0 -27 A27 27 0 0 1 0 27" fill="none" stroke="#e0b84a" stroke-width="3"/>
+              <clipPath id="hglc"><circle r="21"/></clipPath>
+              <circle r="21" fill="#4fa6f0"/>
+              <g clip-path="url(#hglc)"><g class="hgl-land" fill="#5fbf4a" stroke="#2e7d4a" stroke-width="1">${[0, 70, 140, 210].map(land).join('')}</g>
+                ${[-12, -4, 4, 12].map((ly) => `<ellipse cx="0" cy="${ly}" rx="${n(Math.sqrt(441 - ly * ly))}" ry="3" fill="none" stroke="#fff" stroke-width=".9" opacity=".45"/>`).join('')}<ellipse rx="9" ry="21" fill="none" stroke="#fff" stroke-width=".9" opacity=".4"/><path d="M0 -21 V21" stroke="#fff" stroke-width=".9" opacity=".4"/>
+                <path d="M2 -21 A21 21 0 0 1 2 21 A14 21 0 0 0 2 -21Z" fill="#2b2a5a" opacity=".22"/><ellipse cx="-8" cy="-10" rx="6" ry="3.6" fill="#fff" opacity=".5" transform="rotate(-35 -8 -10)"/></g>
+              <circle r="21" fill="none" stroke="${I}" stroke-width="2"/>${[-27, 27].map((py) => `<circle cy="${py}" r="2.6" fill="#e0b84a" stroke="${I}" stroke-width="1.2"/>`).join('')}
+            </g></g>`;
+        }
         if (r === 2) o += plant(x + 30, y + 80 - 13, 0.55);
         if (r === 3) o += `${R(x + 10, y + 30, 50, 50, '#c98d4e', 3, 1.8)}<rect x="${x + 16}" y="${y + 36}" width="38" height="38" fill="#ffe3a3"/><circle cx="${x + 35}" cy="${y + 52}" r="9" fill="#f6c49c"/><path d="M${x + 22} ${y + 74} q13 -16 26 0" fill="#7fc8ff"/>`;
         if (r === 4) o += `${R(x + 4, y + 44, 70, 36, '#ff8fbf', 4, 1.8)}<path d="M${x + 4} ${y + 56} h70" stroke="#fff" stroke-width="2"/>`;
@@ -5916,12 +5954,21 @@
       const Q = (u, v) => [lp(lp(a0[0], b0[0], u), lp(a1[0], b1[0], u), v), lp(lp(a0[1], b0[1], u), lp(a1[1], b1[1], u), v)];
       return casing(a0, b0, b1, a1) + P([a0, b0, b1, a1], '#b07a45') + dpanels(Q, 0.16, 0.84) + dknob(Q(0.1, 0.47)) + [0.12, 0.86].map((v) => hinge(Q(0.98, v))).join('');
     };
-    const door3 = (a0, b0, b1, a1, side) => {
+    // (v2.16.7) through the open door, the next room: its wall's colour, its floorboards, a skirting board, a little shade
+    // (it was a dark hole)
+    const peekV = (a0, b0, b1, a1, c) => {
+      const Qd = (u, v) => [lp(lp(a0[0], b0[0], u), lp(a1[0], b1[0], u), v), lp(lp(a0[1], b0[1], u), lp(a1[1], b1[1], u), v)];
+      return P([a0, b0, b1, a1], c) + P([Qd(0, 0.84), Qd(1, 0.84), b1, a1], 'url(#hplanks)', ' stroke="none"') + `<path d="M${Qd(0, 0.84).map(n).join(' ')} L${Qd(1, 0.84).map(n).join(' ')}" stroke="#fffaf0" stroke-width="7"/>` + P([a0, b0, b1, a1], '#3a2463', ' stroke="none" opacity=".16"');
+    };
+    const door3 = (a0, b0, b1, a1, side, peek) => {
       const sw = -side * 52,
         Q = (u, v) => [lp(b0[0], b0[0] + sw, u), lp(lp(b0[1], b0[1] - 16, u), lp(b1[1], b1[1] + 14, u), v)];
-      return P([a0, b0, b1, a1], '#2e2228') + P([b0, b1, [b1[0] - side * 10, b1[1] - 6], [b0[0] - side * 10, b0[1] + 6]], '#4a3a40', ' stroke-width="1.6"') + casing(a0, b0, b1, a1) + `<path d="M${n(a1[0] + side * 3)} ${n(a1[1])} V${n(a0[1] + 5)} L${n(b0[0] - side * 2)} ${n(b0[1] + 4)}" fill="none" stroke="#e6d8bf" stroke-width="2.4"/>` + P([Q(0, 0), Q(1, 0), Q(1, 1), Q(0, 1)], '#b07a45') + `<path d="M${Q(0.5, 0.05).map(n).join(' ')} L${Q(0.5, 0.95).map(n).join(' ')}" stroke="#a06a3a" stroke-width="1.4" opacity=".7"/>` + dpanels(Q, 0.2, 0.8) + dknob(Q(0.86, 0.46)) + [0.12, 0.86].map((v) => hinge(Q(0.02, v))).join('');
+      return peekV(a0, b0, b1, a1, peek || '#f3dfbd') + P([b0, b1, [b1[0] - side * 10, b1[1] - 6], [b0[0] - side * 10, b0[1] + 6]], '#4a3a40', ' stroke-width="1.6"') + casing(a0, b0, b1, a1) + `<path d="M${n(a1[0] + side * 3)} ${n(a1[1])} V${n(a0[1] + 5)} L${n(b0[0] - side * 2)} ${n(b0[1] + 4)}" fill="none" stroke="#e6d8bf" stroke-width="2.4"/>` + P([Q(0, 0), Q(1, 0), Q(1, 1), Q(0, 1)], '#b07a45') + `<path d="M${Q(0.5, 0.05).map(n).join(' ')} L${Q(0.5, 0.95).map(n).join(' ')}" stroke="#a06a3a" stroke-width="1.4" opacity=".7"/>` + dpanels(Q, 0.2, 0.8) + dknob(Q(0.86, 0.46)) + [0.12, 0.86].map((v) => hinge(Q(0.02, v))).join('');
     };
-    const hdoor = (x, fl, a0, b0, b1, a1, side) => `<g class="hdoor" data-door="${n(x)}" data-fl="${fl}" pointer-events="none"><g class="hd-shut">${doorShut(a0, b0, b1, a1)}</g><g class="hd-open">${door3(a0, b0, b1, a1, side)}</g></g>`;
+    // (v2.16.7) data-cx, data-cy: the doorway's foot, where the explorer goes through
+    const hdoor = (x, fl, a0, b0, b1, a1, side, peek) => `<g class="hdoor" data-door="${n(x)}" data-fl="${fl}" data-cx="${n((a1[0] + b1[0]) / 2)}" data-cy="${n((a1[1] + b1[1]) / 2)}" pointer-events="none"><g class="hd-shut">${doorShut(a0, b0, b1, a1)}</g><g class="hd-open">${door3(a0, b0, b1, a1, side, peek)}</g></g>`;
+    // the room on a door's other side: its wall colour
+    const peekOf = (fl, col) => { const a = AREAS.find((q) => q.fl === fl && q.col === col); return (a && WALL[a.z] && WALL[a.z][0]) || '#f3dfbd'; };
     // a room's box: its drawing as the back wall, the ceiling, the floor and the side wall going back to it (its rail,
     // skirting and cornice), a door in it (the inner rooms) or a window (the outer)
     const roomBox = (a) => {
@@ -5938,7 +5985,7 @@
       r += `<path d="M${fx} ${bb - 196} L${n(bxs)} ${n(fl - 190 * s)}" stroke="#fffaf0" stroke-width="7"/><path d="M${fx} ${bb - 9} L${n(bxs)} ${n(fl - 6 * s)}" stroke="#fffaf0" stroke-width="${n(14 * s)}"/><path d="M${fx} ${bb} L${n(bxs)} ${n(fl)}" stroke="${INK}" stroke-width="2.4"/><path d="M${fx} ${y0 + OT + 8} L${n(bxs)} ${n(by + 6)}" stroke="#fffaf0" stroke-width="10"/>`;
       const pt = (t, f) => [lp(fx, bxs, t), lp(lp(y0 + OT, by, t), lp(bb, fl, t), f)];
       if (a.col === 'L1' || a.col === 'R1') {
-        r += hdoor(fx, a.fl, pt(0.2, 0.36), pt(0.85, 0.36), pt(0.85, 1), pt(0.2, 1), side);
+        r += hdoor(fx, a.fl, pt(0.2, 0.36), pt(0.85, 0.36), pt(0.85, 1), pt(0.2, 1), side, peekOf(a.fl, a.col === 'L1' ? 'L2' : 'R2'));
         if (a.z === 1) { const m = pt(0.525, 0.25); r += duaMark('bathdoor', n(m[0]), n(m[1])); } // (the bathroom's door: its duʿā)
       } else {
         const a0 = pt(0.25, 0.25), a1 = pt(0.25, 0.6), b0 = pt(0.75, 0.25), b1 = pt(0.75, 0.6);
@@ -5970,7 +6017,7 @@
       return [[fx0, fx0 + fd, -1], [fx1, fx1 - fd, 1]]
         .map(([xf, xb, sd]) => {
           const pt = (t, f) => [lp(xf, xb, t), lp(lp(y0 + OT, by, t), lp(y0 + OB, bb, t), f)];
-          return P([[xf, y0 + OT], [xb, by], [xb, bb], [xf, y0 + OB]], '#f3dfbd') + hdoor(xf, fl, pt(0.05, 0.36), pt(0.95, 0.36), pt(0.95, 1), pt(0.05, 1), sd);
+          return P([[xf, y0 + OT], [xb, by], [xb, bb], [xf, y0 + OB]], '#f3dfbd') + hdoor(xf, fl, pt(0.05, 0.36), pt(0.95, 0.36), pt(0.95, 1), pt(0.05, 1), sd, peekOf(fl, sd < 0 ? 'L1' : 'R1'));
         })
         .join('');
     };
@@ -6030,6 +6077,27 @@
     // little plants about the house (v2.15.6: all the house's own detailed pot plant)
     const plants = [plant(COL.L2 + 720, Yg + 780, 0.9), plant(COL.L1 + 760, Yg + 780, 1), plant(fx0 + 830, Yg + 780, 1), plant(COL.R1 + 80, Yg + 778, 1.1), plant(COL.R2 + 700, Yg + 778, 1.1), plant(COL.L2 + 760, Yu + 780, 0.9), plant(COL.L1 + 750, Yu + 780, 1), plant(fx0 + 1120, Yu + 780, 0.9), plant(fx0 + 1430, Yu + 778, 1.1), plant(COL.R1 + 80, Yu + 780, 0.9)].join('');
     // at night a room with its lights off stays dim (.hrdark), and lit, it's bright (css)
+    // (v2.16.7) the star projector's light over the bedroom's walls and ceiling: nebula clouds in many colours drifting,
+    // stars twinkling, a beam from the astronaut's visor; drawn over the darkness (glows when the room is dark), fading
+    // towards the floor
+    const proj = (() => {
+      const a = AREAS.find((q) => q.z === 3),
+        [lx, ly] = HOUSE.at(3, ZW * 3 + 137, FB - 194),
+        x0 = a.x0,
+        y0 = a.y0 + OT,
+        w = a.x1 - a.x0,
+        h = OB - OT;
+      let seed = 11;
+      const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      const COLS = [['#ff5fb0', '#9b5fff'], ['#3fd8ff', '#3d7be0'], ['#5fff9f', '#2fb89a'], ['#ff7a59', '#ffd23f']];
+      const neb = COLS.map(([c1, c2], k) => `<g class="hpj-neb hpj-n${k}">${[0, 1, 2, 3].map((j) => { const cx = x0 + w * (0.12 + rnd() * 0.76), cy = y0 + h * (0.06 + rnd() * 0.42), rx = 90 + rnd() * 150, ry = 50 + rnd() * 80; return `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="url(#hpjg${j % 2 ? 'b' : 'a'}${k})" transform="rotate(${n(rnd() * 60 - 30)} ${n(cx)} ${n(cy)})"/>`; }).join('')}</g>`).join('');
+      const grads = COLS.map(([c1, c2], k) => ['a', 'b'].map((t, j) => `<radialGradient id="hpjg${t}${k}"><stop offset="0" stop-color="${j ? c2 : c1}" stop-opacity=".55"/><stop offset=".55" stop-color="${j ? c1 : c2}" stop-opacity=".22"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></radialGradient>`).join('')).join('');
+      const stars = [0, 1, 2].map((k) => `<g class="hpj-st hpj-s${k}">${[...Array(46).keys()].map(() => { const sx = x0 + 10 + rnd() * (w - 20), sy = y0 + 6 + rnd() * h * 0.7, r = 1.6 + rnd() * 2.6; return rnd() < 0.18 ? `<path d="M${n(sx)} ${n(sy - r * 2.2)} L${n(sx + r * 0.5)} ${n(sy - r * 0.5)} L${n(sx + r * 2.2)} ${n(sy)} L${n(sx + r * 0.5)} ${n(sy + r * 0.5)} L${n(sx)} ${n(sy + r * 2.2)} L${n(sx - r * 0.5)} ${n(sy + r * 0.5)} L${n(sx - r * 2.2)} ${n(sy)} L${n(sx - r * 0.5)} ${n(sy - r * 0.5)}Z" fill="#fffbe0"/>` : `<circle cx="${n(sx)}" cy="${n(sy)}" r="${n(r)}" fill="${['#ffffff', '#c9fff0', '#ffe9fb'][k]}"/>`; }).join('')}</g>`).join('');
+      const beam = `<path class="hpj-beam" d="M${n(lx)} ${n(ly)} L${n(x0 + w * 0.32)} ${n(y0)} L${n(x0 + w * 0.92)} ${n(y0)} Z" fill="url(#hpjbeam)"/>`;
+      defs += `${grads}<linearGradient id="hpjbeam" gradientUnits="userSpaceOnUse" x1="${n(lx)}" y1="${n(ly)}" x2="${n(x0 + w * 0.6)}" y2="${n(y0)}"><stop offset="0" stop-color="#cfe9ff" stop-opacity=".6"/><stop offset="1" stop-color="#cfe9ff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="hpjfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="hpjm"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="url(#hpjfade)"/></mask>`;
+      return `<g class="hproj" data-z="3" pointer-events="none"><g mask="url(#hpjm)"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#0b0a24" class="hpj-dim"/>${neb}${stars}</g>${beam}<circle class="hpj-glow" cx="${n(lx)}" cy="${n(ly)}" r="16" fill="#cfe9ff"/></g>`;
+    })();
     const dark = AREAS.map((a) => `<rect class="hrdark" data-z="${a.z}" x="${a.x0}" y="${a.y0 + OT}" width="${a.x1 - a.x0}" height="${OB - OT}" fill="#1a1442" pointer-events="none"/>`).join('');
     // cut through: the roof's base, the floor between, the outside walls and the walls between rooms
     const cutH = (y, h) => `<rect x="${MX - 24}" y="${y}" width="${HW + 48}" height="${h}" fill="#7a5a3e" stroke="${INK}" stroke-width="3"/>`;
@@ -6044,7 +6112,7 @@
     const rooms = AREAS.filter((a) => a.col !== 'F').map(roomBox).join('');
     // (v2.15.4: only the inside is shown, wall to wall, ceiling to floor: HOUSE.IN; no roof, sky or lawn)
     const IN = HOUSE.IN;
-    return `<svg class="lhq-art hsvg" viewBox="${IN.x} ${IN.y} ${IN.w} ${IN.h}" width="${IN.w}" height="${IN.h}" xmlns="http://www.w3.org/2000/svg" font-family="'Baloo 2',sans-serif"><defs>${defs}${clips}</defs>${foyer}${fwall(Yg, 0)}${fwall(Yu, 1)}${walk}${loft}${stairs}${rail(-1)}${rail(1)}${rooms}${plants}${dark}${cuts}${upRail(-1)}${upRail(1)}${duaMark('stairsup', n(st[0].xl - 36), n(gF - 276))}${duaMark('stairsdown', n(ol - 56), Yu + OB - 272)}${base}</svg>`;
+    return `<svg class="lhq-art hsvg" viewBox="${IN.x} ${IN.y} ${IN.w} ${IN.h}" width="${IN.w}" height="${IN.h}" xmlns="http://www.w3.org/2000/svg" font-family="'Baloo 2',sans-serif"><defs>${defs}${clips}</defs>${foyer}${fwall(Yg, 0)}${fwall(Yu, 1)}${walk}${loft}${stairs}${rail(-1)}${rail(1)}${rooms}${plants}${dark}${proj}${cuts}${upRail(-1)}${upRail(1)}${duaMark('stairsup', n(st[0].xl - 36), n(gF - 276))}${duaMark('stairsdown', n(ol - 56), Yu + OB - 272)}${base}</svg>`;
     }
   }
   // (v2.14.9) the quilt over the explorer asleep in bed: drawn over them (the house's own quilt is under them), puffed
@@ -6123,8 +6191,13 @@
     // (My Tree's far hills, no sky of their own: the map's sky behind, its ground from their foot down, map.js)
     // (v2.15.4) above them My Tree's own sky (the sun or the moon and stars, clouds drifting, birds), up to the map's top
     const skyTop = T - 1400,
-      sky = `<svg x="0" y="${skyTop}" width="${W}" height="${yt + 12 - skyTop}" viewBox="-200 -260 800 ${606 + 260 - 140}" preserveAspectRatio="xMidYMax slice"><g class="tsvg">${L.sky}</g></svg>`;
-    const hills = sky + `<svg x="${ynum(cx - W * 0.75)}" y="${yt - 300}" width="${ynum(W * 1.5)}" height="330" viewBox="-200 230 800 400" preserveAspectRatio="xMidYMax slice">${L.hills}</svg>`;
+      sky = `<svg x="0" y="${skyTop}" width="${W}" height="${yt + 12 - skyTop}" viewBox="-200 -260 800 ${606 + 260 - 140}" preserveAspectRatio="xMidYMax slice" style="overflow:hidden"><g class="tsvg">${L.sky}</g></svg>`; // (v2.16.7: clipped: on a wide screen its sky, scaled up, ran far below the frame as a pale band over the grass and the front garden)
+    // (v2.16.7) the hills at the phone's size (their 400 high in 330), side by side across a wide screen, every other one
+    // mirrored so their edges meet; one, scaled to the width, showed only its pale foot, a thick band over the grass
+    const HK = 330 / 400,
+      HW = 800 * HK,
+      HN = Math.ceil(W / 2 / HW) + 1;
+    const hills = sky + [...Array(HN * 2 + 1).keys()].map((j) => { const i = j - HN; return `<svg x="${ynum(cx - HW / 2 + i * HW)}" y="${yt - 300}" width="${ynum(HW)}" height="330" viewBox="-200 230 800 400" preserveAspectRatio="xMidYMax meet" style="overflow:hidden">${i % 2 ? `<g transform="translate(400 0) scale(-1 1)">${L.hills}</g>` : L.hills}</svg>`; }).join('');
     // (v2.15.5) no fences: grass all the way across, from the hills' foot (their colour there, by night a dark blue)
     // down into the map's own ground (fading into it behind the house)
     const gtop = night ? '#2f4268' : '#8fd07c',
@@ -6207,7 +6280,7 @@
       ST = GY - 200,
       SB = GY + 10,
       inside = night ? 'rgb(255,222,170)' : '#f5d1c1';
-    house += `<g class="ydoor" data-act="yin" role="button" aria-label="Into the house"><rect x="${SX0 - 12}" y="${ST - 12}" width="${SW + 24}" height="${SB - ST + 12}" rx="4" fill="#fffaf0" stroke="${INK}" stroke-width="3"/>${R2.din ? `<svg x="${SX0}" y="${ST}" width="${SW}" height="${SB - ST}" viewBox="${R2.din.vb}" preserveAspectRatio="xMidYMax slice">${R2.din.svg}</svg>` : `<rect x="${SX0}" y="${ST}" width="${SW}" height="${SB - ST}" fill="${inside}"/>`}${[0, 1].map((k) => { const px = SX0 + k * (SW / 2 - 4); return `<rect x="${px}" y="${ST}" width="${SW / 2 + 4}" height="${SB - ST - 6}" fill="#e8f6ff" fill-opacity=".18" stroke="${INK}" stroke-width="12"/><rect x="${px}" y="${ST}" width="${SW / 2 + 4}" height="${SB - ST - 6}" fill="none" stroke="#c9d2e3" stroke-width="7"/><path d="M${px + 10} ${ST + 110} L${px + 62} ${ST + 10} H${px + 76} L${px + 10} ${ST + 140}Z" fill="#fff" opacity="${night ? 0.1 : 0.35}"/>`; }).join('')}<g class="yblind" data-act="yblind" role="button" aria-label="The blind"><g class="vbsl">${[...Array(11).keys()].map((k) => `<rect class="vbs" x="${SX0 + 2}" y="${ST + 14 + k * 15}" width="${SW - 4}" height="12" rx="2" fill="#f4ead8" stroke="${INK}" stroke-width="1.2"/>`).join('')}</g><rect x="${SX0 - 6}" y="${ST - 14}" width="${SW + 12}" height="40" fill="transparent"/><rect x="${SX0}" y="${ST + 2}" width="${SW}" height="12" rx="3" fill="#e8dcc0" stroke="${INK}" stroke-width="1.6"/></g><rect x="${SX0 + SW / 2 + 12}" y="${ST + 80}" width="7" height="46" rx="3" fill="#c9d2e3" stroke="${INK}" stroke-width="1.8"/><rect x="${SX0 - 4}" y="${SB - 8}" width="${SW + 8}" height="9" rx="3" fill="#9aa6b8" stroke="${INK}" stroke-width="1.8"/></g><rect x="${SX0 - 30}" y="${SB}" width="${SW + 60}" height="18" rx="5" fill="#d8c8a8" stroke="${INK}" stroke-width="2.6"/><rect x="${SX0 - 16}" y="${SB + 18}" width="${SW + 32}" height="14" rx="4" fill="#c9b79a" stroke="${INK}" stroke-width="2.4"/>`;
+    house += `<g class="ydoor" data-act="yin" role="button" aria-label="Into the house"><rect x="${SX0 - 12}" y="${ST - 12}" width="${SW + 24}" height="${SB - ST + 12}" rx="4" fill="#fffaf0" stroke="${INK}" stroke-width="3"/>${R2.din ? `<svg x="${SX0}" y="${ST}" width="${SW}" height="${SB - ST}" viewBox="${R2.din.vb}" preserveAspectRatio="xMidYMax slice">${R2.din.svg}</svg>` : `<rect x="${SX0}" y="${ST}" width="${SW}" height="${SB - ST}" fill="${inside}"/>`}${[0, 1].map((k) => { const px = SX0 + k * (SW / 2 - 4); return `<rect x="${px}" y="${ST}" width="${SW / 2 + 4}" height="${SB - ST - 6}" fill="#e8f6ff" fill-opacity=".18" stroke="${INK}" stroke-width="12"/><rect x="${px}" y="${ST}" width="${SW / 2 + 4}" height="${SB - ST - 6}" fill="none" stroke="#c9d2e3" stroke-width="7"/><path d="M${px + 10} ${ST + 110} L${px + 62} ${ST + 10} H${px + 76} L${px + 10} ${ST + 140}Z" fill="#fff" opacity="${night ? 0.1 : 0.35}"/>`; }).join('')}<g class="yblind" data-act="yblind" role="button" aria-label="The blind"><g class="vbsl">${[...Array(Math.floor((SW - 4) / 15)).keys()].map((k) => `<rect class="vbs" x="${SX0 + 2 + k * 15}" y="${ST + 14}" width="12" height="${SB - ST - 24}" rx="2" fill="#f4ead8" stroke="${INK}" stroke-width="1.2"/>`).join('')}</g><rect x="${SX0 - 6}" y="${ST - 14}" width="${SW + 12}" height="40" fill="transparent"/><rect x="${SX0}" y="${ST + 2}" width="${SW}" height="12" rx="3" fill="#e8dcc0" stroke="${INK}" stroke-width="1.6"/></g><rect x="${SX0 + SW / 2 + 12}" y="${ST + 80}" width="7" height="46" rx="3" fill="#c9d2e3" stroke="${INK}" stroke-width="1.8"/><rect x="${SX0 - 4}" y="${SB - 8}" width="${SW + 8}" height="9" rx="3" fill="#9aa6b8" stroke="${INK}" stroke-width="1.8"/></g><rect x="${SX0 - 30}" y="${SB}" width="${SW + 60}" height="18" rx="5" fill="#d8c8a8" stroke="${INK}" stroke-width="2.6"/><rect x="${SX0 - 16}" y="${SB + 18}" width="${SW + 32}" height="14" rx="4" fill="#c9b79a" stroke="${INK}" stroke-width="2.4"/>`;
     house += `<path d="M${SX0 - 40} ${ST - 20} v-12" stroke="${INK}" stroke-width="3"/><rect x="${SX0 - 52}" y="${ST - 20}" width="24" height="34" rx="5" fill="${night ? 'rgb(255,227,138)' : '#fff3c4'}" stroke="${INK}" stroke-width="2.6"/><path d="M${SX0 - 56} ${ST - 20} h32 l-4 -8 h-24z" fill="#3a3a48"/>${night ? `<circle cx="${SX0 - 40}" cy="${ST - 2}" r="40" fill="rgb(255,227,138)" opacity=".3"/>` : ''}`;
     // ivy up the wall
     house += `<path d="M${HX1 - 4} ${GY - 12} Q${HX1 - 12} ${GY - 180} ${HX1 - 2} ${GY - 330} Q${HX1 - 12} ${GY - 400} ${HX1 - 4} ${WT + 20}" fill="none" stroke="#3f9a44" stroke-width="3.4"/>${[...Array(12).keys()].map((k) => `<path d="M${HX1 - 8 + (k % 2) * 8} ${GY - 20 - k * 38} q${k % 2 ? 10 : -10} -6 ${k % 2 ? 14 : -14} 4 q${k % 2 ? -8 : 8} 6 ${k % 2 ? -14 : 14} -4z" fill="#5fbf4a" stroke="${INK}" stroke-width="1.4"/>`).join('')}`;
@@ -6291,7 +6364,7 @@
       ${veg}${sh(64, top - 76, 30)}${pr('garden-bench', 22, top - 134, 84, 70)}
       ${pr('garden-lamp', 128, top - 140, 40, 70)}${pr('garden-lamp', 222, top - 140, 40, 70)}${pr('garden-lamp', 128, top - 270, 40, 70)}${pr('garden-lamp', 222, top - 270, 40, 70)}
       ${pr('garden-birdhouse', 104, top - 330, 40, 50)}${pr('garden-fountain', 266, top - 300, 60, 60)}
-      ${picket(0, px(140), fenceY)}${picket(px(250), width, fenceY)}${gate}
+      ${picket(-Math.round(width * 0.4), px(140), fenceY)}${picket(px(250), Math.round(width * 1.4), fenceY)}${gate}
     </svg>`;
   }
 
