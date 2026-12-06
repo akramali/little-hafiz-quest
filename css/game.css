@@ -14824,7 +14824,7 @@ body.v-house #bg {
   box-shadow: 0 10px 16px rgba(0, 0, 0, 0.3);
 }
 /* opening the scrapbook from the desk (v2.16.0): the house's and the Garden's trip, lighter and quicker */
-.hsvg [data-h='scrap'].sbpop {
+.hsvg .hx.sbpop {
   transform: scale(1.35);
   transform-box: fill-box;
   transform-origin: 50% 100%;
@@ -14857,6 +14857,11 @@ body.v-house #bg {
   animation-duration: 0.6s;
   animation-delay: calc(var(--j) * 0.03s);
 }
+.jbtn.sbpop {
+  transform: scale(1.2);
+  transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.jscr.opening .jbook,
 .sbscr.opening .sb-book {
   animation: sbIn 0.5s cubic-bezier(0.25, 1.25, 0.5, 1) both;
 }

@@ -189,6 +189,21 @@
   L.scrap.reset();
   w.localStorage.setItem('lhq_scrap_' + P().id, '[]');
   ok('every page taken out: the easel’s own drawing is page 1 again', L.scrap.pages().length === 1 && /^data:image\/svg/.test(L.scrap.pages()[0].img));
+  // 5. the journal opens the same way, from the desk and from the map's button
+  L.go('house', { x: Math.round(w.LHQ_ART.HOUSE.at(2, 1640 + 420, 0)[0]), fl: 0, face: -1 });
+  await wait(1200);
+  await click(d.querySelector('.hsvg [data-h=journal]'), 50);
+  ok('the journal on the desk: the same glow opens it', await until(() => d.querySelector('.sbtrip'), 5000));
+  ok('…and it settles in', await until(() => L.st().view === 'journal' && d.querySelector('.jscr.opening'), 2000));
+  await wait(1000);
+  L.garden(false);
+  L.go('map');
+  await wait(1500);
+  await click(d.querySelector('.jbtn'), 50);
+  ok('the journal button on the map: the same', !!d.querySelector('.sbtrip') && d.querySelector('.jbtn').classList.contains('sbpop'));
+  ok('…opened', await until(() => L.st().view === 'journal' && d.querySelector('.jscr.opening'), 2000));
+  await wait(1000);
+  ok('…the glow gone', !d.querySelector('.sbtrip') && !d.querySelector('.jscr.opening'));
   ok('no errors', !errs.length, errs.join(' | '));
   done();
 })();

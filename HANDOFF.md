@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.0 (2026-12-05) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.1 (2026-12-05) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -345,8 +345,10 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   `v2149`, `v21412` use `at(stripX)` to place the explorer).
 - **My Scrapbook (v2.16.0):** a ring-bound book on the study's desk (`data-h=scrap`, drawn after the journal; the pencil
   cup moved left of the journal to make room) opens `V.scrap` (back: the house, or the easel when opened from it) with a
-  trip like the house's and the Garden's, lighter and quicker (`scrapTrip`: the book pops up, a warm paper glow
-  `.sbtrip` spreads from it with six sparkles, 0.62 s; the book and the drawer settle in, `.sbscr.opening`, once). Empty
+  trip like the house's and the Garden's, lighter and quicker (`bookTrip`: what was tapped pops up, `.sbpop`, a warm
+  paper glow `.sbtrip` spreads from it with six sparkles, 0.62 s; the book and the drawer settle in, `.opening` on the
+  screen, once). **v2.16.1:** the journal opens the same way (`journalTrip`), from the desk and from the map's journal
+  button (its sparkles a 🔎 and a leaf; `.jscr.opening .jbook`). Empty
   (or every page taken out), its page 1 is the easel's own drawing (`ART.easelDraw()`, the loft easel's `easelDef`, as an
   SVG page that takes stickers like any other and counts as one of the ten). Its
   pages are drawings saved from the easel: **📒 Save** in the easel's bar (`ezToBook`: a JPEG of the canvas; a blank page

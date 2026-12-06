@@ -52,7 +52,7 @@
     prof.found = [...w.__lhq.journal].filter((k) => /forest/.test(k)).slice(0, 7).concat([...w.__lhq.journal].slice(0, 6)); // (some of World 2's, where the journal opens)
     prof.riddle = ['', 0, 0, 0, 0];
     L.go('map'); await wait(1200);
-    d.querySelector('[data-act=journal]').click(); await wait(800);
+    d.querySelector('[data-act=journal]').click(); await wait(1400); // (v2.16.1: it opens with a short glow)
     if (shot === 'riddle') { d.querySelector('[data-act=riddlego]').click(); await wait(1200); }
   } else if (shot === 'elderend') {
     // (v2.10.0) the end of the Teacher's test, all right: his words, the campfire rising, the gift to open

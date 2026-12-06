@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.16.0';
+  const VERSION = '2.16.1';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -5854,8 +5854,7 @@
         break;
       }
       case 'journal':
-        sfx.tap();
-        go('journal', { w: Math.max(0, worldOf(S[P().at] || S[0])) });
+        journalTrip(b, { w: Math.max(0, worldOf(S[P().at] || S[0])) }); // (v2.16.0: opened like the scrapbook)
         break;
       case 'jpage':
         turnPage(+b.dataset.w, +b.dataset.w > st.w ? 1 : -1);
@@ -9058,7 +9057,7 @@
       if (k === 'stick' || k === 'bag') return houseWear(b.dataset.id);
       if (k === 'bed') return houseDua(houseAsleep() ? 'wake' : 'sleep', b);
       if (HOUSE_DUA_AT[k]) return houseDua(HOUSE_DUA_AT[k], b);
-      if (k === 'journal') return go('journal', { w: inGarden ? GARDEN_W : Math.max(0, worldOf(S[P().at] || S[0])), ret: ret() });
+      if (k === 'journal') return journalTrip(b, { w: inGarden ? GARDEN_W : Math.max(0, worldOf(S[P().at] || S[0])), ret: ret() }); // (v2.16.0)
       if (k === 'mushaf') return go('mushaf', { i: Math.max(0, Math.min(S.length - 1, P().at || 0)), p: 0, sel: null, ret: ret() });
       if (k === 'tree') return openTree(ret());
       if (k === 'easel') return go('easel', { ret: ret() });
@@ -9331,7 +9330,7 @@
       k = Math.max(0, Math.min(pages.length - 1, st.p | 0)),
       pg = pages[k];
     const tools = pg ? '<button class="icon-btn" data-act="sbclear" aria-label="Take the stickers off this page">🧽</button><button class="icon-btn" data-act="sbdel" aria-label="Take this page out">🗑️</button>' : '';
-    return `<div class="screen sbscr${pg ? ' hasdr' : ''}${st.opening ? ' opening' : ''}">${bar('📒 My Scrapbook', `Page ${k + 1} of ${pages.length}`, 'ret', tools)}
+    return `<div class="screen sbscr${pg ? ' hasdr' : ''}">${bar('📒 My Scrapbook', `Page ${k + 1} of ${pages.length}`, 'ret', tools)}
     <div class="sb-stage"><div class="sb-book"><div class="sb-pg${pg ? '' : ' empty'}" data-k="${k}">${pg ? `<img src="${pg.img}" alt="Drawing ${k + 1}" draggable="false"><div class="sb-sts">${pg.st.map(sbSticker).join('')}</div>` : ''}</div><div class="sb-rings" aria-hidden="true">${'<i></i>'.repeat(9)}</div></div></div>
     ${pages.length > 1 ? `<div class="sb-nav"><button class="sb-arr" data-act="sbpage" data-d="-1" aria-label="The page before"${k ? '' : ' disabled'}>‹</button><span class="sb-dots">${pages.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</span><button class="sb-arr" data-act="sbpage" data-d="1" aria-label="The next page"${k < pages.length - 1 ? '' : ' disabled'}>›</button></div>` : ''}
     ${pg ? `<div class="sb-dr${sbOpen ? ' open' : ''}"><button class="sb-hd" data-act="sbdrawer" aria-expanded="${sbOpen}"><i class="sb-grip"></i><b><span class="sb-ar" aria-hidden="true"></span> My stickers</b><small>${sbMine().length}</small></button><div class="sb-list">${sbList(sbOpen)}</div></div>` : ''}
@@ -9346,16 +9345,16 @@
     pg.style.height = Math.floor(780 * k) + 'px';
   }
   addEventListener('resize', () => st.view === 'scrap' && scrapFit());
-  // (v2.16.0) opening it from the desk: like going into the house or the Garden, lighter and quicker: the book pops up, a
-  // warm paper glow spreads from it with a few sparkles, and the scrapbook settles in (.sbscr.opening)
-  function scrapTrip(el, ret) {
-    sbSel = -1;
-    sbOpen = false;
+  // (v2.16.0) opening a book (the scrapbook; the journal, from the desk or the map's button): like going into the house
+  // or the Garden, lighter and quicker: what was tapped pops up, a warm paper glow spreads from it with a few sparkles,
+  // and the book settles in (.opening on its screen, once)
+  function bookTrip(el, open, sel, sparks) {
     const swap = () => {
-      go('scrap', { p: 0, ret, opening: true });
-      st.opening = false; // (only this once: turning a page doesn't play it again)
-      const sc = $app.querySelector('.sbscr');
-      if (sc) setTimeout(() => sc.classList.remove('opening'), 700);
+      open();
+      const sc = $app.querySelector(sel);
+      if (!sc || reduceMotion) return;
+      sc.classList.add('opening');
+      setTimeout(() => sc.classList.remove('opening'), 700);
     };
     if (reduceMotion || !el || document.body.classList.contains('busy')) return swap();
     sfx.whoosh();
@@ -9366,15 +9365,22 @@
     ov.className = 'gtrip sbtrip in';
     ov.style.setProperty('--gx', r.left + r.width / 2 + 'px');
     ov.style.setProperty('--gy', r.top + r.height / 2 + 'px');
-    ov.innerHTML = '<i class="gt-glow"></i>' + ['⭐', '💛', '✨', '🌸', '⭐', '✨'].map((c, j) => `<b style="--j:${j};--dx:${Math.round(Math.cos(j * 1.05) * 130)}px;--dy:${Math.round(Math.sin(j * 1.05) * 130)}px">${c}</b>`).join('');
+    ov.innerHTML = '<i class="gt-glow"></i>' + (sparks || ['⭐', '💛', '✨', '🌸', '⭐', '✨']).map((c, j) => `<b style="--j:${j};--dx:${Math.round(Math.cos(j * 1.05) * 130)}px;--dy:${Math.round(Math.sin(j * 1.05) * 130)}px">${c}</b>`).join('');
     document.body.appendChild(ov);
     setTimeout(() => {
       document.body.classList.remove('busy');
+      el.classList.remove('sbpop');
       swap();
       requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('done')));
       setTimeout(() => ov.remove(), 800);
     }, 620);
   }
+  function scrapTrip(el, ret) {
+    sbSel = -1;
+    sbOpen = false;
+    bookTrip(el, () => go('scrap', { p: 0, ret }), '.sbscr');
+  }
+  const journalTrip = (el, params) => bookTrip(el, () => go('journal', params), '.jscr', ['🔎', '⭐', '✨', '🍃', '⭐', '✨']);
   // the stickers on the page drawn again (one picked, put on, moved, taken off)
   function sbPaint() {
     const pg = $app.querySelector('.sb-pg'),
