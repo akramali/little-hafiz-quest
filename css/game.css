@@ -15129,3 +15129,44 @@ body.v-house #bg {
 .hs-proj.m0 .pjbeam {
   opacity: 0;
 }
+
+/* ---- v2.16.14 (2026-12-06): bedtime on a tablet or a computer: the whole screen wide (it was a phone's column), the
+   scene as tall as the stage (the Teacher, the explorer and the fire as big as on a phone), the night's land going on
+   to both edges (art: copies either side); the bar and the words in a column in the middle ---- */
+@media (min-width: 600px) {
+  .btscr {
+    max-width: none;
+  }
+  .btscr > .bar,
+  .btscr .btpanel {
+    width: 100%;
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+  }
+  .btscr .btstage {
+    flex: 1 1 auto;
+    max-height: none;
+    min-height: 0;
+    margin-left: calc(-1 * var(--gutl));
+    margin-right: calc(-1 * var(--gutr));
+    border-radius: 0;
+    container-type: size;
+  }
+  .btscr .btstage .btscene {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    height: 100%;
+    width: auto;
+    aspect-ratio: 400 / 440;
+    transform: translateX(-50%);
+    overflow: visible;
+  }
+  .btscr .btsay {
+    right: calc(50% - 41.8cqh);
+    bottom: calc(48cqh + 10px);
+    max-width: 49cqh;
+  }
+}

@@ -4218,21 +4218,7 @@
         yb = 252 + Math.round(6 * Math.sin(x / 40));
       far += k % 2 ? F('M' + (x - h * 0.4) + ' ' + yb + 'L' + x + ' ' + (yb - h * 1.3) + 'L' + (x + h * 0.4) + ' ' + yb + 'Z', '#13283a') : F(cloudD(x, yb, h * 1.1, h, 3), '#152c3c');
     }
-    const g =
-      '<defs><linearGradient id="' + sky + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0e2e"/><stop offset=".6" stop-color="#20245f"/><stop offset="1" stop-color="#3d3574"/></linearGradient>' +
-      '<radialGradient id="' + fire + '" cx="200" cy="392" r="250" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb05a" stop-opacity=".55"/><stop offset=".35" stop-color="#ff9a4a" stop-opacity=".22"/><stop offset="1" stop-color="#ff9a4a" stop-opacity="0"/></radialGradient>' +
-      '<radialGradient id="' + moon + '"><stop offset="0" stop-color="#fff3b0" stop-opacity=".35"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>' +
-      '<radialGradient id="' + vig + '" cx="200" cy="300" r="300" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#05061a" stop-opacity="0"/><stop offset="1" stop-color="#05061a" stop-opacity=".55"/></radialGradient></defs>' +
-      '<rect width="400" height="440" fill="url(#' + sky + ')" stroke="none"/>' +
-      F('M-10 170Q140 120 300 150Q360 160 420 140L420 176Q360 190 300 182Q140 156 -10 206Z', '#8f8ad6', 0.07) + // (the sky's soft band)
-      stars.map(([x, y, r], j) => '<circle class="bt-star" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff6d8" stroke="none" style="animation-delay:-' + (j * 0.7) % 5 + 's"/>').join('') +
-      // the moon, its glow breathing slowly
-      '<circle class="bt-moonglow" cx="322" cy="78" r="58" fill="url(#' + moon + ')" stroke="none"/>' + S(crescent(322, 78, 22, 22, -9, 5), '#ffe9a8', null, null, sw(1.6)) +
-      // clouds drifting slowly
-      G(F(cloudD(110, 92, 120, 30, 5), '#323a7c', 0.85) + F(cloudD(104, 86, 70, 16, 3), '#3d4689', 0.8), cls('bt-cloud')) +
-      G(F(cloudD(280, 150, 110, 24, 4), '#2c3372', 0.8), ' class="bt-cloud bt-cloud2"') +
-      // a few birds flying home, now and then
-      G(L('M0 0q5 -5 10 0q5 -5 10 0M26 -10q4 -4 8 0q4 -4 8 0M18 12q4 -4 8 0q4 -4 8 0', '#1a1d45', 1.8), ' class="bt-birds"') +
+    const land =
       // far mountains, the hills with their little trees
       F('M0 236L42 206L78 224L122 192L168 226L214 200L262 228L302 204L348 224L400 202V270H0Z', '#1d2352') + F('M122 192L134 202L128 206L142 212L122 204Z', '#2b3270', 0.8) + F('M302 204L312 212L306 216L320 220L300 212Z', '#2b3270', 0.8) +
       F('M0 250Q60 234 120 244Q190 230 250 246Q320 232 400 248V280H0Z', '#172a44') + far +
@@ -4244,9 +4230,28 @@
       // night flowers, pebbles, grass
       [[30, 336, '#c8b6ff'], [64, 350, '#f3d6ff'], [150, 322, '#c8b6ff'], [252, 324, '#f3d6ff'], [338, 340, '#c8b6ff'], [372, 352, '#f3d6ff'], [96, 372, '#e8dcff'], [306, 376, '#e8dcff']].map(([x, y, c]) => flower(x, y, c)).join('') +
       [[52, 384], [348, 390], [178, 336], [226, 340]].map(([x, y]) => EF(x, y, 4, 2.4, '#4a5566', 0.9)).join('') +
-      [[46, 352], [120, 330], [292, 334], [356, 356], [190, 318], [236, 322], [16, 380], [384, 384], [140, 360], [262, 362]].map(([x, y]) => tuft(x, y, '#4f7a4a')).join('') +
+      [[46, 352], [120, 330], [292, 334], [356, 356], [190, 318], [236, 322], [16, 380], [384, 384], [140, 360], [262, 362]].map(([x, y]) => tuft(x, y, '#4f7a4a')).join('');
+    const g =
+      '<defs><linearGradient id="' + sky + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0e2e"/><stop offset=".6" stop-color="#20245f"/><stop offset="1" stop-color="#3d3574"/></linearGradient>' +
+      '<radialGradient id="' + fire + '" cx="200" cy="392" r="250" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb05a" stop-opacity=".55"/><stop offset=".35" stop-color="#ff9a4a" stop-opacity=".22"/><stop offset="1" stop-color="#ff9a4a" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="' + moon + '"><stop offset="0" stop-color="#fff3b0" stop-opacity=".35"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="' + vig + '" cx="200" cy="300" r="300" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#05061a" stop-opacity="0"/><stop offset="1" stop-color="#05061a" stop-opacity=".55"/></radialGradient></defs>' +
+      '<rect x="-2000" width="4400" height="440" fill="url(#' + sky + ')" stroke="none"/>' +
+      F('M-10 170Q140 120 300 150Q360 160 420 140L420 176Q360 190 300 182Q140 156 -10 206Z', '#8f8ad6', 0.07) + // (the sky's soft band)
+      stars.map(([x, y, r], j) => '<circle class="bt-star" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff6d8" stroke="none" style="animation-delay:-' + (j * 0.7) % 5 + 's"/>').join('') +
+      // the moon, its glow breathing slowly
+      '<circle class="bt-moonglow" cx="322" cy="78" r="58" fill="url(#' + moon + ')" stroke="none"/>' + S(crescent(322, 78, 22, 22, -9, 5), '#ffe9a8', null, null, sw(1.6)) +
+      // clouds drifting slowly
+      G(F(cloudD(110, 92, 120, 30, 5), '#323a7c', 0.85) + F(cloudD(104, 86, 70, 16, 3), '#3d4689', 0.8), cls('bt-cloud')) +
+      G(F(cloudD(280, 150, 110, 24, 4), '#2c3372', 0.8), ' class="bt-cloud bt-cloud2"') +
+      // a few birds flying home, now and then
+      G(L('M0 0q5 -5 10 0q5 -5 10 0M26 -10q4 -4 8 0q4 -4 8 0M18 12q4 -4 8 0q4 -4 8 0', '#1a1d45', 1.8), ' class="bt-birds"') +
+      land +
+      // (v2.16.14) on a wide screen the land goes on both sides: copies of it, every other one mirrored (edges meet), with
+      // still stars over them
+      [-2, -1, 1, 2].map((k) => G(stars.map(([x, y, r]) => CF(x, y, r, '#fff6d8', 0.8)).join('') + land, ' transform="translate(' + (k % 2 ? 400 * (k + 1) : 400 * k) + ' 0)' + (k % 2 ? ' scale(-1 1)' : '') + '"')).join('') +
       // the fire's warm light over the trees, bushes and grass; the edges darker, all one night
-      '<rect class="bt-glow" width="400" height="440" fill="url(#' + fire + ')" stroke="none"/>' + '<rect width="400" height="440" fill="url(#' + vig + ')" stroke="none"/>' +
+      '<rect class="bt-glow" x="-2000" width="4400" height="440" fill="url(#' + fire + ')" stroke="none"/>' + '<rect x="-2000" width="4400" height="440" fill="url(#' + vig + ')" stroke="none"/>' +
       // the explorer's mat, the Teacher's rug
       S('M8 426Q6 416 26 414L128 414Q148 416 146 426Q146 438 128 438L26 438Q8 438 8 426Z', '#8a5fb0', null, null, sw(1.8)) + L('M20 420L134 420M20 432L134 432', '#c3a6e0', 1.6) +
       S(rr(250, 410, 146, 26, 8), '#9a2f3e', null, null, sw(1.8)) + P(rr(256, 414, 134, 18, 5), 'none', ' stroke="#ffcf3f" stroke-width="1.6"') +
@@ -5973,10 +5978,12 @@
         wn = WALL[z] ? WALL[z][1] : '#e8d8b8';
       return P([a0, b0, b1, a1], wp, ' stroke="none"') + (z === 4 ? '' : P([Qd(0, 0.62), Qd(1, 0.62), b1, a1], wn, ' stroke="none"') + `<path d="M${Qd(0, 0.62).map(n).join(' ')} L${Qd(1, 0.62).map(n).join(' ')}" stroke="#fffaf0" stroke-width="6"/>`) + P([a0, b0, b1, a1], '#3a2463', ' stroke="none" opacity=".14"');
     };
-    const door3 = (a0, b0, b1, a1, side, peek) => {
+    const door3 = (a0, b0, b1, a1, side, peek, noLeaf) => {
       const sw = -side * 52,
         Q = (u, v) => [lp(b0[0], b0[0] + sw, u), lp(lp(b0[1], b0[1] - 16, u), lp(b1[1], b1[1] + 14, u), v)];
-      return (peek === null ? '' : peekV(a0, b0, b1, a1, peek)) + P([b0, b1, [b1[0] - side * 10, b1[1] - 6], [b0[0] - side * 10, b0[1] + 6]], '#4a3a40', ' stroke-width="1.6"') + casing(a0, b0, b1, a1) + `<path d="M${n(a1[0] + side * 3)} ${n(a1[1])} V${n(a0[1] + 5)} L${n(b0[0] - side * 2)} ${n(b0[1] + 4)}" fill="none" stroke="#e6d8bf" stroke-width="2.4"/>` + P([Q(0, 0), Q(1, 0), Q(1, 1), Q(0, 1)], '#b07a45') + `<path d="M${Q(0.5, 0.05).map(n).join(' ')} L${Q(0.5, 0.95).map(n).join(' ')}" stroke="#a06a3a" stroke-width="1.4" opacity=".7"/>` + dpanels(Q, 0.2, 0.8) + dknob(Q(0.86, 0.46)) + [0.12, 0.86].map((v) => hinge(Q(0.02, v))).join('');
+      const frame = (peek === null ? '' : peekV(a0, b0, b1, a1, peek)) + P([b0, b1, [b1[0] - side * 10, b1[1] - 6], [b0[0] - side * 10, b0[1] + 6]], '#4a3a40', ' stroke-width="1.6"') + casing(a0, b0, b1, a1) + `<path d="M${n(a1[0] + side * 3)} ${n(a1[1])} V${n(a0[1] + 5)} L${n(b0[0] - side * 2)} ${n(b0[1] + 4)}" fill="none" stroke="#e6d8bf" stroke-width="2.4"/>`;
+      if (noLeaf) return frame; // (v2.16.14)
+      return frame + P([Q(0, 0), Q(1, 0), Q(1, 1), Q(0, 1)], '#b07a45') + `<path d="M${Q(0.5, 0.05).map(n).join(' ')} L${Q(0.5, 0.95).map(n).join(' ')}" stroke="#a06a3a" stroke-width="1.4" opacity=".7"/>` + dpanels(Q, 0.2, 0.8) + dknob(Q(0.86, 0.46)) + [0.12, 0.86].map((v) => hinge(Q(0.02, v))).join('');
     };
     // (v2.16.7) data-cx, data-cy: the doorway's foot, where the explorer goes through
     const hdoor = (x, fl, a0, b0, b1, a1, side, peek) => `<g class="hdoor" data-door="${n(x)}" data-fl="${fl}" data-cx="${n((a1[0] + b1[0]) / 2)}" data-cy="${n((a1[1] + b1[1]) / 2)}" pointer-events="none"><g class="hd-shut">${doorShut(a0, b0, b1, a1)}</g><g class="hd-open">${door3(a0, b0, b1, a1, side, peek)}</g></g>`;
@@ -6008,7 +6015,7 @@
         const dq = [pt(0.2, 0.36), pt(0.85, 0.36), pt(0.85, 1), pt(0.2, 1)],
           wq = [[fx, y0 + OT], [bxs, by], [bxs, fl], [fx, bb]],
           rails = r.slice(railsAt, r.indexOf('<g class="hdoor"', railsAt));
-        TOPW.push(`<g class="hwtop" data-door="${n(fx)}" data-fl="${a.fl}" data-z="${a.z}"><path d="M${wq.map((q) => q.map(n).join(' ')).join(' L')}Z M${[dq[0], dq[3], dq[2], dq[1]].map((q) => q.map(n).join(' ')).join(' L')}Z" fill="${WALL[a.z][1]}" fill-rule="evenodd" stroke="${INK}" stroke-width="3"/><g clip-path="url(#hwc${a.z})">${rails}</g><clipPath id="hwc${a.z}"><path d="M${wq.map((q) => q.map(n).join(' ')).join(' L')}Z M${[dq[0], dq[3], dq[2], dq[1]].map((q) => q.map(n).join(' ')).join(' L')}Z" clip-rule="evenodd"/></clipPath>${door3(...dq, side, null)}</g>`);
+        TOPW.push(`<g class="hwtop" data-door="${n(fx)}" data-fl="${a.fl}" data-z="${a.z}"><path d="M${wq.map((q) => q.map(n).join(' ')).join(' L')}Z M${[dq[0], dq[3], dq[2], dq[1]].map((q) => q.map(n).join(' ')).join(' L')}Z" fill="${WALL[a.z][1]}" fill-rule="evenodd" stroke="${INK}" stroke-width="3"/><g clip-path="url(#hwc${a.z})">${rails}</g><clipPath id="hwc${a.z}"><path d="M${wq.map((q) => q.map(n).join(' ')).join(' L')}Z M${[dq[0], dq[3], dq[2], dq[1]].map((q) => q.map(n).join(' ')).join(' L')}Z" clip-rule="evenodd"/></clipPath>${door3(...dq, side, null, true)}</g>`);
         if (a.z === 1) { const m = pt(0.525, 0.25); r += duaMark('bathdoor', n(m[0]), n(m[1])); } // (the bathroom's door: its duʿā)
       } else {
         const a0 = pt(0.25, 0.25), a1 = pt(0.25, 0.6), b0 = pt(0.75, 0.25), b1 = pt(0.75, 0.6);
@@ -6060,7 +6067,7 @@
           const wall = P([[xf, y0 + OT], [xb, by], [xb, bb], [xf, y0 + OB]], '#f3dfbd'),
             dp = [pt(0.05, 0.36), pt(0.95, 0.36), pt(0.95, 1), pt(0.05, 1)];
           const wq = [[xf, y0 + OT], [xb, by], [xb, bb], [xf, y0 + OB]];
-          TOPW.push(`<g class="hwtop" data-door="${n(xf)}" data-fl="${fl}" data-z="${fl ? 9 : 0}"><path d="M${wq.map((q) => q.map(n).join(' ')).join(' L')}Z M${[dp[0], dp[3], dp[2], dp[1]].map((q) => q.map(n).join(' ')).join(' L')}Z" fill="#f3dfbd" fill-rule="evenodd" stroke="${INK}" stroke-width="3"/>${door3(...dp, sd, null)}</g>`);
+          TOPW.push(`<g class="hwtop" data-door="${n(xf)}" data-fl="${fl}" data-z="${fl ? 9 : 0}"><path d="M${wq.map((q) => q.map(n).join(' ')).join(' L')}Z M${[dp[0], dp[3], dp[2], dp[1]].map((q) => q.map(n).join(' ')).join(' L')}Z" fill="#f3dfbd" fill-rule="evenodd" stroke="${INK}" stroke-width="3"/>${door3(...dp, sd, null, true)}</g>`);
           return wall + hdoor(xf, fl, ...dp, sd, peekOf(fl, sd < 0 ? 'L1' : 'R1'));
         })
         .join('');
@@ -6141,7 +6148,7 @@
     // go through it (the explorer is drawn over the house, so it walked over walls and doors)
     houseLast.proj = PROJ;
     houseLast.top = `<svg class="lhq-art hs-top" viewBox="${IN.x} ${IN.y} ${IN.w} ${IN.h}" width="${IN.w}" height="${IN.h}" xmlns="http://www.w3.org/2000/svg" pointer-events="none" aria-hidden="true">${TOPW.join('')}${[COL.L1, COL.F, COL.R1, COL.R2].map(cutV).join('')}</svg>`;
-    return `<svg class="lhq-art hsvg" viewBox="${IN.x} ${IN.y} ${IN.w} ${IN.h}" width="${IN.w}" height="${IN.h}" xmlns="http://www.w3.org/2000/svg" font-family="'Baloo 2',sans-serif"><defs>${defs}${clips}</defs>${foyer}${fw0}${fw1}${walk}${loft}${stairs}${rail(-1)}${rail(1)}${rooms}${plants}${dark}${cuts}${upRail(-1)}${upRail(1)}${duaMark('stairsup', n(st[0].xl - 36), n(gF - 276))}${duaMark('stairsdown', n(ol - 56), Yu + OB - 272)}${base}</svg>`;
+    return `<svg class="lhq-art hsvg" viewBox="${IN.x} ${IN.y} ${IN.w} ${IN.h}" width="${IN.w}" height="${IN.h}" xmlns="http://www.w3.org/2000/svg" font-family="'Baloo 2',sans-serif"><defs>${defs}${clips}</defs>${foyer}${fw0}${walk}${loft}${fw1}${stairs}${rail(-1)}${rail(1)}${rooms}${plants}${dark}${cuts}${upRail(-1)}${upRail(1)}${duaMark('stairsup', n(st[0].xl - 36), n(gF - 276))}${duaMark('stairsdown', n(ol - 56), Yu + OB - 272)}${base}</svg>`;
     }
   }
   // (v2.14.9) the quilt over the explorer asleep in bed: drawn over them (the house's own quilt is under them), puffed

@@ -38,7 +38,7 @@
   await wait(2000);
   ok('…inside, at the front door: the duʿā for coming home', L.st().view === 'house' && /Foyer/.test(d.querySelector('.hs-ttl').textContent) && !!card() && /Coming home/.test(card().textContent) && /وَلَجْنَا/.test(card().textContent));
   const newest = (slot) => [...prof.items].reverse().filter((id) => (w.LHQ_ART.ITEMS.find((it) => it.id === id) || {}).slot === slot).slice(0, 4).length;
-  ok('by the front door: the newest sticks in a stand, the newest bags on hooks (v2.14.8)', d.querySelectorAll('.hsvg [data-h=stick]').length === newest('stick') && newest('stick') >= 1 && d.querySelectorAll('.hsvg [data-h=bag]').length === newest('bag') && newest('bag') >= 2, newest('stick') + ' sticks, ' + newest('bag') + ' bags');
+  ok('by the front door: the newest sticks in a stand, the newest bags on hooks (v2.14.8)', d.querySelectorAll('.hsvg [data-h=stick]').length === Math.min(4, newest('stick') + 1) && newest('stick') >= 1 /* (v2.16.14: and the one they carry, the twig, put in it indoors) */ && d.querySelectorAll('.hsvg [data-h=bag]').length === newest('bag') && newest('bag') >= 2, newest('stick') + ' sticks, ' + newest('bag') + ' bags');
   // a tap outside the card closes it
   await click(d.querySelector('.hs-ttl'), 150);
   ok('a tap outside the duʿā card closes it', !card());

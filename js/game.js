@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.16.13';
+  const VERSION = '2.16.14';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -8395,7 +8395,7 @@
     prof.outfit[it.slot] = id;
     save();
     const exin = $app.querySelector('.hs-ex .hs-exin');
-    if (exin) exin.innerHTML = explorer({ view: 'front' });
+    if (exin) exin.innerHTML = houseExplorer();
     sfx.chime();
     houseYum('✨');
   }
@@ -8415,7 +8415,7 @@
     ex.style.setProperty('--ex', x.toFixed(1));
     ex.style.setProperty('--ey', (y + 16).toFixed(1));
     ex.classList.add('sitting');
-    ex.querySelector('.hs-exin').innerHTML = explorer({ view: 'front', sit: true });
+    ex.querySelector('.hs-exin').innerHTML = houseExplorer({ sit: true });
     st.x = Math.round(x);
     sfx.boop();
     houseYum('😊');
@@ -8638,10 +8638,18 @@
     im.setAttribute('href', easelPic);
     e.classList.add('drawn');
   }
+  // (v2.16.14) indoors the walking stick stands in the barrel by the door (they take it again going out)
+  function houseExplorer(opts) {
+    const prof = P(),
+      o = Object.assign(drawnOutfit(prof), pinned(prof));
+    o.stick = 'none'; // ('none': not even the default twig)
+    return ART.explorer(prof.look, o, Object.assign({ view: 'front', mood: prof.lost.length || (prof.lostSt || []).length ? 'sad' : '' }, opts));
+  }
   function houseSvg(prof, night) {
     const t = treeArt(treeOpts(prof, treeSeen(prof), night)),
       newest = (slot) => [...prof.items].reverse().filter((id) => ITEM[id] && ITEM[id].slot === slot).slice(0, 4),
-      sticks = newest('stick'),
+      carried = drawnOutfit(prof).stick || 'twig', // (no stick chosen: the twig every explorer has)
+      sticks = [...new Set([carried, ...newest('stick')].filter((id) => id && ITEM[id]))].slice(0, 4), // (v2.16.14: the one they carry, put in the barrel indoors)
       bags = newest('bag'),
       yk = night + '|' + (treeKept ? treeKept.key : ''),
       pic = yardPic && yardPic[0] === yk ? yardPic[1] : '',
@@ -8693,7 +8701,7 @@
     <div class="hs-view"><div class="hs-strip" style="--ww:${HS.IN.w};--wh:${HS.IN.h};--ox:${HS.IN.x};--oy:${HS.IN.y}">${houseSvg(prof, night)}${houseProjLayer()}${
       houseAsleep()
         ? `<div class="hs-ex asleep" data-act="hwakeq" role="button" aria-label="Wake up" style="--ex:${bed.ex.toFixed(1)};--ey:${bed.ey.toFixed(1)};--es:${bed.s.toFixed(4)}"><div class="hs-exin">${ART.explorer(prof.look, sleepWear(prof), { view: 'front', mood: 'sleep' })}</div></div>${ART.houseQuilt()}<div class="hs-zzz" style="--zx:${bed.zx.toFixed(1)};--zy:${bed.zy.toFixed(1)}"><i>z</i><i>z</i><i>Z</i></div>`
-        : `<div class="hs-ex${st.face < 0 ? ' left' : ''}" style="--ex:${st.x};--ey:${houseFeet(st.fl)}"><div class="hs-exin">${explorer({ view: 'front' })}</div></div>`
+        : `<div class="hs-ex${st.face < 0 ? ' left' : ''}" style="--ex:${st.x};--ey:${houseFeet(st.fl)}"><div class="hs-exin">${houseExplorer()}</div></div>`
     }${houseKept ? houseKept[2] : ''}</div></div>
     <div class="hs-bar"><button class="icon-btn" data-act="hout" aria-label="Go out">${ICON.back}</button><div class="hs-ttl"><b>${HS.ICONS[z]} ${HS.NAMES[z]}</b><small>My House</small></div><button class="icon-btn hs-fl" data-act="hfl" data-fl="${st.fl}" aria-label="${st.fl ? 'Go downstairs' : 'Go upstairs'}">${st.fl ? '⬇️' : '⬆️'}</button></div>
     <button class="hs-arr l" data-act="hgo" data-d="-1" aria-label="Walk left">‹</button><button class="hs-arr r" data-act="hgo" data-d="1" aria-label="Walk right">›</button>
@@ -8963,7 +8971,7 @@
     if (ex.classList.contains('sitting')) {
       // (v2.15.4) up off the sofa first
       ex.classList.remove('sitting');
-      ex.querySelector('.hs-exin').innerHTML = explorer({ view: 'front' });
+      ex.querySelector('.hs-exin').innerHTML = houseExplorer();
     }
     const HS = ART.HOUSE,
       k = houseK(v),
@@ -9010,7 +9018,7 @@
       if (i >= pts.length) {
         houseWalkT = 0;
         if (svg) svg.classList.remove('walk');
-        scr.querySelectorAll('.hs-top .hwtop.x').forEach((g) => (+g.dataset.fl === fl && Math.abs(x - +g.dataset.door) < 60) || g.classList.remove('x'));
+        scr.querySelectorAll('.hs-top .hwtop.x').forEach((g) => g.classList.remove('x'));
         scr.querySelectorAll('.hdoor.open:not(.closing)').forEach((d) => {
           if (+d.dataset.fl === fl && Math.abs(x - +d.dataset.door) < 60) return;
           d.classList.add('closing'); // (it swings shut, as it swung open)
@@ -9203,8 +9211,9 @@
       to = seat ? ox : fl === st.fl && Math.abs(ox - st.x) < 70 ? st.x : ox > from ? ox - 64 : ox + 64;
     const ret = () => ({ view: 'house', x: st.x, fl: st.fl, face: st.face });
     const then = () => {
-      if (fx === 'eat') return houseEat(b);
-      if (fx === 'drink') return houseEat(b, '💧'); // (v2.15.4: a drink of water)
+      if (fx === 'eat') return houseDua('eat', b, true, true), houseEat(b); // (v2.16.14: its duʿā too)
+      if (fx === 'drink') return houseDua('eat', b, true, true), houseEat(b, '💧'); // (v2.15.4: a drink of water)
+      if (k === 'wdoor' && !b.classList.contains('shut')) return houseDua('clothes', b); // (v2.16.14: the wardrobe opened)
       if (k === 'plant') return houseWaterPlant(b);
       if (k === 'tub') return houseBath();
       if (seat) return houseSit(b);

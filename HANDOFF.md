@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.13 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.14 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -461,6 +461,17 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   paused (`.m0`), and a mode only fades its two groups (`.pjneb`, `.pjst`): instant. The stars are three still images of
   green laser dots (a few white), as such a projector throws, not a hundred painted gradients. The room is no lighter
   for it (the `.hrdark.pj` lightening is gone; the beam much fainter), so only the walls and ceiling glow.
+  **v2.16.14:** the walls over the explorer (`.hwtop`) have no door panel (`door3(…, null, true)`: frame only): they
+  pass in front of an open door, behind the wall (some doors had them going behind the door), and it's cleared whenever
+  they arrive. The loft's side walls are drawn after the loft (its floor cut their doors' feet). Indoors the explorer
+  carries no stick (`houseExplorer`, the stick `'none'`, used for every drawing of them in the house) and the one they
+  carry (or the twig) stands first in the barrel by the door (they have it again outside). Eating or drinking brings
+  the eating duʿā (before and after, fading by itself); opening the wardrobe's doors (`wdoor`) the clothes' duʿā.
+  **Bedtime on a tablet or computer** (`min-width: 600px`): the screen full width, the scene as tall as its stage
+  (`height: 100%`, centred, overflow visible: the people and the fire as big as on a phone), the night's land drawn on
+  both sides (`ART.bedtime`: the land is its own value, four copies either side, every other mirrored, with still
+  stars; the sky, the fire's glow and the vignette 4400 wide); the bar and the words in a 560 column; the Teacher's
+  bubble placed by the stage's height (`cqh`). Test: `v21614`.
 - **The Hidden Garden's home on a wide screen (v2.16.7):** the backyard's sky is clipped to its frame (`.mback svg` is
   `overflow: visible`, so its sky, scaled up on a wide screen, ran far below as a pale band over the grass and the whole
   front garden); its hills are drawn at the phone's size side by side, every other one mirrored (one scaled to the width
