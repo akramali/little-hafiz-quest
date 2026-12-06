@@ -93,7 +93,8 @@ recite on their own.
 - **Campfires** beside memorized sūrahs burn down over three weeks (roaring, strong, steady, low, embers, out).
   Low ones glow on the map, your Teacher comes to test the cold ones, and practising lights them up again.
 - **A journal to fill:** a book of the animals and things to find on the map and in the āyāt's pictures; tap one to add it.
-- **My House:** past the Hidden Garden's pavilion, a two-floor dollhouse of ten rooms to walk through (up the stairs too), with everyday duʿās (coming home, going out, clothes, the mirror, sleeping, waking, eating, the bathroom). Put your explorer to bed and wake them up next time, brush their teeth, eat what's in the fridge and on the table, draw on the easel, switch the lights on room by room. Behind it, a backyard where My Tree stands: water its flowers with the watering can.
+- **My House:** past the Hidden Garden's pavilion, a two-floor dollhouse of ten rooms to walk through (up the stairs too), with everyday duʿās (coming home, going out, clothes, the mirror, sleeping, waking, eating, the bathroom). Put your explorer to bed and wake them up next time, brush their teeth, eat what's in the fridge and on the table, draw on the easel and keep your drawings in a scrapbook with your stickers, switch the lights on room by room. Behind it, a backyard where My Tree stands: water its flowers with the watering can.
+- **The windmill's wind:** tap World 1's windmill five times (or wait for its weekly whirl) and the signs blow off a finished world's stops: put them back in order for a sticker.
 - **Little daily extras:** riddles from your Teacher (some ask which sūrah an āyah's picture is from), My Tree that grows with every āyah and sūrah (your buddies
   live around it), and garlands and stickers for Ramadan, Eid and Jumuʿah.
 - **Daily streaks** (🏃 days on the trail, a little gift every 7 days in a row), and a welcome from your Teacher, who hands each new explorer their walking stick.

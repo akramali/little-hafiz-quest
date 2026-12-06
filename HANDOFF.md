@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.15.14 (2026-12-04) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.0 (2026-12-05) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -343,6 +343,43 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   spot stays under the fingers (`zStart`, `zMove`, `zEnd`). Changing `--hk` on every move redrew the whole big
   drawing each time: choppy. Tests: `v2150` (and `v2141`,
   `v2149`, `v21412` use `at(stripX)` to place the explorer).
+- **My Scrapbook (v2.16.0):** a ring-bound book on the study's desk (`data-h=scrap`, drawn after the journal; the pencil
+  cup moved left of the journal to make room) opens `V.scrap` (back: the house, or the easel when opened from it) with a
+  trip like the house's and the Garden's, lighter and quicker (`scrapTrip`: the book pops up, a warm paper glow
+  `.sbtrip` spreads from it with six sparkles, 0.62 s; the book and the drawer settle in, `.sbscr.opening`, once). Empty
+  (or every page taken out), its page 1 is the easel's own drawing (`ART.easelDraw()`, the loft easel's `easelDef`, as an
+  SVG page that takes stickers like any other and counts as one of the ten). Its
+  pages are drawings saved from the easel: **📒 Save** in the easel's bar (`ezToBook`: a JPEG of the canvas; a blank page
+  or the same drawing again isn't saved, `ezVer`/`ezSavedVer`); at most `SB_MAX` = 10, then a card "Your scrapbook is
+  full" (📒 Open it → the scrapbook, or Keep drawing): a page is taken out there (🗑️). The easel also has **↶ Undo / ↷ Redo**
+  (`ezSnap` before each stroke, fill or fresh page; `EZ_STEPS` = 15 back; reset when the easel opens). Kept on the phone,
+  each explorer their own: `localStorage` `lhq_scrap_<id>` = `[{ img, st: [[stickerId, x, y, turn°], …] }]` (x, y the
+  sticker's middle as a share of the page, 0.04–0.96), read back cleaned (`scrapGet`); like the easel, **not** in the save,
+  backups or family links (the user: "stays locally saved on the device"; pictures are too big for a link). The page is
+  fitted to the screen (`scrapFit`, 600×780); the drawer at the bottom (`.sb-dr`, always over the page, the screen padded
+  for it) shows a strip of the explorer's stickers (newest first, no star badges), and pulled up (tap or swipe its
+  handle) all of them. A sticker tapped lands in the page's middle, picked (dashed outline, ↻ turn handle, ✕ off); drag it
+  anywhere, drag ↻ round to turn it; never bigger or smaller (24% of the page's width); a tap on the page puts it down.
+  🧽 takes every sticker off the page (asks first), 🗑️ takes the page out (asks first); ‹ › and dots between pages. At
+  most `SB_PER` = 40 stickers a page. Test: `v2160`.
+- **The windmill's wind (v2.16.0):** the sūrah order game. World 1's windmill on the map tapped **five times in a row**
+  (within 4 s; `poke`), or **once a week by itself** (`maybeWind`, every 20 s on the map and 3.2 s after arriving, when no
+  card is up and not riddling; `prof.wind[0]` the day it last did, even if skipped): it whirls (`excite`) and a card (the
+  Teacher's kind, `windCard`, with the windmill) says the wind blew the signs off the stops of a world, picked at random
+  from the worlds the explorer has finished (`windWorlds`: every sūrah memorized, golden, or with a checkpoint done
+  (`path`) or four stars; none: the five taps get "finish a world first"). 🔎 Put them back or Not now. Playing
+  (`windG`): the signs fly off, the world's stops are empty dashed circles (numbers, names, campfires hidden: `.windon
+  .wnode.wempty`), the map scrolls to them and a tray at the bottom (`.wtray`) holds their signs, mixed up (never in map
+  order). Tap a sign then its stop, or drag it there (`windDrag`; the map scrolls near the top or the tray): right turns
+  green (`.wok`, the sign back), wrong shakes (`.wno`). Other stops do nothing meanwhile; ✕ stops any time; leaving the
+  map ends it; the Teacher doesn't come during it. All back: "MāshāAllāh!" in the card, with **one sticker a day**
+  (`prof.wind[1]`), the gift box opened there (`windGift`, put first in `pending`): the windmill's **30 own stickers**
+  (`WIND_STK` in art.js, `wind: true`: pinwheel, dandelion, kites of weather and play…) first, then gold of one won, then
+  shimmer of a gold one (90 in all); every one won: a bonus sticker or a surprise. They are never surprises, bonus
+  stickers or in the "everything" unlocks (`x.wind` left out with `x.garden`). Again the same day: as often as they like,
+  no sticker ("come back tomorrow"). `prof.wind` = [weekly day, sticker day] is in `newProfile`/`cleanProfile`, `mergeInto`
+  (the later days) and the family link's extras (version 9). The test fixture sets `wind[0]` to today so the weekly wind
+  stays out of other tests. Test: `v2160`.
 - **Zooming (v2.14.13):** pinched in, everything keeps moving (children zoom in to see moving things; never pause
   them). A phone can leave parts of a moving drawing (an explorer's hair, hat: the head group moves) unpainted at the
   new size until zoomed back out, so `visualViewport` resize: once the zoom settles (220 ms), and every 2 s while
@@ -1021,6 +1058,9 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
 
 ## Open items and ideas
 
+- **v2.16.0 on a phone:** dragging a sign from the windmill's tray to a stop (and the map scrolling while held near
+  the edges), and moving / turning stickers in the scrapbook, are tested with synthetic pointer events only: check by
+  finger. The scrapbook keeps up to ten JPEG pages in `localStorage` (≈ 50–150 KB each): watch for "No room on this phone".
 - **My House on a phone (v2.15.0):** check panning every way, the stairs walk, the parallax windows and the frame
   rate on a real phone (v2.15.3: the windows now one still picture, the parallax gone); and the backyard view's swipe and watering.
 - **The Hidden Garden (v2.12.0):** the user to read over the 146 simple meanings (and hooks) of its stops; the

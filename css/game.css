@@ -14422,3 +14422,462 @@ body.v-house #bg {
 .hscr .hs-view {
   touch-action: pan-x pan-y;
 }
+
+/* ---- v2.16.0 (2026-12-05): the easel's Save, Undo and Redo; My Scrapbook (on the study's desk); the windmill's
+   wind: the map's signs blown off, put back from a tray ---- */
+.ezscr .bar .ez-save {
+  width: auto;
+  padding: 0 12px;
+  background: #3fae6a;
+  color: #fff;
+  font: 800 15px/1 'Baloo 2', sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #2a7a4e;
+}
+.ezscr .bar .bar-title {
+  min-width: 0;
+}
+.ez-ur {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: -2px 0 8px;
+}
+.ez-u {
+  width: 96px;
+  padding: 3px 0;
+  border: 2px solid #d9d0e6;
+  border-radius: 12px;
+  background: #fff;
+  font: 800 15px/1.1 'Baloo 2', sans-serif;
+  color: #2b2340;
+}
+.ez-u small {
+  font-size: 12px;
+  color: #6b6385;
+}
+.ez-u:disabled {
+  opacity: 0.4;
+}
+.sbfull {
+  text-align: center;
+}
+/* My Scrapbook: the book on the desk, its page fitted in (scrapFit), the drawer of stickers at the bottom */
+.sbscr {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  background: #7a5236 repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 46px);
+}
+.sbscr > .bar {
+  position: relative;
+  top: 0;
+  z-index: 3;
+  margin: 0;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 10px max(14px, env(safe-area-inset-left, 0px));
+  background: rgba(255, 250, 240, 0.95);
+}
+.sb-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 8px;
+}
+.sb-book {
+  position: relative;
+  padding: 8px 10px 8px 22px;
+  border-radius: 10px 18px 18px 10px;
+  background: #c98d4e;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25);
+}
+.sb-pg {
+  position: relative;
+  width: 300px;
+  height: 390px;
+  border-radius: 4px 12px 12px 4px;
+  background: #fffaf0 radial-gradient(#e8dcc4 1.2px, transparent 1.4px) 0 0 / 16px 16px;
+  box-shadow: inset 14px 0 16px -14px rgba(0, 0, 0, 0.35);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sb-pg > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.sb-sts {
+  position: absolute;
+  inset: 0;
+}
+.sb-st {
+  position: absolute;
+  width: 24%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg));
+  filter: drop-shadow(0 3px 0 rgba(43, 35, 64, 0.25));
+  cursor: grab;
+}
+.sb-st > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sb-st.sel {
+  outline: 3px dashed #3d7be0;
+  outline-offset: 4px;
+  border-radius: 8px;
+  z-index: 2;
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.3));
+}
+.sb-rot,
+.sb-x {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font: 800 19px/1 'Baloo 2', sans-serif;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+.sb-rot {
+  top: -22px;
+  right: -22px;
+  background: #3d7be0;
+  color: #fff;
+}
+.sb-x {
+  top: -22px;
+  left: -22px;
+  background: #fff;
+  color: #ef4b4b;
+}
+.sb-rings {
+  position: absolute;
+  left: 8px;
+  top: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  pointer-events: none;
+}
+.sb-rings i {
+  width: 24px;
+  height: 12px;
+  border-radius: 8px;
+  border: 3px solid #8a8f9e;
+  background: #d6dbe6;
+}
+.sb-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 0 6px;
+}
+.sb-arr {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  font: 800 26px/1 'Baloo 2', sans-serif;
+  color: #2b2340;
+  box-shadow: 0 3px 0 rgba(43, 35, 64, 0.25);
+}
+.sb-arr:disabled {
+  opacity: 0.35;
+}
+.sb-dots {
+  display: flex;
+  gap: 6px;
+}
+.sb-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+}
+.sb-dots i.on {
+  background: #ffd23f;
+  transform: scale(1.3);
+}
+.sbscr.hasdr {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+}
+.sb-dr {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 6px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-radius: 24px 24px 0 0;
+  background: #fffaf0;
+  box-shadow: 0 -6px 0 rgba(0, 0, 0, 0.15);
+}
+.sb-ar {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin: 0 4px 0 0;
+  border: solid #2b2340;
+  border-width: 3px 0 0 3px;
+  transform: translateY(2px) rotate(45deg);
+}
+.sb-dr.open .sb-ar {
+  transform: translateY(-3px) rotate(225deg);
+}
+.sb-hd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 0 4px;
+  border: 0;
+  background: none;
+  font: 800 16px/1 'Baloo 2', sans-serif;
+  color: #2b2340;
+  touch-action: none;
+  position: relative;
+}
+.sb-hd small {
+  color: #6b6385;
+  font-size: 13px;
+}
+.sb-grip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 54px;
+  height: 6px;
+  margin-left: -27px;
+  border-radius: 3px;
+  background: #d8ccb2;
+}
+.sb-list {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sb-dr.open .sb-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 8px;
+  max-height: 46vh;
+  overflow: hidden auto;
+}
+.sb-s {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 2px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+}
+.sb-dr.open .sb-s {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  padding: 5px;
+  background: #fff;
+  box-shadow: 0 2px 0 rgba(43, 35, 64, 0.12);
+}
+.sb-s svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sb-no {
+  margin: 6px auto;
+  font: 700 14px 'Baloo 2', sans-serif;
+  color: #6b6385;
+}
+/* the windmill's wind: its card; the world's stops empty (dashed) or green with their sign back; the tray of signs */
+.windcard .eldart svg {
+  width: 120px;
+  height: 120px;
+}
+.windon .node.wnode .nnum,
+.windon .node.wnode .nlab,
+.windon .node.wnode .ncheck,
+.windon .node.wnode .nfire,
+.windon .node.wnode .ngift,
+.windon .node.wnode .nfix,
+.windon .node.wnode .nring {
+  visibility: hidden;
+}
+.windon .node.wempty .nplat {
+  background: #fffaf0;
+  border: 4px dashed #c9b79a;
+}
+.windon .node.wempty .nico {
+  visibility: hidden;
+}
+.windon .node.wok .nplat {
+  box-shadow:
+    0 0 0 6px #3fae6a,
+    0 0 18px 6px rgba(63, 174, 106, 0.7);
+}
+.windon .node.wno {
+  animation: wno 0.4s;
+}
+@keyframes wno {
+  25% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(8px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+}
+.wtray {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 10px 10px 8px;
+  border-radius: 22px;
+  background: rgba(255, 250, 240, 0.97);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+  text-align: center;
+  font: 800 15px/1.2 'Baloo 2', sans-serif;
+  color: #2b2340;
+}
+.wtray p {
+  margin: 0 34px 8px;
+}
+.wtray small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #6b6385;
+}
+.wtray .cardx {
+  top: 6px;
+  right: 6px;
+}
+.wtray.nudge {
+  animation: wno 0.4s;
+}
+.wicons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.wico {
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 3px solid #d9d0e6;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 30px;
+  line-height: 1;
+  touch-action: none;
+  transition: transform 0.12s;
+}
+.wico.on {
+  border-color: #ffd23f;
+  transform: translateY(-8px);
+  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2);
+}
+.wico.lift {
+  opacity: 0.35;
+}
+.wghost {
+  position: fixed;
+  left: -32px;
+  top: -32px;
+  z-index: 200;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #ffd23f;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 32px;
+  pointer-events: none;
+  box-shadow: 0 10px 16px rgba(0, 0, 0, 0.3);
+}
+/* opening the scrapbook from the desk (v2.16.0): the house's and the Garden's trip, lighter and quicker */
+.hsvg [data-h='scrap'].sbpop {
+  transform: scale(1.35);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 0.55s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.gtrip.sbtrip {
+  transition-duration: 0.6s;
+}
+.gtrip.sbtrip .gt-glow {
+  background: radial-gradient(circle, #fffdf6 0%, #fff4dc 40%, #ffe3b0 62%, rgba(255, 227, 176, 0) 72%);
+  animation-duration: 0.66s;
+  animation-name: sbGlow;
+}
+@keyframes sbGlow {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(60);
+    opacity: 1;
+  }
+}
+.gtrip.sbtrip b {
+  font-size: 18px;
+  animation-name: gtFly;
+  animation-duration: 0.6s;
+  animation-delay: calc(var(--j) * 0.03s);
+}
+.sbscr.opening .sb-book {
+  animation: sbIn 0.5s cubic-bezier(0.25, 1.25, 0.5, 1) both;
+}
+.sbscr.opening .sb-dr {
+  animation: sbUp 0.5s 0.12s ease-out both;
+}
+@keyframes sbIn {
+  0% {
+    transform: scale(0.9) rotate(-3deg);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes sbUp {
+  0% {
+    transform: translateY(100%);
+  }
+  100% {
+    transform: none;
+  }
+}

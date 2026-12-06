@@ -9,7 +9,7 @@
 J=${J:-3}
 declare -A AREA=(
   [core]="smoke v269 v2717"
-  [map]="fruit face pals tag excite props walkgift v258 v260 v261 v268 v270 v2713 v2714b v2724 v283 v290 v2104 v2120 v2121 v2122 v2130 v2140 v2141 v2149 v21412 v2150"
+  [map]="fruit face pals tag excite props walkgift v258 v260 v261 v268 v270 v2713 v2714b v2724 v283 v290 v2104 v2120 v2121 v2122 v2130 v2140 v2141 v2149 v21412 v2150 v2160"
   [gifts]="gifts giftflow giftrun walkgift drops v257 v260 v261 v2722 v2110 v2111 v2120 v2121 v2122 v2123 v2140"
   [learn]="chain chain2 loop v257 v260 v267 v273 v2122"
   [words]="v242 smoke v267 v2714 v2121 v2122"
@@ -29,7 +29,7 @@ declare -A AREA=(
   [buttons]="buttons"
   [elder]="elder stakes v261 v2611 v2612 v2614 v275 v280 v284"
 )
-declare -A SECS=([v2150]=240 [dl]=280 [buttons]=500 [allgifts]=150 [face]=240 [stakes]=120 [readplay]=150 [contrast]=150 [pals]=90)
+declare -A SECS=([v2150]=240 [v2160]=180 [dl]=280 [buttons]=500 [allgifts]=150 [face]=240 [stakes]=120 [readplay]=150 [contrast]=150 [pals]=90)
 if [ -z "$1" ] || [ "$1" = list ]; then for a in "${!AREA[@]}"; do printf '  %-10s %s\n' "$a" "${AREA[$a]}"; done | sort; exit; fi
 tests=()
 for x in "$@"; do

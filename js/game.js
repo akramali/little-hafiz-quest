@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.15.14';
+  const VERSION = '2.16.0';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -269,6 +269,7 @@
       griddle: ['', 0, 0, 0, 0], // (v2.12.0) the Hidden Garden's own riddles, the same way
       gat: 0, // (v2.12.0) where the explorer stands in the Hidden Garden (its stop, from 0)
       buddy: ['', 0, 0], // the buddies at my tree: [day, fed that day, feeds in all] (v2.9.1)
+      wind: ['', ''], // (v2.16.0) the windmill: [the day it last blew the map's signs off by itself (once a week), the day its sticker was won (one a day)]
       grow: [0, '', []], // my tree: [growth from practice, day, sūrahs practised that day (a sūrah grows it once a day)]
       at: 0,
       made: false,
@@ -424,6 +425,7 @@
     if (Array.isArray(o.riddle)) p.riddle = [day(o.riddle[0]), int(o.riddle[1], 0, 1e5, 0), int(o.riddle[2], 0, 1e5, 0), typeof o.riddle[3] === 'number' && o.riddle[3] > 0 && isFinite(o.riddle[3]) ? Math.round(o.riddle[3]) : 0, o.riddle[4] ? 1 : 0, Math.min(int(o.riddle[5], 0, 1e5, 0), int(o.riddle[1], 0, 1e5, 0))]; // (v2.14.0: no cap a day; the picture riddles found, never more than all found)
     if (Array.isArray(o.griddle)) p.griddle = [day(o.griddle[0]), int(o.griddle[1], 0, 1e5, 0), int(o.griddle[2], 0, 1e5, 0), typeof o.griddle[3] === 'number' && o.griddle[3] > 0 && isFinite(o.griddle[3]) ? Math.round(o.griddle[3]) : 0, o.griddle[4] ? 1 : 0];
     if (Array.isArray(o.buddy)) p.buddy = [day(o.buddy[0]), int(o.buddy[1], 0, 99, 0), int(o.buddy[2], 0, 1e6, 0)];
+    if (Array.isArray(o.wind)) p.wind = [day(o.wind[0]), day(o.wind[1])];
     if (Array.isArray(o.grow)) p.grow = [int(o.grow[0], 0, 1e6, 0), day(o.grow[1]), day(o.grow[1]) ? nums(o.grow[2]).sort((x, y) => x - y) : []];
     return p;
   }
@@ -806,7 +808,7 @@
       n++;
     });
     ART.STICKERS.forEach((x) => {
-      if (x.foil || x.garden || prof.stickers.includes(x.id) || prof.lostSt.some((l) => l.id === x.id)) return; // (the Teacher's held ones come back by revising; the Garden's are found there)
+      if (x.foil || x.garden || x.wind || prof.stickers.includes(x.id) || prof.lostSt.some((l) => l.id === x.id)) return; // (the Teacher's held ones come back by revising; the Garden's are found there)
       prof.stickers.push(x.id);
       prof.pending = prof.pending.filter((g) => !(g.k === 's' && g.id === x.id));
       gotIt(prof, 's:' + x.id);
@@ -1917,6 +1919,8 @@
     if (view === 'map' && !noExplorers() && P().made && !begun(P())) setTimeout(maybeIntro, 900);
     if (view === 'map' && relit) setTimeout(flareFire, 1100); // a campfire just relit flares up
     if (view === 'map') setTimeout(maybeFestive, 1600); // a special day: a greeting and its sticker
+    if (view !== 'map') windG = null; // (v2.16.0: leaving the map ends the windmill's game)
+    if (view === 'map') setTimeout(maybeWind, 3200); // (v2.16.0: once a week the wind blows)
     if (view !== 'map') riddleOn = null; // (a riddle is looked for on the map; leaving it puts it back in the journal)
     if (view === 'map' && ['done', 'surah', 'path', 'order', 'learn', 'words', 'summit'].includes(st.view)) setTimeout(maybeStranger, 900);
     // leaving My Explorer: everything new there has been seen
@@ -2061,12 +2065,16 @@
       morphKids($app, t.content);
     } else $app.innerHTML = html;
     drawn = key;
-    if (st.view === 'map') mountMap();
+    if (st.view === 'map') {
+      mountMap();
+      if (windG) windPaint(); // (v2.16.0: the signs the wind blew off stay off)
+    }
     else if (scroll) window.scrollTo({ top: 0, behavior: 'auto' });
     if (st.view === 'surah') showSelectedCheckpoint();
     if (st.view === 'tree') placeSun();
     if (st.view === 'house') houseMount(); // (v2.14.4)
     if (st.view === 'easel') easelMount(); // (v2.15.0)
+    if (st.view === 'scrap') scrapMount(); // (v2.16.0)
     if (st.view === 'yard') yardMount(); // (v2.15.0)
     // a new āyah in Look & Repeat or Word Steps slides in from its side, however it came (a swipe, a popped bubble,
     // its number, Next), like turning a page (v2.9.4)
@@ -3846,6 +3854,7 @@
       if (k === 'buddy') into[k][2] = Math.max(a[2], b[2]);
       if (k === 'riddle') into[k][5] = Math.min(into[k][1], Math.max(a[5] || 0, b[5] || 0)); // (v2.14.0: the picture riddles found)
     });
+    into.wind = [0, 1].map((j) => (((from.wind || [])[j] || '') > (into.wind[j] || '') ? from.wind[j] : into.wind[j])); // (v2.16.0: the later days)
     // my tree: the more grown
     if (from.grow[1] === into.grow[1]) into.grow = [Math.max(into.grow[0], from.grow[0]), into.grow[1], [...new Set([...into.grow[2], ...from.grow[2]])]];
     else into.grow = (from.grow[1] > into.grow[1] ? [Math.max(into.grow[0], from.grow[0]), from.grow[1], from.grow[2].slice()] : [Math.max(into.grow[0], from.grow[0]), into.grow[1], into.grow[2]]);
@@ -4365,7 +4374,7 @@
       if (f === 'once') {
         // everything unlocked at once: every sticker, and every treasure still waiting in a gift box
         ART.STICKERS.forEach((x) => {
-          if (!x.foil && !x.garden && !prof.stickers.includes(x.id)) {
+          if (!x.foil && !x.garden && !x.wind && !prof.stickers.includes(x.id)) {
             prof.stickers.push(x.id);
             gotIt(prof, 's:' + x.id);
           }
@@ -4476,7 +4485,7 @@
   function giveBonusSticker(prof) {
     if (lastKind(prof) === 's' && giveSurprise(prof, true, true)) return true; // (v2.12.3: not two stickers in a row: a thing instead)
     const have = new Set([...prof.stickers, ...prof.pending.filter((g) => g.k === 's').map((g) => g.id), ...(prof.lostSt || []).map((x) => x.id)]),
-      left = ART.STICKERS.filter((x) => x.fill && !x.garden && !have.has(x.id));
+      left = ART.STICKERS.filter((x) => x.fill && !x.garden && !x.wind && !have.has(x.id));
     const tier = (x) => (!x.foil ? 0 : x.foil === 'gold' ? (have.has(x.of) ? 1 : 3) : have.has('gold-' + x.of) ? 2 : 4),
       best = Math.min(...left.map(tier)),
       pool = left.filter((x) => tier(x) === best);
@@ -5160,6 +5169,12 @@
         break;
       }
       case 'surah':
+        if (windG && st.view === 'map') {
+          // (v2.16.0) putting the signs back: a stop of that world takes the sign picked; the others wait
+          const n = S[+b.dataset.i].n;
+          if (windG.ns.includes(n)) windTry(n, b);
+          break;
+        }
         if (st.view === 'map') enterSurah(+b.dataset.i);
         else openSurah(+b.dataset.i);
         break;
@@ -5459,10 +5474,83 @@
         });
         break;
       }
+      case 'ezbook':
+        ezToBook(); // (v2.16.0)
+        break;
+      case 'ezundo':
+      case 'ezredo':
+        ezStep(act === 'ezundo');
+        break;
+      case 'ezopenbook':
+        // the scrapbook full: open it (the drawing stays on the easel), and back to the easel after
+        hideModal();
+        easelSave();
+        sbSel = -1;
+        sbOpen = false;
+        go('scrap', { p: 0, ret: { view: 'easel', ret: st.ret } });
+        break;
+      case 'sbadd':
+        sbAdd(b.dataset.id);
+        break;
+      case 'sbdrawer': {
+        const hd = $app.querySelector('.sb-hd');
+        if (hd && Date.now() - (hd._sw || 0) < 500) break; // (just swiped)
+        sfx.whoosh();
+        sbDrawer(!sbOpen);
+        break;
+      }
+      case 'sbpage':
+        sfx.tap();
+        st.p = Math.max(0, Math.min(scrapGet().length - 1, (st.p | 0) + +b.dataset.d));
+        sbSel = -1;
+        render();
+        break;
+      case 'sbclear': {
+        const pp = scrapGet()[st.p | 0];
+        if (!pp) break;
+        if (!pp.st.length) {
+          toast('No stickers on this page yet');
+          break;
+        }
+        askConfirm('Take every sticker off this page?', '🧽 Take them off', () => {
+          pp.st = [];
+          sbSel = -1;
+          scrapPut();
+          render();
+        });
+        break;
+      }
+      case 'sbdel':
+        if (!scrapGet()[st.p | 0]) break;
+        askConfirm('Take this page out of your scrapbook?', '🗑️ Take it out', () => {
+          scrapGet().splice(st.p | 0, 1);
+          scrapPut();
+          sbSel = -1;
+          st.p = Math.max(0, (st.p | 0) - 1);
+          render();
+        });
+        break;
+      case 'windgo':
+        hideModal();
+        if (windNext != null && st.view === 'map') windStart(windNext);
+        break;
+      case 'windx':
+        sfx.tap();
+        windStop();
+        break;
+      case 'wpick': {
+        if (!windG || Date.now() - (b._drag || 0) < 400) break;
+        const n = +b.dataset.n;
+        windG.pick = windG.pick === n ? null : n;
+        sfx.tap();
+        $app.querySelectorAll('.wico').forEach((x) => x.classList.toggle('on', +x.dataset.n === windG.pick));
+        break;
+      }
       case 'ezclear': {
         sfx.whoosh();
         const cv = $app.querySelector('.ez-cv');
         if (cv) {
+          ezSnap(cv);
           const g = cv.getContext('2d');
           g.fillStyle = EZ_PAPER;
           g.fillRect(0, 0, cv.width, cv.height);
@@ -6366,6 +6454,15 @@
     // tap a windmill, a cottage, a lighthouse, a flag… a few times in a row: it gets excited
     // a few taps in a row: a boat sails off, a kite or balloon floats away (both come back); a windmill, a
     // cottage, a lighthouse… gets going
+    // (v2.16.0) the meadow's windmill, five taps in a row: the wind blows a finished world's signs off
+    if (k === 'meadow-windmill' && el.classList.contains('mprop') && st.view === 'map' && !inGarden) {
+      const now = Date.now();
+      el._wt = (el._wt || []).filter((t) => now - t < 4000).concat(now);
+      if (el._wt.length >= 5) {
+        el._wt = [];
+        setTimeout(() => windBlow(el, false), 300);
+      }
+    }
     if ((kind === 'bounce' || kind === 'puff') && el.classList.contains('mprop')) {
       const now = Date.now();
       el._taps = (el._taps || []).filter((t) => now - t < 2500).concat(now);
@@ -8922,7 +9019,7 @@
       (sfx[HOUSE_SND[fx]] || sfx.tap)();
       if (fx === 'doors') b.classList.add('tog'), b.classList.toggle('shut');
       else b.classList.toggle('isopen');
-    } else if (!HOUSE_DUA_AT[k] && !['journal', 'mushaf', 'tree', 'easel'].includes(k) && k !== 'bed') {
+    } else if (!HOUSE_DUA_AT[k] && !['journal', 'mushaf', 'tree', 'easel', 'scrap'].includes(k) && k !== 'bed') {
       (sfx[HOUSE_SND[fx]] || sfx.tap)();
       if (fx === 'pop') {
         // (v2.14.12) a bubble pops, or floats up first and pops up there
@@ -8965,6 +9062,7 @@
       if (k === 'mushaf') return go('mushaf', { i: Math.max(0, Math.min(S.length - 1, P().at || 0)), p: 0, sel: null, ret: ret() });
       if (k === 'tree') return openTree(ret());
       if (k === 'easel') return go('easel', { ret: ret() });
+      if (k === 'scrap') return scrapTrip(b, ret()); // (v2.16.0)
       if (k === 'patio') return houseYardTrip(ret());
     };
     if (houseAsleep()) then(); // (asleep: nobody walks)
@@ -8986,9 +9084,9 @@
   const EZ_PAPER = '#fffaf0';
   let ezTool = 'marker',
     ezCol = '#ef4b4b';
-  V.easel = () => `<div class="screen ezscr">${bar('🎨 My drawing', 'On the easel', 'ret', '<button class="icon-btn" data-act="ezclear" aria-label="A fresh page">🗑️</button>')}
+  V.easel = () => `<div class="screen ezscr">${bar('🎨 My drawing', `Scrapbook ${scrapGet().length} of ${SB_MAX}`, 'ret', '<button class="icon-btn ez-save" data-act="ezbook" aria-label="Save in my scrapbook">📒 Save</button><button class="icon-btn" data-act="ezclear" aria-label="A fresh page">🗑️</button>')}
     <div class="ez-stand"><div class="ez-pad"><canvas class="ez-cv" width="600" height="780" aria-label="The drawing"></canvas></div></div>
-    <div class="ez-box"><div class="ez-tools">${EZ_TOOLS.map(([k, nm, art]) => `<button class="ez-t${k === ezTool ? ' on' : ''}" data-act="eztool" data-t="${k}" aria-pressed="${k === ezTool}"><svg viewBox="-26 -28 52 52" aria-hidden="true">${art}</svg><small>${nm}</small></button>`).join('')}</div>
+    <div class="ez-box"><div class="ez-ur"><button class="ez-u" data-act="ezundo" aria-label="Undo" disabled>↶ <small>Undo</small></button><button class="ez-u" data-act="ezredo" aria-label="Redo" disabled>↷ <small>Redo</small></button></div><div class="ez-tools">${EZ_TOOLS.map(([k, nm, art]) => `<button class="ez-t${k === ezTool ? ' on' : ''}" data-act="eztool" data-t="${k}" aria-pressed="${k === ezTool}"><svg viewBox="-26 -28 52 52" aria-hidden="true">${art}</svg><small>${nm}</small></button>`).join('')}</div>
     <div class="ez-cols">${EZ_COLS.map((c) => `<button class="ez-c${c === ezCol ? ' on' : ''}" data-act="ezcol" data-c="${c}" style="--c:${c}" aria-label="Colour ${c}" aria-pressed="${c === ezCol}"></button>`).join('')}</div></div>
   </div>`;
   function easelFit() {
@@ -9006,6 +9104,10 @@
     const g = cv.getContext('2d');
     g.fillStyle = EZ_PAPER;
     g.fillRect(0, 0, cv.width, cv.height);
+    ezUndo = [];
+    ezRedo = [];
+    ezVer = 0;
+    ezSavedVer = -1;
     if (easelGet()) {
       const im = new Image();
       im.onload = () => g.drawImage(im, 0, 0, cv.width, cv.height);
@@ -9022,7 +9124,8 @@
         cv.setPointerCapture(e.pointerId);
       } catch (er) {}
       const p = at(e);
-      if (ezTool === 'fill') return ezFill(g, p, ezCol);
+      ezSnap(cv);
+      if (ezTool === 'fill') return ezFill(g, p, ezCol) || ezUnsnap();
       last = p;
       ezStroke(g, p, p);
     });
@@ -9073,7 +9176,7 @@
       i0 = (y0 * W + x0) * 4,
       t = [d[i0], d[i0 + 1], d[i0 + 2]],
       c = [1, 3, 5].map((j) => parseInt(col.slice(j, j + 2), 16));
-    if (Math.abs(t[0] - c[0]) + Math.abs(t[1] - c[1]) + Math.abs(t[2] - c[2]) < 10) return;
+    if (Math.abs(t[0] - c[0]) + Math.abs(t[1] - c[1]) + Math.abs(t[2] - c[2]) < 10) return false;
     const near = (i) => Math.abs(d[i] - t[0]) + Math.abs(d[i + 1] - t[1]) + Math.abs(d[i + 2] - t[2]) < 120,
       seen = new Uint8Array(W * H),
       stack = [y0 * W + x0];
@@ -9095,15 +9198,13 @@
     }
     g.putImageData(img, 0, 0);
     sfx.splash();
+    return true;
   }
   function easelSave() {
     const cv = $app.querySelector('.ez-cv');
     if (!cv) return;
     // (a blank page: nothing kept, the easel shows the child's house again)
-    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data,
-      pc = [1, 3, 5].map((j) => parseInt(EZ_PAPER.slice(j, j + 2), 16));
-    let blank = true;
-    for (let i = 0; i < d.length && blank; i += 16) if (Math.abs(d[i] - pc[0]) + Math.abs(d[i + 1] - pc[1]) + Math.abs(d[i + 2] - pc[2]) > 12) blank = false;
+    const blank = ezBlank(cv);
     easelGet();
     easelPic = blank ? '' : cv.toDataURL('image/png');
     try {
@@ -9111,6 +9212,485 @@
       else localStorage.removeItem(EASEL_KEY());
     } catch (e) {} // (storage full: it stays on the easel while the game is open)
   }
+  // (v2.16.0) the easel's Undo and Redo (the page before each stroke, fill or fresh page; at most EZ_STEPS back), and
+  // 📒 Save: the drawing becomes a page of the scrapbook
+  const EZ_STEPS = 15;
+  let ezUndo = [],
+    ezRedo = [],
+    ezVer = 0, // (each change: a new version; saved in the scrapbook as ezSavedVer, so the same one isn't saved twice)
+    ezSavedVer = -1;
+  function ezSnap(cv) {
+    ezUndo.push(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height));
+    if (ezUndo.length > EZ_STEPS) ezUndo.shift();
+    ezRedo = [];
+    ezVer++;
+    ezUR();
+  }
+  function ezUnsnap() {
+    ezUndo.pop(); // (a fill that changed nothing)
+    ezUR();
+  }
+  function ezUR() {
+    const u = $app.querySelector('[data-act=ezundo]'),
+      r = $app.querySelector('[data-act=ezredo]');
+    if (u) u.disabled = !ezUndo.length;
+    if (r) r.disabled = !ezRedo.length;
+  }
+  function ezStep(back) {
+    const cv = $app.querySelector('.ez-cv'),
+      from = back ? ezUndo : ezRedo,
+      to = back ? ezRedo : ezUndo;
+    if (!cv || !from.length) return;
+    const g = cv.getContext('2d');
+    to.push(g.getImageData(0, 0, cv.width, cv.height));
+    g.putImageData(from.pop(), 0, 0);
+    ezVer++;
+    sfx.tap();
+    ezUR();
+  }
+  // nothing drawn: the page all paper
+  function ezBlank(cv) {
+    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data,
+      pc = [1, 3, 5].map((j) => parseInt(EZ_PAPER.slice(j, j + 2), 16));
+    for (let i = 0; i < d.length; i += 16) if (Math.abs(d[i] - pc[0]) + Math.abs(d[i + 1] - pc[1]) + Math.abs(d[i + 2] - pc[2]) > 12) return false;
+    return true;
+  }
+  function ezToBook() {
+    const cv = $app.querySelector('.ez-cv');
+    if (!cv) return;
+    if (ezBlank(cv)) return sfx.boop(), toast('🎨 Draw something first!');
+    if (ezSavedVer === ezVer) return toast('📒 It’s in your scrapbook already');
+    const pages = scrapGet();
+    if (pages.length >= SB_MAX) {
+      sfx.boop();
+      const m = document.getElementById('modal');
+      m.innerHTML = `<div class="card sbfull"><button class="cardx" data-act="cno" aria-label="Close">✕</button><div class="h2">📒 Your scrapbook is full</div><p class="saveinfo">Take a page out to save this one.</p>
+      <div class="row"><button class="btn go wide" data-act="ezopenbook">📒 Open it</button><button class="btn wide" data-act="cno">Keep drawing</button></div></div>`;
+      m.classList.add('show');
+      return;
+    }
+    pages.push({ img: cv.toDataURL('image/jpeg', 0.85), st: [] });
+    if (!scrapPut()) {
+      pages.pop();
+      return toast('No room on this phone to keep it');
+    }
+    ezSavedVer = ezVer;
+    sfx.chime();
+    toast('📒 Saved in your scrapbook!');
+    const sub = $app.querySelector('.ezscr .bar-title small');
+    if (sub) sub.textContent = `Scrapbook ${pages.length} of ${SB_MAX}`;
+  }
+  /* ================= MY SCRAPBOOK (v2.16.0) =================
+     On the study's desk. Its pages are drawings saved from the easel (📒 Save; at most SB_MAX; empty, the easel's own
+     drawing is page 1); the drawer at the
+     bottom holds the explorer's stickers: tap one and it lands on the page, to drag anywhere and turn (↻), never
+     bigger or smaller; ✕ takes it off. 🧽 takes every sticker off the page, 🗑️ takes the page out. Kept on this phone,
+     each explorer their own (localStorage lhq_scrap_<id>, like the easel's drawing: not in the save, backups or links). */
+  const SB_MAX = 10,
+    SB_PER = 40; // stickers on one page, at most
+  const SCRAP_KEY = () => 'lhq_scrap_' + P().id;
+  const sb01 = (v) => (isFinite(v) ? Math.max(0.04, Math.min(0.96, v)) : 0.5);
+  let scrapPages = null,
+    scrapFor = null,
+    sbSel = -1, // the sticker picked on the page (its handles show)
+    sbOpen = false; // the drawer pulled up
+  function scrapGet() {
+    if (scrapFor !== P().id || !scrapPages) {
+      scrapFor = P().id;
+      try {
+        const v = JSON.parse(localStorage.getItem(SCRAP_KEY()) || '[]');
+        scrapPages = (Array.isArray(v) ? v : [])
+          .filter((pg) => pg && typeof pg.img === 'string' && /^data:image\//.test(pg.img))
+          .slice(0, SB_MAX)
+          .map((pg) => ({ img: pg.img, st: (Array.isArray(pg.st) ? pg.st : []).filter((x) => Array.isArray(x) && STICKER[x[0]]).slice(0, SB_PER).map((x) => [x[0], sb01(+x[1]), sb01(+x[2]), Math.round(+x[3] || 0) % 360]) }));
+      } catch (e) {
+        scrapPages = [];
+      }
+    }
+    // nothing in it (or every page taken out): the easel's own drawing is page 1
+    if (!scrapPages.length) scrapPages.push({ img: 'data:image/svg+xml,' + encodeURIComponent(ART.easelDraw()), st: [] });
+    return scrapPages;
+  }
+  function scrapPut() {
+    try {
+      localStorage.setItem(SCRAP_KEY(), JSON.stringify(scrapPages || []));
+      return true;
+    } catch (e) {
+      return false; // (the phone's storage full)
+    }
+  }
+  // the stickers the explorer has (the newest first; not the star badges)
+  const sbMine = () => P().stickers.filter((id) => STICKER[id] && !STICKER[id].badge).reverse();
+  const SB_ART = {};
+  const sbArt = (id) => SB_ART[id] || (SB_ART[id] = ART.sticker(id));
+  const sbCell = (id) => `<button class="sb-s" data-act="sbadd" data-id="${id}" aria-label="${STICKER[id].name}">${sbArt(id)}</button>`;
+  const sbList = (all) => (all ? sbMine() : sbMine().slice(0, 12)).map(sbCell).join('') || '<p class="sb-no">Win stickers on your quest!</p>';
+  const sbSticker = (x, j) => `<div class="sb-st${j === sbSel ? ' sel' : ''}" data-j="${j}" style="left:${(x[1] * 100).toFixed(2)}%;top:${(x[2] * 100).toFixed(2)}%;--r:${x[3]}deg">${sbArt(x[0])}${j === sbSel ? '<span class="sb-rot" data-h="rot" aria-label="Turn">↻</span><span class="sb-x" data-h="x" aria-label="Take off">✕</span>' : ''}</div>`;
+  V.scrap = () => {
+    const pages = scrapGet(),
+      k = Math.max(0, Math.min(pages.length - 1, st.p | 0)),
+      pg = pages[k];
+    const tools = pg ? '<button class="icon-btn" data-act="sbclear" aria-label="Take the stickers off this page">🧽</button><button class="icon-btn" data-act="sbdel" aria-label="Take this page out">🗑️</button>' : '';
+    return `<div class="screen sbscr${pg ? ' hasdr' : ''}${st.opening ? ' opening' : ''}">${bar('📒 My Scrapbook', `Page ${k + 1} of ${pages.length}`, 'ret', tools)}
+    <div class="sb-stage"><div class="sb-book"><div class="sb-pg${pg ? '' : ' empty'}" data-k="${k}">${pg ? `<img src="${pg.img}" alt="Drawing ${k + 1}" draggable="false"><div class="sb-sts">${pg.st.map(sbSticker).join('')}</div>` : ''}</div><div class="sb-rings" aria-hidden="true">${'<i></i>'.repeat(9)}</div></div></div>
+    ${pages.length > 1 ? `<div class="sb-nav"><button class="sb-arr" data-act="sbpage" data-d="-1" aria-label="The page before"${k ? '' : ' disabled'}>‹</button><span class="sb-dots">${pages.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</span><button class="sb-arr" data-act="sbpage" data-d="1" aria-label="The next page"${k < pages.length - 1 ? '' : ' disabled'}>›</button></div>` : ''}
+    ${pg ? `<div class="sb-dr${sbOpen ? ' open' : ''}"><button class="sb-hd" data-act="sbdrawer" aria-expanded="${sbOpen}"><i class="sb-grip"></i><b><span class="sb-ar" aria-hidden="true"></span> My stickers</b><small>${sbMine().length}</small></button><div class="sb-list">${sbList(sbOpen)}</div></div>` : ''}
+  </div>`;
+  };
+  function scrapFit() {
+    const s = $app.querySelector('.sb-stage'),
+      pg = s && s.querySelector('.sb-pg');
+    if (!pg) return;
+    const k = Math.min((s.clientWidth - 40) / 600, (s.clientHeight - 16) / 780);
+    pg.style.width = Math.floor(600 * k) + 'px';
+    pg.style.height = Math.floor(780 * k) + 'px';
+  }
+  addEventListener('resize', () => st.view === 'scrap' && scrapFit());
+  // (v2.16.0) opening it from the desk: like going into the house or the Garden, lighter and quicker: the book pops up, a
+  // warm paper glow spreads from it with a few sparkles, and the scrapbook settles in (.sbscr.opening)
+  function scrapTrip(el, ret) {
+    sbSel = -1;
+    sbOpen = false;
+    const swap = () => {
+      go('scrap', { p: 0, ret, opening: true });
+      st.opening = false; // (only this once: turning a page doesn't play it again)
+      const sc = $app.querySelector('.sbscr');
+      if (sc) setTimeout(() => sc.classList.remove('opening'), 700);
+    };
+    if (reduceMotion || !el || document.body.classList.contains('busy')) return swap();
+    sfx.whoosh();
+    const r = el.getBoundingClientRect(),
+      ov = document.createElement('div');
+    document.body.classList.add('busy');
+    el.classList.add('sbpop');
+    ov.className = 'gtrip sbtrip in';
+    ov.style.setProperty('--gx', r.left + r.width / 2 + 'px');
+    ov.style.setProperty('--gy', r.top + r.height / 2 + 'px');
+    ov.innerHTML = '<i class="gt-glow"></i>' + ['⭐', '💛', '✨', '🌸', '⭐', '✨'].map((c, j) => `<b style="--j:${j};--dx:${Math.round(Math.cos(j * 1.05) * 130)}px;--dy:${Math.round(Math.sin(j * 1.05) * 130)}px">${c}</b>`).join('');
+    document.body.appendChild(ov);
+    setTimeout(() => {
+      document.body.classList.remove('busy');
+      swap();
+      requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('done')));
+      setTimeout(() => ov.remove(), 800);
+    }, 620);
+  }
+  // the stickers on the page drawn again (one picked, put on, moved, taken off)
+  function sbPaint() {
+    const pg = $app.querySelector('.sb-pg'),
+      box = pg && pg.querySelector('.sb-sts'),
+      page = pg && scrapGet()[+pg.dataset.k];
+    if (box && page) box.innerHTML = page.st.map(sbSticker).join('');
+  }
+  function sbDrawer(open) {
+    sbOpen = open;
+    const dr = $app.querySelector('.sb-dr');
+    if (!dr) return;
+    dr.classList.toggle('open', open);
+    dr.querySelector('.sb-hd').setAttribute('aria-expanded', open);
+    dr.querySelector('.sb-list').innerHTML = sbList(open);
+    dr.querySelector('.sb-list').scrollTop = 0;
+  }
+  function scrapMount() {
+    scrapFit();
+    const pg = $app.querySelector('.sb-pg'),
+      hd = $app.querySelector('.sb-hd');
+    // the drawer: a swipe up on its handle pulls it up, a swipe down puts it away (a tap does either)
+    if (hd && !hd._sb) {
+      hd._sb = 1;
+      let y0 = null;
+      hd.addEventListener('pointerdown', (e) => (y0 = e.clientY));
+      hd.addEventListener('pointerup', (e) => {
+        if (y0 == null) return;
+        const dy = e.clientY - y0;
+        y0 = null;
+        if (Math.abs(dy) > 24) {
+          hd._sw = Date.now();
+          if (dy < 0 !== sbOpen) sfx.whoosh(), sbDrawer(dy < 0);
+        }
+      });
+    }
+    if (!pg || pg._sb || pg.classList.contains('empty')) return;
+    pg._sb = 1;
+    let drag = null;
+    const page = () => scrapGet()[+pg.dataset.k];
+    pg.addEventListener('pointerdown', (e) => {
+      const pp = page(),
+        el = e.target.closest('.sb-st'),
+        h = e.target.closest('[data-h]');
+      if (!pp) return;
+      if (sbOpen) sbDrawer(false);
+      if (!el) {
+        if (sbSel >= 0) (sbSel = -1), sbPaint();
+        return;
+      }
+      e.preventDefault();
+      const j = +el.dataset.j,
+        x = pp.st[j];
+      if (!x) return;
+      if (h && h.dataset.h === 'x' && j === sbSel) {
+        pp.st.splice(j, 1);
+        sbSel = -1;
+        scrapPut();
+        sfx.pop();
+        return sbPaint();
+      }
+      if (sbSel !== j) {
+        sbSel = j;
+        sfx.tap();
+        sbPaint();
+      }
+      const r = pg.getBoundingClientRect(),
+        cx = r.left + x[1] * r.width,
+        cy = r.top + x[2] * r.height;
+      drag = h && h.dataset.h === 'rot' ? { j, rot: true, cx, cy, a0: Math.atan2(e.clientY - cy, e.clientX - cx), r0: x[3] } : { j, dx: e.clientX - cx, dy: e.clientY - cy };
+      try {
+        pg.setPointerCapture(e.pointerId);
+      } catch (er) {}
+    });
+    pg.addEventListener('pointermove', (e) => {
+      const pp = page(),
+        x = drag && pp && pp.st[drag.j];
+      if (!x) return;
+      const r = pg.getBoundingClientRect();
+      if (drag.rot) x[3] = Math.round(drag.r0 + ((Math.atan2(e.clientY - drag.cy, e.clientX - drag.cx) - drag.a0) * 180) / Math.PI) % 360;
+      else (x[1] = sb01((e.clientX - drag.dx - r.left) / r.width)), (x[2] = sb01((e.clientY - drag.dy - r.top) / r.height));
+      const el = pg.querySelector(`.sb-st[data-j="${drag.j}"]`);
+      if (!el) return;
+      el.style.left = (x[1] * 100).toFixed(2) + '%';
+      el.style.top = (x[2] * 100).toFixed(2) + '%';
+      el.style.setProperty('--r', x[3] + 'deg');
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) =>
+      pg.addEventListener(t, () => {
+        if (!drag) return;
+        drag = null;
+        scrapPut();
+      }),
+    );
+  }
+  // a sticker from the drawer: on the page (in the middle, picked, to move and turn), and the drawer goes down
+  function sbAdd(id) {
+    const pg = $app.querySelector('.sb-pg'),
+      pp = pg && scrapGet()[+pg.dataset.k];
+    if (!pp || !STICKER[id]) return;
+    if (pp.st.length >= SB_PER) return sfx.boop(), toast('This page is full of stickers!');
+    pp.st.push([id, 0.5, 0.42, 0]);
+    sbSel = pp.st.length - 1;
+    if (!scrapPut()) {
+      pp.st.pop();
+      sbSel = -1;
+      return toast('No room on this phone to keep it');
+    }
+    sfx.pop();
+    sbDrawer(false);
+    sbPaint();
+  }
+  /* ================= THE WINDMILL'S WIND (v2.16.0) =================
+     Tap World 1's windmill five times in a row (and once a week it whirls by itself): the wind blows the signs off
+     every stop of a world the explorer has finished (each sūrah memorized, golden, or a checkpoint done at least) and
+     they put them back: tap a sign in the tray, then its stop (or drag it there); the right one turns green. A sticker
+     a day (the windmill's own, then their gold and shimmer editions), as often as they like; ✕ stops any time. */
+  const windOk = (s, prof) => {
+    const r = prof.prog[s.n];
+    return surahDone(s, prof) || !!(r && r.parts.some((x) => x && (x.path || partStars(x) >= 4)));
+  };
+  const windWorlds = (prof) => WORLDS.map((_, wi) => wi).filter((wi) => worldSurahs(wi).every((s) => windOk(s, prof)));
+  let windG = null, // the game on the map: { wi, ns: the world's sūrahs, tray: their signs mixed up, done: [n…], pick: n }
+    windNext = null; // the world the wind just blew (the card's "Put them back" starts it)
+  const windNode = (n) => document.querySelector(`#map .node[data-i="${S.indexOf(BYN[n])}"]`);
+  function windCard(html, foot) {
+    const m = document.getElementById('modal');
+    m.innerHTML = `<div class="card eldmeet windcard"><button class="cardx" data-act="cno" aria-label="Close">✕</button><div class="eldart">${ART.props['meadow-windmill']}</div><p class="eldsay">${html}</p>${foot || '<div class="row"><button class="btn go wide" data-act="cno">👍 OK</button></div>'}</div>`;
+    m.classList.add('show');
+  }
+  function windBlow(mill, weekly) {
+    const prof = P(),
+      ws = windWorlds(prof);
+    if (windG) return;
+    if (!ws.length) return weekly ? null : windCard('Whoosh! 🌬️ Finish every sūrah in a world, and the wind will blow its signs off for you to put back.');
+    const wi = ws[(Math.random() * ws.length) | 0];
+    if (weekly) {
+      prof.wind[0] = today();
+      save();
+    }
+    mill = mill || document.querySelector('#map .mprop[data-k="meadow-windmill"]');
+    if (mill) excite(mill);
+    sfx.whoosh();
+    windNext = wi;
+    windCard(`Whoosh! 🌬️ The wind blew the signs off the stops in <b>${worldName(wi)}</b>! Can you put them back?`, '<div class="row"><button class="btn go wide" data-act="windgo">🔎 Put them back</button><button class="btn wide" data-act="cno">Not now</button></div>');
+  }
+  function windStart(wi) {
+    const ns = worldSurahs(wi).map((s) => s.n);
+    let tray = shuffle(ns);
+    if (ns.length > 1) while (tray.join() === ns.join() || tray.join() === ns.slice().reverse().join()) tray = shuffle(ns);
+    windG = { wi, ns, tray, done: [], pick: null };
+    sfx.whoosh();
+    // the signs fly off, the stops left empty
+    ns.forEach((n, j) => {
+      const nd = windNode(n),
+        ic = nd && nd.querySelector('.nico');
+      if (ic && ic.animate && !reduceMotion) ic.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${j % 2 ? 160 : -160}px, -220px) rotate(${j % 2 ? 300 : -300}deg)`, opacity: 0 }], { duration: 700, delay: j * 70, easing: 'ease-in', fill: 'forwards' });
+    });
+    setTimeout(() => {
+      if (!windG) return;
+      windPaint();
+      // the world's stops in view, above the tray
+      const rs = windG.ns.map(windNode).filter(Boolean).map((x) => x.getBoundingClientRect());
+      if (rs.length) {
+        const top = Math.min(...rs.map((r) => r.top)) + scrollY,
+          bot = Math.max(...rs.map((r) => r.bottom)) + scrollY,
+          tr = $app.querySelector('.wtray'),
+          room = innerHeight - (tr ? tr.offsetHeight + 20 : 180);
+        scrollTo({ top: Math.max(0, bot - top < room ? (top + bot) / 2 - room / 2 : bot - room + 20), behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    }, reduceMotion ? 0 : 650);
+  }
+  // the world's stops (empty, or green with their sign back) and the tray of signs left
+  function windPaint() {
+    const scr = $app.querySelector('.mapscr');
+    if (!windG || !scr) return;
+    scr.classList.add('windon');
+    windG.ns.forEach((n) => {
+      const nd = windNode(n),
+        ok = windG.done.includes(n);
+      if (!nd) return;
+      nd.classList.add('wnode');
+      nd.classList.toggle('wok', ok);
+      nd.classList.toggle('wempty', !ok);
+      const ic = nd.querySelector('.nico');
+      if (ic && ic.getAnimations) ic.getAnimations().forEach((a) => a.cancel());
+    });
+    let tray = scr.querySelector('.wtray');
+    if (!tray) {
+      tray = document.createElement('div');
+      tray.className = 'wtray';
+      scr.appendChild(tray);
+    }
+    const left = windG.tray.filter((n) => !windG.done.includes(n));
+    tray.innerHTML = `<button class="cardx" data-act="windx" aria-label="Stop">✕</button><p>🌬️ Put the signs back in order</p><div class="wicons">${left.map((n) => `<button class="wico${windG.pick === n ? ' on' : ''}" data-act="wpick" data-n="${n}" aria-label="A sign">${BYN[n].icon}</button>`).join('')}</div><small>Tap a sign, then its stop</small>`;
+    tray.querySelectorAll('.wico').forEach(windDrag);
+  }
+  // dragging a sign to its stop (the map scrolls when it's held near the top or the tray)
+  function windDrag(ic) {
+    ic.addEventListener('pointerdown', (e) => {
+      const n = +ic.dataset.n,
+        x0 = e.clientX,
+        y0 = e.clientY;
+      let ghost = null,
+        at = null,
+        raf = 0;
+      try {
+        ic.setPointerCapture(e.pointerId);
+      } catch (er) {}
+      const roll = () => {
+        if (!ghost || !at) return;
+        const tr = $app.querySelector('.wtray'),
+          lo = tr ? tr.getBoundingClientRect().top - 30 : innerHeight - 60;
+        if (at.clientY < 110) scrollBy(0, -10);
+        else if (at.clientY > lo) scrollBy(0, 10);
+        raf = requestAnimationFrame(roll);
+      };
+      const move = (ev) => {
+        if (!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 10) return;
+        if (!windG) return;
+        if (!ghost) {
+          ghost = document.createElement('div');
+          ghost.className = 'wghost';
+          ghost.textContent = BYN[n].icon;
+          document.body.appendChild(ghost);
+          windG.pick = n;
+          ic.classList.add('on', 'lift');
+          raf = requestAnimationFrame(roll);
+        }
+        at = ev;
+        ghost.style.transform = `translate(${ev.clientX}px, ${ev.clientY}px)`;
+      };
+      const up = (ev) => {
+        ic.removeEventListener('pointermove', move);
+        ic.removeEventListener('pointerup', up);
+        ic.removeEventListener('pointercancel', up);
+        cancelAnimationFrame(raf);
+        if (!ghost) return; // (a tap: the sign is picked by its click)
+        ghost.remove();
+        ic._drag = Date.now();
+        const hit = ev.type === 'pointerup' && document.elementFromPoint(ev.clientX, ev.clientY),
+          nd = hit && hit.closest('.node.wnode');
+        if (nd && windG) windTry(S[+nd.dataset.i].n, nd);
+        else windPaint();
+      };
+      ic.addEventListener('pointermove', move);
+      ic.addEventListener('pointerup', up);
+      ic.addEventListener('pointercancel', up);
+    });
+  }
+  function windTry(n, nd) {
+    if (!windG || windG.done.includes(n)) return;
+    if (windG.pick == null) {
+      sfx.tap();
+      const t = $app.querySelector('.wtray');
+      if (t) t.classList.remove('nudge'), void t.offsetWidth, t.classList.add('nudge');
+      return;
+    }
+    if (windG.pick !== n) {
+      sfx.boop();
+      nd.classList.remove('wno');
+      void nd.offsetWidth;
+      nd.classList.add('wno');
+      return windPaint();
+    }
+    windG.done.push(n);
+    windG.pick = null;
+    sfx.chime();
+    windPaint();
+    burstAt(nd, 10, ['✨', '⭐', '💚']);
+    if (windG.done.length === windG.ns.length) setTimeout(windWin, 900);
+  }
+  // every sign back: MāshāAllāh, and the day's sticker (one a day)
+  function windWin() {
+    if (!windG) return;
+    const prof = P(),
+      wi = windG.wi,
+      gift = prof.wind[1] !== today() && windGift(prof);
+    if (gift) prof.wind[1] = today();
+    windG = null;
+    save();
+    render();
+    sfx.win();
+    const g = gift && prof.pending[0];
+    windCard(`MāshāAllāh! Every sign in <b>${worldName(wi)}</b> is back in its place.${gift ? '' : ' Come back tomorrow for a new sticker!'}`, g ? `<button class="giftbtn dgift" data-act="opengift"><span class="rattle">${giftArt(g)}</span><b>A sticker for you!</b><small>Tap to open</small></button>` : '');
+  }
+  // the windmill's stickers first (a new one, then gold of one won, then shimmer of a gold one); all won: a bonus one
+  function windGift(prof) {
+    const have = new Set([...prof.stickers, ...prof.pending.filter((g) => g.k === 's').map((g) => g.id)]),
+      left = ART.STICKERS.filter((x) => x.wind && !have.has(x.id)),
+      tier = (x) => (!x.foil ? 0 : x.foil === 'gold' ? (have.has(x.of) ? 1 : 3) : have.has('gold-' + x.of) ? 2 : 4),
+      best = Math.min(...left.map(tier)),
+      pool = left.filter((x) => tier(x) === best);
+    if (pool.length) {
+      prof.pending.unshift({ k: 's', id: pool[(Math.random() * pool.length) | 0].id, m: 1 });
+      return true;
+    }
+    const n = prof.pending.length;
+    if (!(giveBonusSticker(prof) || giveSurprise(prof, true, true)) || prof.pending.length === n) return false;
+    prof.pending.unshift(prof.pending.pop()); // (it's the one opened now)
+    return true;
+  }
+  function windStop() {
+    windG = null;
+    document.querySelectorAll('.wghost').forEach((g) => g.remove());
+    render();
+  }
+  // once a week the windmill whirls by itself (when no card is up, and a world is finished)
+  function maybeWind() {
+    const prof = P(),
+      m = document.getElementById('modal'),
+      last = prof.made && prof.wind[0];
+    if (st.view !== 'map' || inGarden || windG || riddleOn || m.classList.contains('show') || document.body.classList.contains('busy') || noExplorers() || !prof.made) return;
+    if (last && (Date.parse(today()) - Date.parse(last)) / 864e5 < 7) return;
+    if (windWorlds(prof).length) windBlow(null, true);
+  }
+  setInterval(() => !document.hidden && st.view === 'map' && maybeWind(), 20000);
   /* ================= THE BACKYARD (v2.15.0) =================
      Behind My House, fenced all round: My Tree in its own world (as in My Tree), the back of the house, the tap on its
      post. On the map, tap the lawn to come here (the tree itself opens My Tree). Here: tap the tap and the watering
@@ -9831,7 +10411,7 @@
   function maybeElder() {
     const prof = P(),
       m = document.getElementById('modal');
-    if (!prefs.teacher || st.view !== 'map' || m.classList.contains('show') || document.body.classList.contains('busy') || noExplorers() || !prof.made) return;
+    if (!prefs.teacher || st.view !== 'map' || windG || m.classList.contains('show') || document.body.classList.contains('busy') || noExplorers() || !prof.made) return;
     // a rematch (once the things are back) comes on the usual timer too, not straight after revising
     const re = prof.rematchReady.length > 0;
     if (!re && !memorizedList(prof).length) return;
@@ -10602,5 +11182,5 @@
   registerOffline();
   if (linkCode) setTimeout(() => openSync(linkCode, `${appURL()}#sync=${linkCode}`), 400);
   if (justUpdated) loadChangelog().then(() => st.view === 'splash' && render());
-  window.__lhq = { starBadges: giveStarBadges, st: () => st, store: () => store, go, player, elder: { strikeFor, blocksOf, WORLD_THROWS, maybe: maybeElder, world: elderWorld, size: testSize, tap: tapElder }, sunDown, journal: JKEYS, countDay, installSteps: showInstallSteps, cleanStore, cleanProfile, syncCtx, openSync, markNow, fabTarget, riddleNow, riddleCount, occasion, treeInfo, hungry: () => treeHungry, treeReset: () => (treeFedAt = 0), critterFor, riddleSet: (k, clue) => riddleOn && ((riddleOn.k = k), (riddleOn.pic = null), clue && (riddleOn.clue = clue)), riddleKey: () => riddleOn && riddleOn.k, riddlePic: () => riddleOn && riddleOn.pic, picAt, spot: () => spot, houseTrip, bonusSticker: giveBonusSticker, surprise: giveSurprise, levelGift: giveLevelGift, lastKind, garden: (v) => (v != null && (inGarden = !!v), inGarden), gardenGift: giveGardenGift, riddleKeys: (rz) => RIDDLE_SETS(rz).flat(), riddleSets: (rz) => RIDDLE_SETS(rz), pieces: piecesOf, chainNow, prefs: () => prefs, achievements, winnable, mergeInto }; // for testing in the browser console
+  window.__lhq = { starBadges: giveStarBadges, st: () => st, store: () => store, go, player, elder: { strikeFor, blocksOf, WORLD_THROWS, maybe: maybeElder, world: elderWorld, size: testSize, tap: tapElder }, sunDown, journal: JKEYS, countDay, installSteps: showInstallSteps, cleanStore, cleanProfile, syncCtx, openSync, markNow, fabTarget, riddleNow, riddleCount, occasion, treeInfo, hungry: () => treeHungry, treeReset: () => (treeFedAt = 0), critterFor, riddleSet: (k, clue) => riddleOn && ((riddleOn.k = k), (riddleOn.pic = null), clue && (riddleOn.clue = clue)), riddleKey: () => riddleOn && riddleOn.k, riddlePic: () => riddleOn && riddleOn.pic, picAt, spot: () => spot, houseTrip, bonusSticker: giveBonusSticker, surprise: giveSurprise, levelGift: giveLevelGift, lastKind, garden: (v) => (v != null && (inGarden = !!v), inGarden), gardenGift: giveGardenGift, riddleKeys: (rz) => RIDDLE_SETS(rz).flat(), riddleSets: (rz) => RIDDLE_SETS(rz), pieces: piecesOf, chainNow, prefs: () => prefs, achievements, winnable, mergeInto, wind: { worlds: () => windWorlds(P()), game: () => windG, maybe: maybeWind, gift: windGift }, scrap: { pages: () => scrapGet(), reset: () => (scrapPages = null) } }; // for testing in the browser console
 })();

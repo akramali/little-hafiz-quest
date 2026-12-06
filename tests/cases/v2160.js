@@ -1,0 +1,194 @@
+// v2.16.0: the windmill's wind (five taps on World 1's windmill, or by itself once a week): a finished world's signs
+// blown off its stops, put back from a tray (tap, or drag); one sticker a day (the windmill's own); ✕ stops any time.
+// My Scrapbook on the study's desk: pages saved from the easel (📒 Save, at most 10; Undo and Redo there), stickers put
+// on, moved, turned and taken off; kept on the phone
+(async () => {
+  const full = (parts) => ({ parts: Array.from({ length: parts }, () => ({ learn: 1, words: 1, order: 1, next: 1, path: 3, la: 0, wa: 0 })), all: parts > 1 ? 3 : 0 });
+  const part = { parts: [{ learn: 1, words: 1, order: 0, next: 0, path: 1, la: 0, wa: 0 }], all: 0 };
+  fixture({ stickers: ['moon', 'star', 'sun', 'kite', 'bee'], prog: { 114: full(1), 113: full(1), 112: part, 111: part, 110: part, 109: part, 108: part } });
+  const { w, d, L } = await openGame();
+  w.__occasion = '';
+  w.__bedtime = false;
+  const errs = watchErrors(w);
+  const A = w.LHQ_ART, S = w.LHQ_DATA.surahs, P = () => L.store().profiles[0];
+  const click = async (el, ms = 300) => { el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(ms); return el; };
+  const until = async (f, ms = 3000) => { const t0 = Date.now(); while (!f() && Date.now() - t0 < ms) await wait(60); return f(); };
+  const card = () => d.querySelector('#modal.show .windcard');
+  const day = (t) => { const x = new Date(t); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  const node = (n) => d.querySelector(`#map .node[data-i="${S.findIndex((s) => s.n === n)}"]`);
+  // 0. the windmill's stickers
+  const WS = A.STICKERS.filter((x) => x.wind);
+  ok('thirty new stickers for the windmill, each with a gold and a shimmer edition (90), all drawn', WS.length === 90 && WS.filter((x) => !x.foil).length === 30 && WS.every((x) => A.sticker(x.id).length > 200));
+  ok('…never bonus stickers or surprises', L.st && (() => { const p = JSON.parse(JSON.stringify(P())); for (let i = 0; i < 40; i++) L.bonusSticker(p); return !p.pending.some((g) => g.k === 's' && /^((gold|holo)-)?w-/.test(g.id)); })());
+  ok('finished worlds: World 1 (every sūrah memorized or a checkpoint done), not World 2 (one sūrah)', JSON.stringify(L.wind.worlds()) === '[0]', JSON.stringify(L.wind.worlds()));
+  // 1. five taps on the windmill: the wind
+  L.go('map');
+  await wait(1500);
+  const millEl = () => d.querySelector('#map .mprop[data-k="meadow-windmill"]'), mill = millEl();
+  ok('World 1 has its windmill on the map', !!mill);
+  mill.scrollIntoView({ block: 'center' });
+  for (let i = 0; i < 4; i++) await click(mill, 150);
+  await wait(500);
+  ok('four taps: nothing yet', !card());
+  await click(mill, 700);
+  ok('the fifth: “Whoosh! The wind blew the signs off…”, with Put them back and Not now', !!card() && /First Steps/.test(card().textContent) && !!card().querySelector('[data-act=windgo]') && !!card().querySelector('.cardx'));
+  await click(card().querySelector('[data-act=windgo]'), 1400);
+  const wn = () => [...d.querySelectorAll('#map .node.wnode')];
+  ok('its six stops are empty (numbers and names hidden), the other worlds’ stops as they were', wn().length === 6 && wn().every((x) => x.classList.contains('wempty')) && getComputedStyle(wn()[0].querySelector('.nico')).visibility === 'hidden' && getComputedStyle(wn()[0].querySelector('.nlab')).visibility === 'hidden' && !node(108).classList.contains('wnode'));
+  const tray = () => d.querySelector('.wtray');
+  ok('a tray of the six signs, mixed up, with a ✕', !!tray() && tray().querySelectorAll('.wico').length === 6 && !!tray().querySelector('[data-act=windx]') && [...tray().querySelectorAll('.wico')].map((x) => x.dataset.n).join() !== '114,113,112,111,110,109');
+  // a wrong stop: it shakes, nothing placed
+  await click(tray().querySelector('.wico[data-n="114"]'), 150);
+  ok('a sign tapped is picked', tray().querySelector('.wico[data-n="114"]').classList.contains('on'));
+  await click(node(113), 300);
+  ok('the wrong stop: it shakes, the sign stays in the tray', node(113).classList.contains('wno') && !node(113).classList.contains('wok') && tray().querySelectorAll('.wico').length === 6);
+  await click(node(114), 300);
+  ok('the right stop: green, its sign back, gone from the tray', node(114).classList.contains('wok') && getComputedStyle(node(114).querySelector('.nico')).visibility === 'visible' && tray().querySelectorAll('.wico').length === 5);
+  await click(node(112), 300);
+  ok('a stop tapped with no sign picked: nothing (the tray nudges)', !node(112).classList.contains('wok') && tray().classList.contains('nudge'));
+  ok('the other stops do nothing while it’s on (no sūrah opens)', (await click(node(108), 300)) && L.st().view === 'map');
+  // drag a sign to its stop
+  node(113).scrollIntoView({ block: 'center' });
+  await wait(300);
+  const ic = tray().querySelector('.wico[data-n="113"]'), ir = ic.getBoundingClientRect(), nr = node(113).getBoundingClientRect();
+  const pe = (t, x, y) => ic.dispatchEvent(new w.PointerEvent(t, { pointerId: 1, clientX: x, clientY: y, bubbles: true }));
+  pe('pointerdown', ir.left + 20, ir.top + 20);
+  for (let i = 1; i <= 6; i++) pe('pointermove', ir.left + 20 + ((nr.left + 44 - ir.left - 20) * i) / 6, ir.top + 20 + ((nr.top + 44 - ir.top - 20) * i) / 6);
+  ok('a sign dragged: it follows the finger', !!d.querySelector('.wghost'));
+  pe('pointerup', nr.left + 44, nr.top + 44);
+  await wait(300);
+  ok('…dropped on its stop: green', node(113).classList.contains('wok') && !d.querySelector('.wghost'));
+  ok('the Teacher doesn’t come while it’s on', (L.elder.maybe(), !d.querySelector('#modal.show')));
+  for (const n of [112, 111, 110, 109]) {
+    await click(tray().querySelector(`.wico[data-n="${n}"]`), 120);
+    await click(node(n), 200);
+  }
+  await until(() => card(), 2500);
+  ok('every sign back: MāshāAllāh, and a sticker (the gift box)', !!card() && /MāshāAllāh/.test(card().textContent) && !!card().querySelector('.giftbtn') && !d.querySelector('.wtray') && !d.querySelector('.wnode'));
+  ok('…one of the windmill’s, the day noted', /^w-/.test(P().pending[0].id) && P().wind[1] === day(Date.now()));
+  await click(card().querySelector('[data-act=opengift]'), 900);
+  ok('…opened: it’s theirs', P().stickers.some((id) => /^w-/.test(id)));
+  d.querySelectorAll('#modal.show [data-act=cno], #modal.show [data-act=closemodal], #modal.show .btn.go').forEach((b) => b.click());
+  await wait(400);
+  // again the same day: no sticker; ✕ stops
+  for (let i = 0; i < 5; i++) await click(millEl(), 120);
+  await until(() => card(), 1500);
+  await click(card().querySelector('[data-act=windgo]'), 1400);
+  ok('again (as often as they like)', wn().length === 6);
+  await click(tray().querySelector('[data-act=windx]'), 400);
+  ok('✕ stops it: the stops as they were, the tray gone', !wn().length && !tray() && getComputedStyle(node(114).querySelector('.nnum')).visibility === 'visible');
+  for (let i = 0; i < 5; i++) await click(millEl(), 120);
+  await until(() => card(), 1500);
+  await click(card().querySelector('[data-act=windgo]'), 1400);
+  for (const n of [114, 113, 112, 111, 110, 109]) {
+    await click(tray().querySelector(`.wico[data-n="${n}"]`), 100);
+    await click(node(n), 150);
+  }
+  await until(() => card(), 2500);
+  ok('finished again the same day: well done, no sticker (one a day)', !!card() && !card().querySelector('.giftbtn') && /tomorrow/.test(card().textContent));
+  await click(card().querySelector('[data-act=cno]'), 400);
+  // 2. once a week, by itself
+  P().wind[0] = day(Date.now() - 6 * 864e5);
+  L.wind.maybe();
+  ok('six days since the wind came by itself: not yet', !card());
+  P().wind[0] = day(Date.now() - 7 * 864e5);
+  L.wind.maybe();
+  ok('a week: the windmill whirls, the wind blows (the card offers Not now)', !!card() && P().wind[0] === day(Date.now()) && !!card().querySelector('.btn:not(.go)[data-act=cno]'));
+  await click(card().querySelector('[data-act=cno]'), 400);
+  L.wind.maybe();
+  ok('…and not again that week', !card());
+  // 3. backups and links carry the windmill's days
+  const raw = await w.LHQ_SYNC.decode(await w.LHQ_SYNC.encode(P(), L.syncCtx()), L.syncCtx());
+  ok('a family link carries the windmill’s days', JSON.stringify(L.cleanProfile(raw).wind) === JSON.stringify(P().wind), JSON.stringify(raw.wind));
+  const other = L.cleanProfile(JSON.parse(JSON.stringify(P())));
+  other.wind = ['', ''];
+  L.mergeInto(other, P());
+  ok('…and merging keeps the later days', JSON.stringify(other.wind) === JSON.stringify(P().wind));
+  // 4. the scrapbook on the study's desk
+  L.garden(true);
+  L.go('house', { x: 1880 + 400, fl: 0, face: -1 });
+  await wait(1200);
+  const sb = d.querySelector('.hsvg [data-h=scrap]');
+  ok('a scrapbook on the study’s desk', !!sb);
+  await click(sb, 100);
+  await until(() => d.querySelector('.sbtrip'), 5000);
+  ok('tapped: the explorer walks over, the book pops up and a warm glow opens it (v2.16.0)', !!d.querySelector('.sbtrip .gt-glow') && sb.classList.contains('sbpop'));
+  await until(() => L.st().view === 'scrap', 2000);
+  ok('…the scrapbook settles in; empty, its page 1 is the easel’s own drawing', !!d.querySelector('.sbscr.opening') && L.scrap.pages().length === 1 && /^data:image\/svg\+xml/.test(d.querySelector('.sb-pg img').src) && /Page 1 of 1/.test(d.querySelector('.sbscr .bar-title small').textContent));
+  await wait(900);
+  ok('…quickly (the glow gone, under 1.5 s)', !d.querySelector('.sbtrip') && !d.querySelector('.sbscr.opening'));
+  L.go('easel', { ret: L.st().ret });
+  await wait(700);
+  const cv = d.querySelector('.ez-cv'), cr = cv.getBoundingClientRect();
+  const draw = (x0, y0, x1, y1) => { const e = (t, x, y) => cv.dispatchEvent(new w.PointerEvent(t, { pointerId: 2, clientX: cr.left + x, clientY: cr.top + y, bubbles: true })); e('pointerdown', x0, y0); for (let i = 1; i <= 8; i++) e('pointermove', x0 + ((x1 - x0) * i) / 8, y0 + ((y1 - y0) * i) / 8); e('pointerup', x1, y1); };
+  const blank = () => { const dd = cv.getContext('2d').getImageData(0, 0, 600, 780).data; for (let i = 0; i < dd.length; i += 16) if (Math.abs(dd[i] - 255) + Math.abs(dd[i + 1] - 250) + Math.abs(dd[i + 2] - 240) > 30) return false; return true; };
+  ok('Undo and Redo, both off on a fresh page', d.querySelector('[data-act=ezundo]').disabled && d.querySelector('[data-act=ezredo]').disabled);
+  await click(d.querySelector('[data-act=ezclear]'), 200);
+  draw(40, 60, 200, 260);
+  ok('a stroke: Undo on', !d.querySelector('[data-act=ezundo]').disabled && !blank());
+  await click(d.querySelector('[data-act=ezundo]'), 200);
+  ok('Undo: the stroke gone, Redo on', blank() && !d.querySelector('[data-act=ezredo]').disabled);
+  await click(d.querySelector('[data-act=ezredo]'), 200);
+  ok('Redo: back again', !blank() && d.querySelector('[data-act=ezredo]').disabled);
+  await click(d.querySelector('[data-act=ezbook]'), 300);
+  ok('📒 Save: a page in the scrapbook after the easel’s own (kept on the phone), “Scrapbook 2 of 10”', L.scrap.pages().length === 2 && JSON.parse(w.localStorage.getItem('lhq_scrap_' + P().id)).length === 2 && /2 of 10/.test(d.querySelector('.ezscr .bar-title small').textContent));
+  await click(d.querySelector('[data-act=ezbook]'), 300);
+  ok('…saved again unchanged: not twice', L.scrap.pages().length === 2);
+  const pages = L.scrap.pages();
+  for (let i = 0; i < 8; i++) pages.push({ img: pages[1].img, st: [] });
+  draw(300, 300, 500, 500);
+  await click(d.querySelector('[data-act=ezbook]'), 300);
+  ok('ten pages: Save says the scrapbook is full (open it, or keep drawing)', pages.length === 10 && !!d.querySelector('#modal.show .sbfull [data-act=ezopenbook]'));
+  await click(d.querySelector('#modal.show [data-act=ezopenbook]'), 700);
+  ok('“Open it”: the scrapbook, page 1 of 10', L.st().view === 'scrap' && /Page 1 of 10/.test(d.querySelector('.sbscr .bar-title small').textContent) && d.querySelectorAll('.sb-dots i').length === 10);
+  // stickers on a page
+  const dr = () => d.querySelector('.sb-dr');
+  ok('the drawer of stickers (down: a strip of them)', !!dr() && !dr().classList.contains('open') && dr().querySelectorAll('.sb-s').length > 0);
+  await click(d.querySelector('[data-act=sbdrawer]'), 300);
+  ok('pulled up: all of them', dr().classList.contains('open') && dr().querySelectorAll('.sb-s').length === P().stickers.filter((id) => !/^(stars|world)\d/.test(id)).length);
+  const id0 = dr().querySelector('.sb-s').dataset.id;
+  await click(dr().querySelector('.sb-s'), 300);
+  const sts = () => L.scrap.pages()[0].st;
+  ok('a sticker tapped: on the page, picked (↻ and ✕), the drawer down', sts().length === 1 && sts()[0][0] === id0 && !!d.querySelector('.sb-st.sel .sb-rot') && !dr().classList.contains('open'));
+  const pg = d.querySelector('.sb-pg'), pr = pg.getBoundingClientRect(), pp = (t, x, y, el) => (el || pg).dispatchEvent(new w.PointerEvent(t, { pointerId: 3, clientX: x, clientY: y, bubbles: true }));
+  const sr = () => d.querySelector('.sb-st.sel').getBoundingClientRect();
+  let r0 = sr();
+  pp('pointerdown', r0.left + r0.width / 2, r0.top + r0.height / 2, d.querySelector('.sb-st.sel'));
+  pp('pointermove', r0.left + r0.width / 2 - 60, r0.top + r0.height / 2 + 80);
+  pp('pointerup', r0.left + r0.width / 2 - 60, r0.top + r0.height / 2 + 80);
+  ok('dragged: it moves (kept)', Math.abs(sts()[0][1] - (0.5 - 60 / pr.width)) < 0.01 && Math.abs(sts()[0][2] - (0.42 + 80 / pr.height)) < 0.01 && JSON.parse(w.localStorage.getItem('lhq_scrap_' + P().id))[0].st[0][1] === sts()[0][1]);
+  r0 = sr();
+  const w0 = d.querySelector('.sb-st.sel').offsetWidth, rot = d.querySelector('.sb-rot'), rr = rot.getBoundingClientRect(), cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2;
+  pp('pointerdown', rr.left + rr.width / 2, rr.top + rr.height / 2, rot);
+  const a = Math.atan2(rr.top + rr.height / 2 - cy, rr.left + rr.width / 2 - cx) + Math.PI / 2, dist = Math.hypot(rr.left + rr.width / 2 - cx, rr.top + rr.height / 2 - cy);
+  pp('pointermove', cx + dist * Math.cos(a), cy + dist * Math.sin(a));
+  pp('pointerup', cx + dist * Math.cos(a), cy + dist * Math.sin(a));
+  ok('↻ turned a quarter round, never bigger or smaller', Math.abs(sts()[0][3] - 90) < 3 && d.querySelector('.sb-st.sel').offsetWidth === w0, sts()[0][3]);
+  pp('pointerdown', pr.left + 10, pr.top + pr.height - 10);
+  ok('a tap on the page: put down', !d.querySelector('.sb-st.sel'));
+  await click(d.querySelector('[data-act=sbdrawer]'), 200);
+  await click(dr().querySelectorAll('.sb-s')[1], 300);
+  ok('another one on', sts().length === 2);
+  const x = d.querySelector('.sb-st.sel .sb-x');
+  pp('pointerdown', 0, 0, x);
+  ok('✕ takes it off', sts().length === 1);
+  await click(d.querySelector('[data-act=sbpage][data-d="1"]'), 400);
+  ok('› the next page', /Page 2 of 10/.test(d.querySelector('.sbscr .bar-title small').textContent));
+  await click(d.querySelector('[data-act=sbpage][data-d="-1"]'), 400);
+  await click(d.querySelector('[data-act=sbclear]'), 300);
+  await click(d.querySelector('#modal.show [data-act=cyes]'), 400);
+  ok('🧽 every sticker off the page', sts().length === 0 && !d.querySelector('.sb-st'));
+  await click(d.querySelector('[data-act=sbdel]'), 300);
+  await click(d.querySelector('#modal.show [data-act=cyes]'), 400);
+  ok('🗑️ the page taken out: nine left', L.scrap.pages().length === 9 && /of 9/.test(d.querySelector('.sbscr .bar-title small').textContent));
+  L.scrap.reset();
+  ok('kept on the phone: read back the same', L.scrap.pages().length === 9);
+  await click(d.querySelector('.bar [data-act=back]'), 700);
+  ok('back: to the easel (the drawing still on it)', L.st().view === 'easel' && !blank());
+  L.scrap.pages().splice(0, 9);
+  L.scrap.reset();
+  w.localStorage.setItem('lhq_scrap_' + P().id, '[]');
+  ok('every page taken out: the easel’s own drawing is page 1 again', L.scrap.pages().length === 1 && /^data:image\/svg/.test(L.scrap.pages()[0].img));
+  ok('no errors', !errs.length, errs.join(' | '));
+  done();
+})();
