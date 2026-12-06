@@ -5884,7 +5884,7 @@
               <clipPath id="hglc"><circle r="21"/></clipPath>
               <circle r="21" fill="#4fa6f0"/>
               <g clip-path="url(#hglc)"><g class="hgl-land" fill="#5fbf4a" stroke="#2e7d4a" stroke-width="1">${[0, 70, 140, 210].map(land).join('')}</g>
-                ${[-12, -4, 4, 12].map((ly) => `<ellipse cx="0" cy="${ly}" rx="${n(Math.sqrt(441 - ly * ly))}" ry="3" fill="none" stroke="#fff" stroke-width=".9" opacity=".45"/>`).join('')}<ellipse rx="9" ry="21" fill="none" stroke="#fff" stroke-width=".9" opacity=".4"/><path d="M0 -21 V21" stroke="#fff" stroke-width=".9" opacity=".4"/>
+                ${[-12, -4, 4, 12].map((ly) => `<ellipse cx="0" cy="${ly}" rx="${n(Math.sqrt(441 - ly * ly))}" ry="3" fill="none" stroke="#fff" stroke-width=".7" opacity=".16"/>`).join('')}<ellipse rx="9" ry="21" fill="none" stroke="#fff" stroke-width=".7" opacity=".14"/><path d="M0 -21 V21" stroke="#fff" stroke-width=".7" opacity=".14"/>
                 <path d="M2 -21 A21 21 0 0 1 2 21 A14 21 0 0 0 2 -21Z" fill="#2b2a5a" opacity=".22"/><ellipse cx="-8" cy="-10" rx="6" ry="3.6" fill="#fff" opacity=".5" transform="rotate(-35 -8 -10)"/></g>
               <circle r="21" fill="none" stroke="${I}" stroke-width="2"/>${[-27, 27].map((py) => `<circle cy="${py}" r="2.6" fill="#e0b84a" stroke="${I}" stroke-width="1.2"/>`).join('')}
             </g></g>`;

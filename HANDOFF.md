@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.9 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.10 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -437,6 +437,7 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   Swinging doors open 32% wide (the fridge's no longer runs past the kitchen's side wall, where the room is cut) with
   their thickness along the free edge (`drop-shadow` before the flip); a drawer pulled out is moved to the end of its
   group so its front is drawn over the drawer below.
+  **v2.16.10:** the globe's latitude and longitude lines much fainter (opacity ~0.15, thinner), the earth showing.
 - **The Hidden Garden's home on a wide screen (v2.16.7):** the backyard's sky is clipped to its frame (`.mback svg` is
   `overflow: visible`, so its sky, scaled up on a wide screen, ran far below as a pale band over the grass and the whole
   front garden); its hills are drawn at the phone's size side by side, every other one mirrored (one scaled to the width
