@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.5 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.6 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -397,6 +397,11 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   no sticker ("come back tomorrow"). `prof.wind` = [weekly day, sticker day] is in `newProfile`/`cleanProfile`, `mergeInto`
   (the later days) and the family link's extras (version 9). The test fixture sets `wind[0]` to today so the weekly wind
   stays out of other tests. Test: `v2160`.
+  **v2.16.6:** any world can be blown, learnt or not, the Hidden Garden too (`windWorlds()` = the seven and `GARDEN_W`;
+  the user: children learn the order before the sūrahs), picked at random (`window.__windW` in tests). The Garden's: 🔎
+  Put them back goes through its gate (`gardenTrip`) and starts once its map is up and no card is showing. The weekly
+  wind waits until the explorer has begun (`begun`). A stop with its sign back shows its name, number, tick and campfire
+  again, as on the map (only `.wempty` stops hide them), so the names fill in as the order is solved.
 - **Zooming (v2.14.13):** pinched in, everything keeps moving (children zoom in to see moving things; never pause
   them). A phone can leave parts of a moving drawing (an explorer's hair, hat: the head group moves) unpainted at the
   new size until zoomed back out, so `visualViewport` resize: once the zoom settles (220 ms), and every 2 s while

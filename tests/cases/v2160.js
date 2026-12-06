@@ -20,7 +20,8 @@
   const WS = A.STICKERS.filter((x) => x.wind);
   ok('thirty new stickers for the windmill, each with a gold and a shimmer edition (90), all drawn', WS.length === 90 && WS.filter((x) => !x.foil).length === 30 && WS.every((x) => A.sticker(x.id).length > 200));
   ok('…never bonus stickers or surprises', L.st && (() => { const p = JSON.parse(JSON.stringify(P())); for (let i = 0; i < 40; i++) L.bonusSticker(p); return !p.pending.some((g) => g.k === 's' && /^((gold|holo)-)?w-/.test(g.id)); })());
-  ok('finished worlds: World 1 (every sūrah memorized or a checkpoint done), not World 2 (one sūrah)', JSON.stringify(L.wind.worlds()) === '[0]', JSON.stringify(L.wind.worlds()));
+  ok('every world can be blown, learnt or not, the Hidden Garden too (v2.16.6)', JSON.stringify(L.wind.worlds()) === '[0,1,2,3,4,5,6,7]', JSON.stringify(L.wind.worlds()));
+  w.__windW = 0; // (the tests choose the world; it's random in play)
   // 1. five taps on the windmill: the wind
   L.go('map');
   await wait(1500);
@@ -44,6 +45,7 @@
   ok('the wrong stop: it shakes, the sign stays in the tray', node(113).classList.contains('wno') && !node(113).classList.contains('wok') && tray().querySelectorAll('.wico').length === 6);
   await click(node(114), 300);
   ok('the right stop: green, its sign back, gone from the tray', node(114).classList.contains('wok') && getComputedStyle(node(114).querySelector('.nico')).visibility === 'visible' && tray().querySelectorAll('.wico').length === 5);
+  ok('…its name and number back too (v2.16.6); the others still blank', getComputedStyle(node(114).querySelector('.nlab')).visibility === 'visible' && getComputedStyle(node(114).querySelector('.nnum')).visibility === 'visible' && getComputedStyle(node(113).querySelector('.nlab')).visibility === 'hidden');
   await click(node(112), 300);
   ok('a stop tapped with no sign picked: nothing (the tray nudges)', !node(112).classList.contains('wok') && tray().classList.contains('nudge'));
   ok('the other stops do nothing while it’s on (no sūrah opens)', (await click(node(108), 300)) && L.st().view === 'map');
@@ -87,6 +89,20 @@
   await until(() => card(), 2500);
   ok('finished again the same day: well done, no sticker (one a day)', !!card() && !card().querySelector('.giftbtn') && /tomorrow/.test(card().textContent));
   await click(card().querySelector('[data-act=cno]'), 400);
+  // 1b. (v2.16.6) the Hidden Garden's signs: through its gate to its map, then the wind
+  w.__windW = 7;
+  for (let i = 0; i < 5; i++) await click(millEl(), 120);
+  await until(() => card(), 1500);
+  ok('the Hidden Garden can be blown too', /Hidden Garden/.test(card().textContent));
+  await click(card().querySelector('[data-act=windgo]'), 100);
+  const GS = S.filter((s) => s.garden);
+  await until(() => wn().length === GS.length && tray(), 8000);
+  ok('…through its gate to the Garden’s map, its stops empty, their signs in the tray', L.garden() && wn().length === GS.length && tray().querySelectorAll('.wico').length === GS.length);
+  await click(tray().querySelector('[data-act=windx]'), 400);
+  L.garden(false);
+  L.go('map');
+  await wait(1200);
+  w.__windW = 0;
   // 2. once a week, by itself
   P().wind[0] = day(Date.now() - 6 * 864e5);
   L.wind.maybe();

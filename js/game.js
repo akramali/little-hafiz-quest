@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.16.5';
+  const VERSION = '2.16.6';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -5548,10 +5548,25 @@
           render();
         });
         break;
-      case 'windgo':
+      case 'windgo': {
         hideModal();
-        if (windNext != null && st.view === 'map') windStart(windNext);
+        if (windNext == null || st.view !== 'map') break;
+        const wi = windNext,
+          garden = wi === GARDEN_W;
+        if (garden === inGarden) {
+          windStart(wi);
+          break;
+        }
+        // (v2.16.6) the Hidden Garden's signs: through its gate to its map first (or back down from it), then the wind
+        gardenTrip(garden, garden ? document.querySelector('.mgate8') : null);
+        const t0 = Date.now(),
+          wait = () => {
+            if (st.view === 'map' && inGarden === garden && windNode(worldSurahs(wi)[0].n) && !document.body.classList.contains('busy') && !document.getElementById('modal').classList.contains('show')) return setTimeout(() => st.view === 'map' && !windG && windStart(wi), 300);
+            if (st.view === 'map' && Date.now() - t0 < 30000) setTimeout(wait, 150); // (a welcome card there first: after it)
+          };
+        wait();
         break;
+      }
       case 'windx':
         sfx.tap();
         windStop();
@@ -9517,11 +9532,8 @@
      every stop of a world the explorer has finished (each sūrah memorized, golden, or a checkpoint done at least) and
      they put them back: tap a sign in the tray, then its stop (or drag it there); the right one turns green. A sticker
      a day (the windmill's own, then their gold and shimmer editions), as often as they like; ✕ stops any time. */
-  const windOk = (s, prof) => {
-    const r = prof.prog[s.n];
-    return surahDone(s, prof) || !!(r && r.parts.some((x) => x && (x.path || partStars(x) >= 4)));
-  };
-  const windWorlds = (prof) => WORLDS.map((_, wi) => wi).filter((wi) => worldSurahs(wi).every((s) => windOk(s, prof)));
+  // (v2.16.6) any world, the Hidden Garden too, learnt or not: children learn the order before the sūrahs themselves
+  const windWorlds = () => [...WORLDS.keys(), GARDEN_W];
   let windG = null, // the game on the map: { wi, ns: the world's sūrahs, tray: their signs mixed up, done: [n…], pick: n }
     windNext = null; // the world the wind just blew (the card's "Put them back" starts it)
   const windNode = (n) => document.querySelector(`#map .node[data-i="${S.indexOf(BYN[n])}"]`);
@@ -9532,10 +9544,9 @@
   }
   function windBlow(mill, weekly) {
     const prof = P(),
-      ws = windWorlds(prof);
+      ws = windWorlds();
     if (windG) return;
-    if (!ws.length) return weekly ? null : windCard('Whoosh! 🌬️ Finish every sūrah in a world, and the wind will blow its signs off for you to put back.');
-    const wi = ws[(Math.random() * ws.length) | 0];
+    const wi = window.__windW != null ? window.__windW : ws[(Math.random() * ws.length) | 0]; // (tests choose the world)
     if (weekly) {
       prof.wind[0] = today();
       save();
@@ -9544,7 +9555,7 @@
     if (mill) excite(mill);
     sfx.whoosh();
     windNext = wi;
-    windCard(`Whoosh! 🌬️ The wind blew the signs off the stops in <b>${worldName(wi)}</b>! Can you put them back?`, '<div class="row"><button class="btn go wide" data-act="windgo">🔎 Put them back</button><button class="btn wide" data-act="cno">Not now</button></div>');
+    windCard(`Whoosh! 🌬️ The wind blew the signs off the stops in <b>${worldName(wi).replace(/^The /, 'the ')}</b>! Can you put them back?`, '<div class="row"><button class="btn go wide" data-act="windgo">🔎 Put them back</button><button class="btn wide" data-act="cno">Not now</button></div>');
   }
   function windStart(wi) {
     const ns = worldSurahs(wi).map((s) => s.n);
@@ -9684,7 +9695,7 @@
     render();
     sfx.win();
     const g = gift && prof.pending[0];
-    windCard(`MāshāAllāh! Every sign in <b>${worldName(wi)}</b> is back in its place.${gift ? '' : ' Come back tomorrow for a new sticker!'}`, g ? `<button class="giftbtn dgift" data-act="opengift"><span class="rattle">${giftArt(g)}</span><b>A sticker for you!</b><small>Tap to open</small></button>` : '');
+    windCard(`MāshāAllāh! Every sign in <b>${worldName(wi).replace(/^The /, 'the ')}</b> is back in its place.${gift ? '' : ' Come back tomorrow for a new sticker!'}`, g ? `<button class="giftbtn dgift" data-act="opengift"><span class="rattle">${giftArt(g)}</span><b>A sticker for you!</b><small>Tap to open</small></button>` : '');
   }
   // the windmill's stickers first (a new one, then gold of one won, then shimmer of a gold one); all won: a bonus one
   function windGift(prof) {
@@ -9712,9 +9723,9 @@
     const prof = P(),
       m = document.getElementById('modal'),
       last = prof.made && prof.wind[0];
-    if (st.view !== 'map' || inGarden || windG || riddleOn || m.classList.contains('show') || document.body.classList.contains('busy') || noExplorers() || !prof.made) return;
+    if (st.view !== 'map' || inGarden || windG || riddleOn || m.classList.contains('show') || document.body.classList.contains('busy') || noExplorers() || !prof.made || !begun(prof)) return;
     if (last && (Date.parse(today()) - Date.parse(last)) / 864e5 < 7) return;
-    if (windWorlds(prof).length) windBlow(null, true);
+    windBlow(null, true);
   }
   setInterval(() => !document.hidden && st.view === 'map' && maybeWind(), 20000);
   /* ================= THE BACKYARD (v2.15.0) =================
@@ -11208,5 +11219,5 @@
   registerOffline();
   if (linkCode) setTimeout(() => openSync(linkCode, `${appURL()}#sync=${linkCode}`), 400);
   if (justUpdated) loadChangelog().then(() => st.view === 'splash' && render());
-  window.__lhq = { starBadges: giveStarBadges, st: () => st, store: () => store, go, player, elder: { strikeFor, blocksOf, WORLD_THROWS, maybe: maybeElder, world: elderWorld, size: testSize, tap: tapElder }, sunDown, journal: JKEYS, countDay, installSteps: showInstallSteps, cleanStore, cleanProfile, syncCtx, openSync, markNow, fabTarget, riddleNow, riddleCount, occasion, treeInfo, hungry: () => treeHungry, treeReset: () => (treeFedAt = 0), critterFor, riddleSet: (k, clue) => riddleOn && ((riddleOn.k = k), (riddleOn.pic = null), clue && (riddleOn.clue = clue)), riddleKey: () => riddleOn && riddleOn.k, riddlePic: () => riddleOn && riddleOn.pic, picAt, spot: () => spot, houseTrip, bonusSticker: giveBonusSticker, surprise: giveSurprise, levelGift: giveLevelGift, lastKind, garden: (v) => (v != null && (inGarden = !!v), inGarden), gardenGift: giveGardenGift, riddleKeys: (rz) => RIDDLE_SETS(rz).flat(), riddleSets: (rz) => RIDDLE_SETS(rz), pieces: piecesOf, chainNow, prefs: () => prefs, achievements, winnable, mergeInto, joinStreaks, wind: { worlds: () => windWorlds(P()), game: () => windG, maybe: maybeWind, gift: windGift }, scrap: { pages: () => scrapGet(), reset: () => (scrapPages = null) } }; // for testing in the browser console
+  window.__lhq = { starBadges: giveStarBadges, st: () => st, store: () => store, go, player, elder: { strikeFor, blocksOf, WORLD_THROWS, maybe: maybeElder, world: elderWorld, size: testSize, tap: tapElder }, sunDown, journal: JKEYS, countDay, installSteps: showInstallSteps, cleanStore, cleanProfile, syncCtx, openSync, markNow, fabTarget, riddleNow, riddleCount, occasion, treeInfo, hungry: () => treeHungry, treeReset: () => (treeFedAt = 0), critterFor, riddleSet: (k, clue) => riddleOn && ((riddleOn.k = k), (riddleOn.pic = null), clue && (riddleOn.clue = clue)), riddleKey: () => riddleOn && riddleOn.k, riddlePic: () => riddleOn && riddleOn.pic, picAt, spot: () => spot, houseTrip, bonusSticker: giveBonusSticker, surprise: giveSurprise, levelGift: giveLevelGift, lastKind, garden: (v) => (v != null && (inGarden = !!v), inGarden), gardenGift: giveGardenGift, riddleKeys: (rz) => RIDDLE_SETS(rz).flat(), riddleSets: (rz) => RIDDLE_SETS(rz), pieces: piecesOf, chainNow, prefs: () => prefs, achievements, winnable, mergeInto, joinStreaks, wind: { worlds: () => windWorlds(), game: () => windG, maybe: maybeWind, gift: windGift }, scrap: { pages: () => scrapGet(), reset: () => (scrapPages = null) } }; // for testing in the browser console
 })();

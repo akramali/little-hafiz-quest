@@ -14692,14 +14692,14 @@ body.v-house #bg {
   width: 120px;
   height: 120px;
 }
-.windon .node.wnode .nnum,
-.windon .node.wnode .nlab,
-.windon .node.wnode .ncheck,
-.windon .node.wnode .nfire,
-.windon .node.wnode .ngift,
-.windon .node.wnode .nfix,
-.windon .node.wnode .nring {
-  visibility: hidden;
+.windon .node.wempty .nnum,
+.windon .node.wempty .nlab,
+.windon .node.wempty .ncheck,
+.windon .node.wempty .nfire,
+.windon .node.wempty .ngift,
+.windon .node.wempty .nfix,
+.windon .node.wempty .nring {
+  visibility: hidden; /* (v2.16.6: a stop with its sign back shows its name, number and the rest, as on the map) */
 }
 .windon .node.wempty .nplat {
   background: #fffaf0;
