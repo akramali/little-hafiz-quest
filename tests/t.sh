@@ -8,7 +8,7 @@
 . "$(dirname "$0")/lib.sh"
 J=${J:-3}
 declare -A AREA=(
-  [core]="smoke v269 v2717"
+  [core]="smoke v269 v2717 v21616"
   [house]="v2150 v2141 v21412 v2149 v2167 v2168 v21611 v21614"
   [map]="fruit face pals tag excite props walkgift v258 v260 v261 v268 v270 v2713 v2714b v2724 v283 v290 v2104 v2120 v2121 v2122 v2130 v2140 v2141 v2149 v21412 v2150 v2160"
   [gifts]="gifts giftflow giftrun walkgift drops v257 v260 v261 v2722 v2110 v2111 v2120 v2121 v2122 v2123 v2140"

@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.16.15';
+  const VERSION = '2.16.16';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -2055,8 +2055,20 @@
     if (st.view === 'splash' || st.view === 'map' || st.view === 'summit') setScene(null);
     else if (s && st.i != null && !['settings', 'bag', 'create', 'show'].includes(st.view)) setScene(worldOf(s));
     else setScene(worldOf(S[P().at] || S[0]));
+    // (v2.16.16) a screen that fails to draw never leaves a blank page: the map instead, and a note (and it's logged)
+    let out;
+    try {
+      out = V[st.view]();
+    } catch (err) {
+      console.error('render', st.view, err);
+      if (st.view === 'map' || st.view === 'splash') throw err;
+      st = { view: 'map' };
+      document.body.className = 'v-map';
+      setScene(null);
+      out = V.map();
+      setTimeout(() => toast('Oops, that page had a hiccup. Back on the map.'), 300);
+    }
     const fest = festiveBar(),
-      out = V[st.view](),
       // (special days: a garland, v2.9.0; v2.12.7: on the start screen inside it, so the "Updated" note covers it)
       html = st.view === 'splash' && fest ? out.replace(/(<div class="splash[^>]*>)/, (m) => m + fest) : out + fest,
       key = st.view + ':' + st.i + ':' + st.p + ':' + (st.L || '');

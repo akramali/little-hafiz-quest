@@ -30,8 +30,8 @@
   // the top bar
   L.go('surah', { i: idx(79), p: 0 });
   await wait(1000);
-  const bar = d.querySelector('.bar'), bs = getComputedStyle(bar, '::before'), as = getComputedStyle(bar, '::after');
-  ok('the top bar’s colour runs to both edges of a wide screen', bs.content !== 'none' && as.content !== 'none' && bs.backgroundColor === getComputedStyle(bar).backgroundColor);
+  const bar = d.querySelector('.bar'), bi = getComputedStyle(bar).borderImageSource, bo = getComputedStyle(bar).borderImageOutset;
+  ok('the top bar’s colour runs to both edges of a wide screen (v2.16.16: a border image reaching out, which never widens the page)', /gradient/.test(bi) && /vmax|px/.test(bo) && d.documentElement.scrollWidth <= w.innerWidth, bi + ' ' + bo);
   ok('no errors', !errs.length, errs.join(' | '));
   done();
 })();

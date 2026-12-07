@@ -14989,23 +14989,18 @@ body.v-house #bg {
 
 /* ---- v2.16.8 (2026-12-06): on a wide screen the top bar's colour runs to both edges (it stopped at the page's
    column, a pale box with the sky either side, unlike the status bar above it) ---- */
-.bar::before,
-.bar::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 100vmax;
-  background: inherit;
-  -webkit-backdrop-filter: inherit;
-  backdrop-filter: inherit;
-  pointer-events: none;
+/* (v2.16.16) painted by a border image reaching out past the sides, which never makes the page wider: two
+   pseudo-elements 100vmax wide did, and a phone then let the page slide sideways and the sūrah went off the screen) */
+.screen > .bar {
+  border-image: linear-gradient(var(--barbg), var(--barbg)) 0 1 / 0 100vmax / 0 100vmax; /* (only the two side bands: the bar keeps its own background) */
 }
-.bar::before {
-  right: 100%;
-}
-.bar::after {
-  left: 100%;
+.ezscr > .bar,
+.sbscr > .bar,
+.yscr > .bar,
+.btscr > .bar,
+.treescr > .bar,
+.hscr > .bar {
+  border-image: none;
 }
 
 /* ---- v2.16.8 (2026-12-06): over the explorer, the walls' cut edges between rooms, and a side wall with its door while

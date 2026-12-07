@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.15 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.16 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -78,6 +78,16 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   "Sync anyway" (safe: the incoming explorer goes through `cleanProfile`, which tidies what older versions got wrong). **A new field = add it to the extras block (bump its
   version) and to `mergeInto`.** `tests/cases/v271.js` round-trips every field through both and fails on any
   difference.
+- **Never wider than the screen (v2.16.16, a blank-page bug):** v2.16.8 ran the top bar's colour to the edges with two
+  pseudo-elements 100vmax wide; the page became ~1170 px wide on a 390 px phone (desktop Chrome hid it; a phone let the
+  page slide, and entering a sūrah showed a blank green page, the content off the screen). Now `.screen > .bar` paints
+  the bands as a border image's two side slices with `border-image-outset: 0 100vmax`, which never adds to the page's
+  width (no fill: the bar keeps its own background). **Never use wide pseudo-elements or anything that overflows
+  sideways; paint past an edge with box-shadow or border-image-outset.** `render()` has a safety net: a screen that
+  throws while drawing goes to the map with a note ("Oops, that page had a hiccup"), never a blank page. Test `v21616`
+  (in `core`) opens the map, the house, the backyard, My Tree, the easel, the scrapbook, the journal, My Explorer,
+  settings, explorers, every sūrah's page and the four games of four sūrahs at a phone's width and fails if the page is
+  wider than the screen, scrolled sideways, or shows nothing in view; it fails on the v2.16.8 CSS.
 - **Days in a row across phones (v2.16.5):** `mergeInto` joins the two streaks (`joinStreaks`): each is the run of days
   up to its last day (`[last day, count]`); runs that meet or overlap become one (17 days up to yesterday on one phone +
   today's first day on the other = 18), apart the later run is kept; `best` follows. Before, only the phone with the
