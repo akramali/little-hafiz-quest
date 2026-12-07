@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.16.16';
+  const VERSION = '2.16.17';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -1928,7 +1928,7 @@
       P().fresh = [];
       save();
     }
-    document.querySelectorAll('.drag-ghost').forEach((g) => g.remove()); // a piece being dragged never follows to a new screen
+    document.querySelectorAll('.drag-ghost, .wghost').forEach((g) => g.remove()); // a piece being dragged never follows to a new screen (v2.16.17: nor a windmill sign)
     // setting out from the map or the journal for a sūrah beyond a bridge he keeps: he meets you there first
     if (view === 'surah' && ['map', 'journal'].includes(st.view) && S[params.i]) {
       const gate = strangerGate(P(), worldOf(S[params.i]));
@@ -2084,7 +2084,10 @@
       mountMap();
       if (windG) windPaint(); // (v2.16.0: the signs the wind blew off stay off)
     }
-    else if (scroll) window.scrollTo({ top: 0, behavior: 'auto' });
+    else if (scroll) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      requestAnimationFrame(() => window.scrollTo(0, 0)); // (v2.16.17: and again, past anything still scrolling)
+    }
     if (st.view === 'surah') showSelectedCheckpoint();
     if (st.view === 'tree') placeSun();
     if (st.view === 'house') houseMount(); // (v2.14.4)
@@ -9765,7 +9768,9 @@
         ic.setPointerCapture(e.pointerId);
       } catch (er) {}
       const roll = () => {
-        if (!ghost || !at) return;
+        // (v2.16.17) only while this drag is on, on the map: a drag whose finger-up was missed kept scrolling the
+        // window every frame, even on the next screen (a sūrah's page scrolled up and away)
+        if (!ghost || !at || !ghost.isConnected || !ic.isConnected || st.view !== 'map' || !windG) return up({ type: 'stop' });
         const tr = $app.querySelector('.wtray'),
           lo = tr ? tr.getBoundingClientRect().top - 30 : innerHeight - 60;
         if (at.clientY < 110) scrollBy(0, -10);
@@ -9791,9 +9796,14 @@
         ic.removeEventListener('pointermove', move);
         ic.removeEventListener('pointerup', up);
         ic.removeEventListener('pointercancel', up);
+        ic.removeEventListener('lostpointercapture', up);
         cancelAnimationFrame(raf);
+        raf = 0;
         if (!ghost) return; // (a tap: the sign is picked by its click)
-        ghost.remove();
+        const g = ghost;
+        ghost = null;
+        g.remove();
+        if (ev.type === 'stop' || ev.type === 'lostpointercapture') return windG && windPaint();
         ic._drag = Date.now();
         const hit = ev.type === 'pointerup' && document.elementFromPoint(ev.clientX, ev.clientY),
           nd = hit && hit.closest('.node.wnode');
@@ -9803,6 +9813,7 @@
       ic.addEventListener('pointermove', move);
       ic.addEventListener('pointerup', up);
       ic.addEventListener('pointercancel', up);
+      ic.addEventListener('lostpointercapture', up);
     });
   }
   function windTry(n, nd) {

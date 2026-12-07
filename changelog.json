@@ -1,7 +1,10 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.16.16",
+ "latest": "2.16.17",
  "versions": [
+  { "v": "2.16.17", "notes": [
+   "Fixed: a sūrah’s page could scroll away by itself after the windmill game"
+  ] },
   { "v": "2.16.16", "notes": [
    "Fixed: a sūrah could open off the screen (a blank page) on phones"
   ] },

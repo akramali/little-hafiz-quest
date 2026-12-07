@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.16 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.17 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -88,6 +88,13 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   (in `core`) opens the map, the house, the backyard, My Tree, the easel, the scrapbook, the journal, My Explorer,
   settings, explorers, every sūrah's page and the four games of four sūrahs at a phone's width and fails if the page is
   wider than the screen, scrolled sideways, or shows nothing in view; it fails on the v2.16.8 CSS.
+  **v2.16.17, the real blank-page cause (the user: "the sūrah is scrolling UP and out of frame"):** the windmill game's
+  drag (`windDrag`) scrolls the map every frame while a sign is held near the top or the tray; when its finger-up was
+  missed, that loop never stopped and went on scrolling the window on the next screen (a sūrah's page scrolled down to
+  its end, its content up and away). Now the loop stops itself unless the drag is on, on the map, with its sign and
+  button still there (`lostpointercapture` ends it too); leaving the map removes a dragged sign; and a new screen is
+  put at the top again on the next frame. **Any rAF loop that scrolls the window must check it's still on its screen.**
+  Test `v21617` (in `core`): a sign held low, no finger-up, a sūrah opened: its page stays at the top (fails on v2.16.16).
 - **Days in a row across phones (v2.16.5):** `mergeInto` joins the two streaks (`joinStreaks`): each is the run of days
   up to its last day (`[last day, count]`); runs that meet or overlap become one (17 days up to yesterday on one phone +
   today's first day on the other = 18), apart the later run is kept; `best` follows. Before, only the phone with the
