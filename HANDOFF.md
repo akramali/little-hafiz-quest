@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.18 (2026-12-07) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.0 (2026-12-07) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -106,6 +106,16 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   since go in the extras block (version 10: how many, each worn, each put aside), so older codes read the same and older
   phones skip them. Backups take them like any place (`cleanProfile` loops `SLOTS`). `v271` round-trips a scarf worn and
   gloves put aside; pyjamas (`sleepWear`) take them off.
+- **Curly hair, mittens, the hijab (v2.17.0):** girls' styles `puffs` (two curly puffs), `ringlets` (long ringlets),
+  `puff` (one big puff on top; hides under a hat like `bun`), before `bald` in `hairFor.girl`, so they land at the
+  **end of `LOOKS.hair`** (the family link sends the hair as its place there, 5 bits: keep new styles at the end).
+  Mittens and gloves (`mittDraw`) are drawn **as the hand itself** (no bare hand under them): a mitten in the arm's own
+  frame (`MITT_AT`: from the wrist at the sleeve's end, leaning 20°, shortened 14%), the thumb towards the body, a
+  ribbed knit cuff in the mitten's colour with a white fluffy roll where it meets the sleeve; gloves have finger lines.
+  From behind: no thumb or picture, drawn where a bare hand is (over the sleeve's end, after the body); the user
+  rejected them tucked under the sleeve (a stump) and straight-down blobs. The hijab's drape is 85% as wide and a
+  little shorter below the chin (it spread past the shoulders). Layers: the bag goes over everything, the scarf too.
+  Test `v2170` (art, explorers).
 - **Days in a row across phones (v2.16.5):** `mergeInto` joins the two streaks (`joinStreaks`): each is the run of days
   up to its last day (`[last day, count]`); runs that meet or overlap become one (17 days up to yesterday on one phone +
   today's first day on the other = 18), apart the later run is kept; `best` follows. Before, only the phone with the

@@ -254,7 +254,7 @@
   const HIJABC = ['#ff8db6', '#b49cff', '#35c3b0', '#5fb2ff', '#ff9c6e', '#ffcf4d'];
   // Hair styles for each kid; the first one of each list is that kid's default. LOOKS.hair = every style.
   // 'bald' is for everyone (some children have no hair, and should find themselves here too)
-  const HAIR_FOR = { boy: ['short', 'curly', 'spiky', 'buzz', 'sidepart', 'wavy', 'bald'], girl: ['ponytail', 'hijab', 'long', 'pigtails', 'bun', 'braid', 'bald'] };
+  const HAIR_FOR = { boy: ['short', 'curly', 'spiky', 'buzz', 'sidepart', 'wavy', 'bald'], girl: ['ponytail', 'hijab', 'long', 'pigtails', 'bun', 'braid', 'puffs', 'ringlets', 'puff', 'bald'] }; // (v2.17.0: the curly ones; new styles go at the end of LOOKS.hair, which sync counts by place)
   const LOOKS = { skin: SKIN.slice(), hair: HAIR_FOR.boy.concat(HAIR_FOR.girl.filter((h) => HAIR_FOR.boy.indexOf(h) < 0)), hairFor: HAIR_FOR, hairColor: HAIRC.slice(), hijabColor: HIJABC.slice(), kid: ['boy', 'girl'] };
   // boy or girl: chosen by the grown-up; until then any girl's hair style (ponytail, hijab, ...) means girl
   const isGirl = (look) => !!look && (look.kid === 'girl' || (look.kid !== 'boy' && HAIR_FOR.girl.indexOf(look.hair) >= 0 && HAIR_FOR.boy.indexOf(look.hair) < 0));
@@ -343,8 +343,9 @@
     back: 'M43 114C40 84 62 62 92 62C122 62 144 84 141 114C140 130 134 144 122 150Q113 144 104 151Q96 145 88 151Q80 145 72 150Q60 146 50 134C46 128 44 122 43 114Z',
     backSh: 'M120 70C136 80 143 96 141 114C140 130 134 144 122 150Q118 148 114 147C126 132 132 100 120 70Z',
     backPony: 'M43 114C40 84 62 62 92 62C122 62 144 84 141 114C140 132 134 144 124 150Q92 158 60 150C50 144 44 132 43 114Z',
-    hijabF: 'M39 112C39 78 62 58 92 58C122 58 145 78 145 112C145 130 140 142 134 150Q150 162 148 178Q130 192 92 192Q54 192 36 178Q34 162 50 150C44 142 39 130 39 112Z',
-    hijabB: 'M39 112C39 78 62 58 92 58C122 58 145 78 145 112C145 136 140 148 136 154Q152 168 146 194Q120 206 92 206Q64 206 38 194Q32 168 48 154C44 148 39 136 39 112Z',
+    // (v2.17.0) the drape 85% as wide below the chin, a little shorter (it spread far past the shoulders)
+    hijabF: 'M39 112C39 78 62 58 92 58C122 58 145 78 145 112C145 130 132.8 141.9 127.7 149.4Q141.3 160.7 139.6 175.7Q124.3 188.9 92 188.9Q59.7 188.9 44.4 175.7Q42.7 160.7 56.3 149.4C51.2 141.9 39 130 39 112Z',
+    hijabB: 'M39 112C39 78 62 58 92 58C122 58 145 78 145 112C145 136 132.8 147.5 129.4 153.2Q143 166.3 137.9 190.8Q115.8 202 92 202Q68.2 202 46.1 190.8Q41 166.3 54.6 153.2C51.2 147.5 39 136 39 112Z',
     // boys
     spiky: 'M47 120C41 106 41 92 47 82L41 70L57 71L58 55L72 63L80 46L91 60L104 46L110 62L125 55L125 71L141 70L137 82C143 92 143 106 137 120C134 108 130 98 124 92L117 101L110 92L101 102L93 92L84 102L76 92L68 100L62 92C54 98 50 108 47 120Z',
     spikySh: 'M137 82C143 92 143 106 137 120C134 108 130 98 124 92C130 89 134 86 137 82Z',
@@ -393,6 +394,10 @@
   }
   const ties = (pts) => pts.map((p) => ball(p[0], p[1], 6, 6, PONY_TIE, { hlo: 0.8 })).join('');
 
+  // (v2.17.0) little curl marks, a round bumpy puff, a springy ringlet (curls stacked down through pts)
+  const curlMarks = (pts, hc) => L(pts.map(([x, y]) => `M${x - 5} ${y + 1}Q${x - 4} ${y - 5} ${x + 1} ${y - 4}Q${x + 5} ${y - 2} ${x + 3} ${y + 2}`).join(''), dk(hc, 0.35), 2);
+  const curlyPuff = (cx, cy, r, hc) => S(bumps(ellPts(cx, cy, r, r * 0.94, 0, 360, 10).slice(0, 10), true, 0.6), hc, crescent(cx, cy, r, r * 0.94, r * 0.24, r * 0.26)) + curlMarks([[cx - r * 0.35, cy - r * 0.2], [cx + r * 0.3, cy + r * 0.25]], hc) + hairShine(`M${n(cx - r * 0.7)} ${n(cy - r * 0.1)}Q${n(cx - r * 0.6)} ${n(cy - r * 0.6)} ${n(cx - r * 0.15)} ${n(cy - r * 0.75)}`, hc, 3.4, 0.6);
+  const ringlet = (pts, hc) => pts.slice().reverse().map(([x, y], i) => G(S(ellD(x, y, 5.8, 7.6), hc, crescent(x, y, 5.8, 7.6, 1.8, 2)) + L(`M${x - 3.6} ${y - 2}Q${x + 1} ${y - 6} ${x + 3.4} ${y + 1}`, dk(hc, 0.35), 1.8), ` transform="rotate(${i % 2 ? 26 : -26} ${x} ${y})"`)).join('');
   /* Each hair style:
    *   behind(hc)    hair behind the face in the front view (a ponytail, long hair, a braid, a bun ...)
    *   front(hc, sk) hair over the forehead (drawn after the face)
@@ -526,6 +531,37 @@
         L('M112 66Q86 84 52 118M132 92Q96 108 54 126M124 136Q90 136 56 132', dk(hc, 0.35), 2) + hairShine('M58 82Q68 70 82 66', hc) +
         braid([[48, 122], [43, 133], [42, 145], [45, 157]], hc, false),
     },
+    // (v2.17.0) curly styles for girls
+    // two curly puffs up on the sides, a middle parting
+    puffs: {
+      hat: [0, 1],
+      behind: (hc) => curlyPuff(46, 84, 21, hc) + G(curlyPuff(46, 84, 21, hc), MIR),
+      front: (hc) => S(bumps([[47, 118], [44, 104], [48, 90], [58, 78], [72, 70], [92, 66], [112, 70], [126, 78], [136, 90], [140, 104], [137, 118]], false, 0.6) + 'C134 104 128 94 118 89C108 85 98 81 92 75C86 81 76 85 66 89C56 94 50 104 47 118Z', hc, HAIR.shortSh) +
+        L('M92 75L92 64', dk(hc, 0.35), 2) + hairShine('M57 84Q66 72 84 68', hc, 4.5, 0.75) + ties([[56, 96], [128, 96]]),
+      back: (hc) => curlyPuff(46, 84, 21, hc) + G(curlyPuff(46, 84, 21, hc), MIR) + S(HAIR.backPony, hc, 'M120 70C136 80 143 96 141 114C140 132 134 144 124 150Q118 152 112 153C126 134 132 100 120 70Z') +
+        L('M92 63L92 150', dk(hc, 0.35), 2) + curlMarks([[72, 100], [112, 100], [80, 128], [104, 128]], hc) + hairShine('M58 82Q68 70 82 66', hc) + ties([[50, 100], [134, 100]]),
+    },
+    // long ringlets, springy curls falling past the shoulders
+    ringlets: {
+      hat: [-2, 1.03],
+      behind: (hc) => S(HAIR.longBehind, hc, null) + ringlet([[42, 118], [38, 132], [40, 146], [38, 160], [42, 174]], hc) + ringlet([[142, 118], [146, 132], [144, 146], [146, 160], [142, 174]], hc) + ringlet([[58, 150], [56, 164], [60, 178]], hc) + ringlet([[126, 150], [128, 164], [124, 178]], hc),
+      front: (hc) => S(bumps([[42, 150], [40, 128], [42, 104], [50, 84], [64, 70], [80, 63], [92, 62], [104, 63], [120, 70], [134, 84], [142, 104], [144, 128], [142, 150]], false, 0.6) + 'Q134 152 130 146C134 124 132 106 126 94Q120 102 110 96Q102 104 92 96Q82 104 74 96Q64 102 58 94C52 106 50 124 54 146Q50 152 42 150Z', hc, HAIR.longSh) +
+        curlMarks([[64, 82], [92, 74], [118, 82]], hc) + hairShine('M50 96Q54 78 70 68', hc, 4.2, 0.7),
+      back: (hc) => S(HAIR.longB, hc, HAIR.longBSh) + ringlet([[44, 150], [40, 164], [44, 178]], hc) + ringlet([[68, 156], [64, 170], [68, 184]], hc) + ringlet([[92, 158], [88, 172], [92, 186]], hc) + ringlet([[116, 156], [120, 170], [116, 184]], hc) + ringlet([[140, 150], [144, 164], [140, 178]], hc) +
+        curlMarks([[70, 90], [110, 88], [86, 118], [118, 122], [62, 126]], hc) + hairShine('M54 90Q60 72 76 64', hc),
+    },
+    // one big curly puff on top (it hides under a hat, like a bun), the rest pulled back smooth
+    puff: {
+      hat: [0, 1],
+      bun: {
+        front: (hc) => curlyPuff(92, 44, 27, hc),
+        tie: () => S('M76 66Q92 57 108 66Q108 72 92 72Q76 72 76 66Z', PONY_TIE, null, 'M80 65Q92 60 104 64Q92 63 80 66Z'),
+        back: (hc) => curlyPuff(92, 48, 28, hc) + S('M74 72Q92 63 110 72Q110 78 92 78Q74 78 74 72Z', PONY_TIE, null, 'M78 71Q92 66 106 70Q92 69 78 72Z'),
+      },
+      front: (hc) => S(HAIR.pony, hc, HAIR.shortSh) + hairShine('M57 82Q69 70 87 67', hc, 4.5, 0.75) + L('M72 92Q84 82 90 70M112 88Q102 80 96 70', dk(hc, 0.35), 2),
+      back: (hc) => S(HAIR.backPony, hc, 'M120 70C136 80 143 96 141 114C140 132 134 144 124 150Q118 152 112 153C126 134 132 100 120 70Z') +
+        L('M60 130Q70 100 84 76M124 130Q114 100 100 76M92 148L92 80M74 146Q78 110 88 78M110 146Q106 110 96 78', dk(hc, 0.35), 2) + hairShine('M58 82Q68 70 82 66', hc),
+    },
   };
   // with a hat on, a bun hides under it (crowns and tiaras sit around it)
   const bunShows = (hat) => !hat || /crown|visor|headband|tiara|headphones/.test(hat);
@@ -554,8 +590,8 @@
     if (look.hair === 'hijab') {
       const hj = hs ? hs.c : HIJABC[look.hijabColor];
       return (
-        mv(S(HAIR.hijabF, hj, 'M50 150Q34 162 36 178Q54 192 92 192Q130 192 148 178Q150 162 134 150Q122 168 92 168Q62 168 50 150Z') + hijabPrint(HAIR.hijabF, hs, 'front') +
-        L('M53 98Q60 74 84 65', lt(hj, 0.55), 5, ' opacity=".7"') + L('M62 170Q70 180 68 189', dk(hj, 0.35), 2.2) + L('M122 170Q114 180 116 189', dk(hj, 0.35), 2.2), 'hijab', 92, 58, 150) +
+        mv(S(HAIR.hijabF, hj, 'M56.3 149.4Q42.7 160.7 44.4 175.7Q59.7 188.9 92 188.9Q124.3 188.9 139.6 175.7Q141.3 160.7 127.7 149.4Q117.5 166.3 92 166.3Q66.5 166.3 56.3 149.4Z') + hijabPrint(HAIR.hijabF, hs, 'front') +
+        L('M53 98Q60 74 84 65', lt(hj, 0.55), 5, ' opacity=".7"') + L('M66.5 168.2Q73.3 177.6 71.6 186.1', dk(hj, 0.35), 2.2) + L('M117.5 168.2Q110.7 177.6 112.4 186.1', dk(hj, 0.35), 2.2), 'hijab', 92, 58, 150) +
         faceShape(sk, true) + face(sk, mood, girl) +
         mv(P('M52 117C52 92 70 77 92 77C114 77 132 92 132 117C128 98 112 84 92 84C72 84 56 98 52 117Z', hs && hs.band ? hs.band : lt(hj, 0.55)) +
         (hs && hs.trim ? hs.trim() : '') + (hs && hs.pin ? hs.pin() : C(132, 152, 4.2, '#fff6dc', sw(2.2)) + CF(130.8, 150.8, 1.4, '#fff')), 'hijab', 92, 58, 150)
@@ -568,8 +604,8 @@
       hc = HAIRC[look.hairColor];
     if (look.hair === 'hijab') {
       const hj = hs ? hs.c : HIJABC[look.hijabColor];
-      return mv(S(HAIR.hijabB, hj, 'M48 154Q32 168 38 194Q64 206 92 206Q120 206 146 194Q152 168 136 154Q124 172 92 172Q60 172 48 154Z') + hijabPrint(HAIR.hijabB, hs, 'back') +
-        L('M56 92Q64 72 86 64', lt(hj, 0.55), 5, ' opacity=".7"') + L('M92 156Q90 180 92 204', dk(hj, 0.35), 2.2) + L('M66 164Q60 182 62 199', dk(hj, 0.35), 2.2) + L('M118 164Q124 182 122 199', dk(hj, 0.35), 2.2), 'hijab', 92, 58, 150);
+      return mv(S(HAIR.hijabB, hj, 'M54.6 153.2Q41 166.3 46.1 190.8Q68.2 202 92 202Q115.8 202 137.9 190.8Q143 166.3 129.4 153.2Q119.2 170.1 92 170.1Q64.8 170.1 54.6 153.2Z') + hijabPrint(HAIR.hijabB, hs, 'back') +
+        L('M56 92Q64 72 86 64', lt(hj, 0.55), 5, ' opacity=".7"') + L('M92 155Q90.3 177.6 92 200.2', dk(hj, 0.35), 2.2) + L('M69.9 162.6Q64.8 179.5 66.5 195.5', dk(hj, 0.35), 2.2) + L('M114.1 162.6Q119.2 179.5 117.5 195.5', dk(hj, 0.35), 2.2), 'hijab', 92, 58, 150);
     }
     const h = HAIRS[look.hair] || HAIRS.short;
     return ears(sk) + E(92, 112, 46, 43, sk) + h.back(hc, sk) + (h.bun && bunShows(hat) ? h.bun.back(hc) : '');
@@ -2773,41 +2809,39 @@
     },
     ic() { return ART['pom-scarf'].ex('front'); },
   };
-  // hand things: drawn round the hand at HAND (the staff's hand); the other hand is the mirror. one(c): a single mitten
-  // or glove (its cuff toward the sleeve, its thumb toward the body)
-  const mittenAt = (inner) => G(inner, ' transform="translate(' + HAND[0] + ' ' + HAND[1] + ')"');
-  const mitten = (c, cuff, extra) => S('M-9 -6Q-10 -14 0 -14Q10 -14 10 -5L10 6Q10 13 0 13Q-10 13 -10 4Z', c, 'M4 -12Q10 -10 10 -5L10 6Q10 13 2 13Q8 4 4 -12Z') + S('M8 -2Q15 -4 15 3Q14 9 8 7Z', c) +
-    S('M-10 -15Q0 -19 11 -15L11 -9Q0 -13 -10 -9Z', cuff || dk(c, 0.15)) + L('M-6 -16V-11M-2 -17V-12M2 -17V-12M6 -16V-11', dk(cuff || c, 0.3), 1.2) + (extra || '');
-  const handIcon = (one) => G(one, ' transform="translate(34 50) rotate(-12)"') + G(G(one, ' transform="scale(-1 1)"'), ' transform="translate(66 50) rotate(12)"');
-  ART['mittens'] = {
-    box: [14, 26, 86, 74],
-    one: () => mitten('#e8434f', '#fff3e0', P(star5(0, 2, 4.4, 2), '#fff3e0', sw(1))),
-    ex() { return mittenAt(ART['mittens'].one()); },
-    ic() { return handIcon(ART['mittens'].one()); },
+  // hand things (v2.17.0): drawn as the hand itself, a fist in their colour coming out of the sleeve (no bare hand under
+  // it), with a cuff; seen from behind, the back of the fist peeking out below the sleeve (drawn under it)
+  // drawn in the arm's own frame: from the wrist (0 0, at the sleeve's end) down along the arm (it leans 20deg), the
+  // thumb on the side towards the body (+x); a knit cuff in the mitten's colour over the sleeve's end, a fluffy roll
+  // where it meets the sleeve. From behind: where a bare hand is (over the sleeve's end), no thumb and no picture
+  const MITT_AT = ' transform="translate(49.2 201) rotate(20) scale(1 0.86)"';
+  const mittDraw = (m, v) => {
+    const c = m.c,
+      back = v === 'back',
+      wd = 9.4,
+      body = m.glove
+        ? `M${-wd + 0.4} 3L${-wd} 14Q${-wd} 21 -6 23Q-3.4 24.6 -1.6 22.6Q0 24.8 2 22.8Q4.4 24.4 6 22Q${wd} 20 ${wd} 14L${wd - 0.4} 3Z`
+        : `M${-wd + 0.4} 3L${-wd} 14Q${-wd} 23.5 0 23.5Q${wd} 23.5 ${wd} 14L${wd - 0.4} 3Z`,
+      shade = `M4 3L${wd - 0.4} 3L${wd} 14Q${wd} 22.5 0 23.5Q6 19.5 4.6 3Z`,
+      thumb = back ? '' : S(`M${wd - 2} 6Q${wd + 5} 5 ${wd + 5} 11.6Q${wd + 4.4} 16.4 ${wd - 1.6} 15.4Z`, c, `M${wd + 1} 14.6Q${wd + 4.6} 13 ${wd + 5} 10Q${wd + 5.2} 15.6 ${wd - 1.6} 15.4Z`),
+      hl = back ? '' : E(-4.6, 9.6, 2, 4, '#fff', ' stroke="none" opacity="0.45"'),
+      fingers = m.glove && !back ? L('M-3.6 14.6L-3.8 21.6M0.2 15.4L0.2 22.8M4 14.6L4.2 21.4', dk(c, 0.35), 1.4) : '',
+      motif = m.motif && !back ? G(m.motif, ' transform="translate(-0.6 14) scale(0.8)"') : '',
+      knit = dk(c, m.glove ? 0.12 : 0.06),
+      cuff = S('M-10.6 -3Q-10.6 -5 -8.6 -5L8.6 -5Q10.6 -5 10.6 -3L10.6 3.6Q10.6 5.8 8.4 5.8L-8.4 5.8Q-10.6 5.8 -10.6 3.6Z', knit) + L('M-6.4 -2V4.4M-2.1 -2V4.4M2.1 -2V4.4M6.4 -2V4.4', dk(knit, 0.28), 1.2) +
+        P(bumps(ellPts(0, -4.6, 12.4, 3.8, 0, 360, 11), true, 0.56), '#ffffff', sw(1.8)) + F('M-9.4 -3.6Q0 0.2 9.4 -3.6Q0 -1.8 -9.4 -3.6Z', '#e8e1d0'),
+      pom = m.pom ? G(ball(0, 0, 4.8, 4.8, '#ffffff', { shc: '#e8e1d0' }), ` transform="translate(${back ? -11 : 12} -5)"`) : '';
+    return G(S(body, c, shade) + hl + fingers + motif + thumb + cuff + pom, MITT_AT);
   };
-  ART['gloves'] = {
-    box: [14, 26, 86, 74],
-    one: () => {
-      const c = '#5a6b8a';
-      return S('M-9 -6Q-10 -14 0 -14Q10 -14 10 -5L10 4Q10 9 6 10L-6 10Q-10 9 -10 2Z', c, 'M4 -12Q10 -10 10 -5L10 4Q10 9 6 10Q8 2 4 -12Z') +
-        [-6, -2, 2, 6].map((x) => S('M' + (x - 2.2) + ' 8L' + (x - 2.2) + ' 14Q' + x + ' 17 ' + (x + 2.2) + ' 14L' + (x + 2.2) + ' 8Z', c)).join('') + S('M8 -3Q15 -5 15 2Q14 7 8 6Z', c) +
-        S('M-10 -15Q0 -18 11 -15L11 -10Q0 -13 -10 -10Z', dk(c, 0.2));
-    },
-    ex() { return mittenAt(ART['gloves'].one()); },
-    ic() { return handIcon(ART['gloves'].one()); },
+  const MITTS = {
+    mittens: { c: '#e8434f', cuff: '#fff3e0', motif: P(star5(0, 0, 4.4, 2), '#fff3e0', sw(1)) },
+    gloves: { c: '#5a6b8a', glove: true },
+    'pom-mittens': { c: '#ff8a3d', cuff: '#fff3e0', pom: true },
+    'heart-mittens': { c: '#ff8fbf', cuff: '#ffffff', motif: P('M0 4C-5 1 -4 -4 0 -1.6C4 -4 5 1 0 4Z', '#e8434f', sw(1.2)) },
   };
-  ART['pom-mittens'] = {
-    box: [14, 18, 86, 74],
-    one: () => mitten('#ff8a3d', '#fff3e0', '') + ball(0, -19, 5.4, 5.4, '#ffffff', { shc: '#e8e1d0' }),
-    ex() { return mittenAt(ART['pom-mittens'].one()); },
-    ic() { return handIcon(ART['pom-mittens'].one()); },
-  };
-  ART['heart-mittens'] = {
-    box: [14, 26, 86, 74],
-    one: () => mitten('#ff8fbf', '#ffffff', P('M0 7C-6 3 -5 -3 0 0C5 -3 6 3 0 7Z', '#e8434f', sw(1.2))),
-    ex() { return mittenAt(ART['heart-mittens'].one()); },
-    ic() { return handIcon(ART['heart-mittens'].one()); },
-  };
+  Object.keys(MITTS).forEach((k) => {
+    ART[k] = { box: [31, 190, 91, 227], ex: (v) => mittDraw(MITTS[k], v), ic: () => mittDraw(MITTS[k], 'front') + G(mittDraw(MITTS[k], 'front'), ' transform="matrix(-1 0 0 1 122 0)"') };
+  });
   ART['band-watch'] = {
     box: [-27, -46, 27, 46],
     w: (big) => watch('#4a8cff', { rim: '#e4e1ec', c: '#fff', mini: L('M0 0L0 -2.6M0 0L2 0.6', INK, 1) }, [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) => CF(n(14.6 * Math.cos((a * Math.PI) / 180)), n(14.6 * Math.sin((a * Math.PI) / 180)), a % 90 ? 1.1 : 1.8, INK)).join('') +
@@ -3453,10 +3487,10 @@
     const hand = ball(HAND[0], HAND[1], HAND[2], HAND[2], sk, { hl: false, dx: 0.2, dy: 0.25 });
     const stickArt = o.stick ? G(G(ART[o.stick].ex() + fxOf('stick') + tipSpark(o.stick), STICK_TILT), cls('ex-stick')) : '',
       watchArt = o.watch ? (back && ART[o.watch].exb ? ART[o.watch].exb() : ART[o.watch].ex() + (SHINY.has(rootOf(o.watch)) ? shineOn(ART[o.watch].ex(), 40, 193, 57, 211) : '')) : '';
-    const glove = o.hands && ART[o.hands] ? ART[o.hands].ex(v) + fxOf('hands') : ''; // (v2.16.18: mittens, gloves)
-    const stickHand = stickArt + hand + (glove || L('M41.6 207.6Q46 205.4 50.6 207', dk(sk, 0.35), 1.6)) + watchArt;
+    const glove = o.hands && ART[o.hands] ? ART[o.hands].ex(v) + fxOf('hands') : ''; // (v2.16.18: mittens, gloves; v2.17.0: in place of the hand, from behind too)
+    const stickHand = stickArt + (glove || hand + L('M41.6 207.6Q46 205.4 50.6 207', dk(sk, 0.35), 1.6)) + watchArt;
     const shb = o.shield && ART[o.shield].box,
-      otherHand = G(hand + glove, MIR) + (o.shield ? ART[o.shield].ex() + shineOn(ART[o.shield].ex(), SHIELD_AT[0] + shb[0] * 0.85, SHIELD_AT[1] + shb[1] * 0.85, SHIELD_AT[0] + shb[2] * 0.85, SHIELD_AT[1] + shb[3] * 0.85) : ''); // the free hand, on the other side from the staff
+      otherHand = G(glove || hand, MIR) + (o.shield ? ART[o.shield].ex() + shineOn(ART[o.shield].ex(), SHIELD_AT[0] + shb[0] * 0.85, SHIELD_AT[1] + shb[1] * 0.85, SHIELD_AT[0] + shb[2] * 0.85, SHIELD_AT[1] + shb[3] * 0.85) : ''); // the free hand, on the other side from the staff
     // (v2.10.0) seen from the back, what the hands hold is on the far side of the explorer: the staff and the shield
     // (its back: straps, no picture) behind the sleeves and the body, only the hands (the back of the fist, no curl
     // of the fingers) in front. The free arm is on the viewer's left, so its hand is too (not mirrored, unlike the
@@ -3464,7 +3498,7 @@
     const armsEarly = back
       ? G(G(stickArt + sleeve, MIR), cls('ex-arm-r')) + G((o.shield ? G((ART[o.shield].exb || ART[o.shield].ex)(), MIR) : '') + sleeve, cls('ex-arm-l'))
       : G(sleeve, cls('ex-arm-r')) + G(G(sleeve, MIR), cls('ex-arm-l'));
-    const armsLate = back ? G(G(hand + glove + watchArt, MIR), cls('ex-arm-r')) + G(hand + glove, cls('ex-arm-l')) : G(stickHand, cls('ex-arm-r')) + G(otherHand, cls('ex-arm-l'));
+    const armsLate = back ? G(G((glove || hand) + watchArt, MIR), cls('ex-arm-r')) + G(glove || hand, cls('ex-arm-l')) : G(stickHand, cls('ex-arm-r')) + G(otherHand, cls('ex-arm-l'));
     const torso = S(TORSO, top.c, TORSO_SH, TORSO_HL) + (back ? top.bk() : top.fr()) + fxOf('top') + (mess ? mess.dust : '');
     const cape = o.cape ? G(ART[o.cape].ex(v) + fxOf('cape'), cls('ex-cape')) : '';
     const bag = o.bag ? ART[o.bag].ex(v) + fxOf('bag') : '',
@@ -3481,8 +3515,8 @@
     // (v2.16.18) the head first (with a hijab's drape), then the cape, the bag and a scarf over it: they hang over the
     // drape, not under it
     const body = back
-      ? armsEarly + torso + G(head, cls('ex-head')) + cape + bag + neck + armsLate
-      : armsEarly + torso + G(head, cls('ex-head')) + (o.cape && ART[o.cape].over ? ART[o.cape].over() : '') + bag + neck + stk + armsLate; // (v2.12.4: the sticker and badge over a hijab's drape, not under it)
+      ? armsEarly + torso + G(head, cls('ex-head')) + cape + neck + bag + armsLate
+      : armsEarly + torso + G(head, cls('ex-head')) + (o.cape && ART[o.cape].over ? ART[o.cape].over() : '') + neck + stk + bag + armsLate; // (v2.17.0: the bag over everything, the scarf too) // (v2.12.4: the sticker and badge over a hijab's drape, not under it)
     // shining again: a warm glow and twinkles all around
     const shine = mood === 'shine' ? tw(34, 70, 9, 0) + tw(156, 96, 8, 0.6) + tw(26, 200, 7, 1.2) + tw(166, 186, 9, 0.3) + tw(98, 40, 7, 0.9) + tw(150, 250, 6, 1.6) : '';
     if (mood === 'shine') auras = aura(92, 170, 90, 120) + auras;
