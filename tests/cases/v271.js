@@ -16,7 +16,10 @@
   ['s:moon', 's:bee', 's:stars100', 's:stars200'].forEach((k) => p.got.includes(k) || p.got.push(k));
   p.fresh = [p.got[p.got.length - 1], p.got[0]];
   p.pending = [{ k: 'i', id: A.ITEMS.find((it) => it.drop && !p.items.includes(it.id)).id }, { k: 's', id: 'sun', m: 1 }];
-  p.stash = { outfit: { hat: items[0] }, badge: 'moon', medal: 'stars100' };
+  // (v2.16.18) the outfit's newer places: a scarf worn, gloves put aside
+  ['muffler', 'blue-gloves'].forEach((id) => p.items.includes(id) || (p.items.push(id), p.got.push('i:' + id)));
+  p.outfit.neck = 'muffler';
+  p.stash = { outfit: { hat: items[0], hands: 'blue-gloves' }, badge: 'moon', medal: 'stars100' };
   p.badge = 'bee';
   p.medal = 'stars200'; // (v2.11.0: a star badge pinned on the other side)
   p.at = 5;

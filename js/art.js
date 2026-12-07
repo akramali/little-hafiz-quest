@@ -772,6 +772,9 @@
     ['pilot-cap', 'hat', 'Pilot cap with goggles'], ['ranch-hat', 'hat', 'Ranch hat'], ['dino-beanie', 'hat', 'Dino spike beanie'], ['fire-helmet', 'hat', 'Firefighter helmet'],
     ['glow-headphones', 'hat', 'Glowing headphones', 2], ['varsity-jacket', 'top', 'Varsity jacket'], ['puffer-jacket', 'top', 'Puffy jacket'], ['sports-jersey', 'top', 'Number 7 jersey'],
     ['rocket-tee', 'top', 'Rocket tee'], ['camo-pants', 'pants', 'Camo pants'], ['cord-pants', 'pants', 'Corduroy pants'], ['neon-pants', 'pants', 'Glowing stripe pants', 2],
+    // v2.16.18: winter: scarves round the neck, mittens and gloves on the hands
+    ['wool-scarf', 'neck', 'Wool scarf'], ['muffler', 'neck', 'Chunky muffler'], ['snood', 'neck', 'Cozy snood'], ['pom-scarf', 'neck', 'Pom-pom scarf'],
+    ['mittens', 'hands', 'Knitted mittens'], ['gloves', 'hands', 'Warm gloves'], ['pom-mittens', 'hands', 'Pom-pom mittens'], ['heart-mittens', 'hands', 'Heart mittens'],
   ];
   const DROP_COLORS = [
     ['red', 'basic-shirt', 153], ['teal', 'basic-shirt', 330], ['olive', 'basic-pants', 199], ['purple', 'basic-shoes', 252], ['green', 'hoodie', 229],
@@ -790,6 +793,15 @@
     ['red', 'star-buckler', 330], ['green', 'round-shield', 90], ['blue', 'sun-shield', 180],
     ['aqua', 'hijab-rose', 200], ['purple', 'hijab-dots', 120], ['green', 'hijab-stripes', 260], ['blue', 'hijab-flowers', 160], ['red', 'hijab-waves', 140], ['pink', 'hijab-lace', 50],
     ['blue', 'kufi-green', 100], ['red', 'kufi-blue', 140], ['purple', 'kufi-blue', 60], ['green', 'kufi-maroon', 120],
+    // v2.16.18: the winter things, each in more colours
+    ['blue', 'wool-scarf', 210], ['green', 'wool-scarf', 120], ['yellow', 'wool-scarf', 50], ['purple', 'wool-scarf', 270], ['pink', 'wool-scarf', 320],
+    ['blue', 'muffler', 210], ['green', 'muffler', 130], ['purple', 'muffler', 260], ['orange', 'muffler', 30], ['teal', 'muffler', 170],
+    ['blue', 'snood', 200], ['pink', 'snood', 310], ['green', 'snood', 120], ['yellow', 'snood', 55],
+    ['blue', 'pom-scarf', 200], ['green', 'pom-scarf', 120], ['purple', 'pom-scarf', 270], ['orange', 'pom-scarf', 35],
+    ['blue', 'mittens', 210], ['green', 'mittens', 120], ['yellow', 'mittens', 50], ['purple', 'mittens', 270], ['pink', 'mittens', 320],
+    ['blue', 'gloves', 200], ['green', 'gloves', 130], ['purple', 'gloves', 260], ['brown', 'gloves', 25],
+    ['blue', 'pom-mittens', 200], ['green', 'pom-mittens', 120], ['purple', 'pom-mittens', 270], ['orange', 'pom-mittens', 35],
+    ['blue', 'heart-mittens', 200], ['purple', 'heart-mittens', 270], ['teal', 'heart-mittens', 170],
   ];
   /* Pattern versions (v2.7.22): the same shape with a pattern over it (dots, stripes, stars, stitching, checks,
      zigzags) and its own color, so a surprise looks like a new thing, not just a new color. Two for each of these.
@@ -801,6 +813,7 @@
     'little-backpack', 'drawstring-sack', 'buckle-satchel', 'book-pouch', 'gallop-boots',
     'leaf-cape', 'scarf-cape', 'sturdy-shield', 'round-shield', 'star-buckler', 'sun-shield',
     'basic-pants', 'cargo-pants', 'joggers', 'night-cape', // v2.8.4 (always added at the end: saved ids stay the same)
+    'wool-scarf', 'muffler', 'snood', 'mittens', 'pom-mittens', // v2.16.18: knitted winter things in patterns too
   ]; // (not sticks or the little pouch, too thin for a pattern to show, nor white things, where it wouldn't)
   const PATS = ['dots', 'stripes', 'stars', 'stitch', 'checks', 'zigzag']; // (the everyday surprises' six: the Garden's own patterns never change their ids)
   const DROP_PATTERNS = [];
@@ -869,7 +882,7 @@
   const twoOf = (k) => TWO_TONES.find((t) => t[0] === k);
   ITEMS.forEach((it) => (BYID[it.id] = it));
   const DEFAULTS = { top: 'basic-shirt', pants: 'basic-pants', shoes: 'basic-shoes', stick: 'twig' };
-  const SLOTS = ['hat', 'hijab', 'glasses', 'top', 'pants', 'shoes', 'cape', 'bag', 'stick', 'shield', 'watch', 'pet'];
+  const SLOTS = ['hat', 'hijab', 'glasses', 'top', 'pants', 'shoes', 'cape', 'bag', 'stick', 'shield', 'watch', 'pet', 'neck', 'hands']; // (v2.16.18: scarves, gloves)
   const GOLD = '#ffcf3f';
   const ART = Object.create(null);
 
@@ -2711,6 +2724,90 @@
     w: (big) => watch('#ff5d5d', { rim: '#3a3f52', c: '#c8f7d4', mini: F(rr(-2, -1, 4, 2, 1), '#2b2340') }, F(rr(-11, -5, 22, 10, 2), '#2b2340', 0.85) + F(rr(-8, -2, 4, 4, 1), '#3fd08a') + F(rr(-2, -2, 4, 4, 1), '#3fd08a') + F(rr(4, -2, 4, 4, 1), '#3fd08a'), big),
   };
   // a plain watch with a white face and two hands (surprise gift)
+
+  /* ---------- v2.16.18: winter. Neck things (round the neck, drawn over the shirt and a hijab's drape) and hand things
+     (over each hand, the staff's grip too). ex(v): on the explorer; ic(): the icon. ---------- */
+  const knitRibs = (x0, x1, y0, y1, c, step) => L([...Array(Math.max(1, Math.round((x1 - x0) / (step || 5)))).keys()].map((k) => 'M' + n(x0 + (k + 0.5) * (step || 5)) + ' ' + y0 + 'V' + y1).join(''), dk(c, 0.22), 1.3);
+  const scarfBand = (c, y, h) => S('M62 ' + (y - 2) + 'Q92 ' + (y + 10) + ' 122 ' + (y - 2) + 'L123 ' + (y + h - 2) + 'Q92 ' + (y + h + 12) + ' 61 ' + (y + h - 2) + 'Z', c, 'M110 ' + (y + 3) + 'Q118 ' + (y + 1) + ' 122 ' + (y - 2) + 'L123 ' + (y + h - 2) + 'Q116 ' + (y + h + 3) + ' 108 ' + (y + h + 5) + 'Z');
+  ART['wool-scarf'] = {
+    box: [56, 140, 128, 214],
+    ex(v) {
+      const c = '#e8434f',
+        w = '#fff3e0';
+      const band = scarfBand(c, 150, 12) + L('M66 152Q92 164 118 152M65 158Q92 170 119 158', w, 1.6, ' opacity=".7"');
+      if (v === 'back') return band;
+      const tail = S('M98 160L100 206L112 204L110 160Z', c, 'M106 160L110 160L112 204L108 205Z') + L('M99 176L111 175M99 186L111 185M100 196L111 195', w, 2.4) + L('M101 206v5M104 206v6M107 205v6M110 204v5', c, 1.6);
+      return tail + band + ball(104, 162, 6, 5, dk(c, 0.08), { hl: false });
+    },
+    ic() { return ART['wool-scarf'].ex('front'); },
+  };
+  ART['muffler'] = {
+    box: [52, 138, 132, 214],
+    ex(v) {
+      const c = '#3d7be0';
+      const band = S('M58 148Q92 166 126 148Q130 160 124 170Q92 186 60 170Q54 160 58 148Z', c, 'M114 156Q124 152 126 148Q130 160 124 170Q114 176 104 178Q118 168 114 156Z') + knitRibs(62, 122, 154, 170, c, 6);
+      if (v === 'back') return band;
+      const ends = S('M70 166L64 208L76 210L80 168Z', c, 'M76 168L80 168L76 210L73 209Z') + S('M80 166L82 204L93 202L90 166Z', dk(c, 0.06)) + knitRibs(66, 78, 176, 204, c, 4) + L('M65 210v5M69 210v6M73 210v6M83 204v5M87 203v6M91 202v5', c, 1.8);
+      return ends + band + ball(80, 168, 8, 6.5, dk(c, 0.1), { hl: false });
+    },
+    ic() { return ART['muffler'].ex('front'); },
+  };
+  ART['snood'] = {
+    box: [56, 136, 128, 190],
+    ex(v) {
+      const c = '#2fb89a';
+      return S('M62 144Q92 156 122 144L124 168Q92 184 60 168Z', c, 'M112 150Q120 148 122 144L124 168Q116 174 108 176Z') +
+        L('M70 150Q74 156 70 162Q66 168 70 172M84 154Q88 160 84 166Q80 172 84 176M100 154Q104 160 100 166Q96 172 100 176M114 150Q118 156 114 162Q110 168 114 172', dk(c, 0.25), 1.8) +
+        L('M64 146Q92 158 120 146', lt(c, 0.4), 2);
+    },
+    ic() { return ART['snood'].ex('front'); },
+  };
+  ART['pom-scarf'] = {
+    box: [54, 140, 130, 216],
+    ex(v) {
+      const c = '#9b59d6',
+        band = scarfBand(c, 150, 11) + L('M66 154Q92 166 118 154', lt(c, 0.45), 2, ' opacity=".8"');
+      if (v === 'back') return band;
+      const tails = S('M96 160L92 196L101 197L103 161Z', c) + S('M104 160L110 192L118 189L110 159Z', dk(c, 0.06)) + ball(96, 202, 7, 7, '#ffd23f') + ball(114, 196, 7, 7, '#ff8fbf');
+      return tails + band + ball(103, 161, 6, 5, dk(c, 0.1), { hl: false });
+    },
+    ic() { return ART['pom-scarf'].ex('front'); },
+  };
+  // hand things: drawn round the hand at HAND (the staff's hand); the other hand is the mirror. one(c): a single mitten
+  // or glove (its cuff toward the sleeve, its thumb toward the body)
+  const mittenAt = (inner) => G(inner, ' transform="translate(' + HAND[0] + ' ' + HAND[1] + ')"');
+  const mitten = (c, cuff, extra) => S('M-9 -6Q-10 -14 0 -14Q10 -14 10 -5L10 6Q10 13 0 13Q-10 13 -10 4Z', c, 'M4 -12Q10 -10 10 -5L10 6Q10 13 2 13Q8 4 4 -12Z') + S('M8 -2Q15 -4 15 3Q14 9 8 7Z', c) +
+    S('M-10 -15Q0 -19 11 -15L11 -9Q0 -13 -10 -9Z', cuff || dk(c, 0.15)) + L('M-6 -16V-11M-2 -17V-12M2 -17V-12M6 -16V-11', dk(cuff || c, 0.3), 1.2) + (extra || '');
+  const handIcon = (one) => G(one, ' transform="translate(34 50) rotate(-12)"') + G(G(one, ' transform="scale(-1 1)"'), ' transform="translate(66 50) rotate(12)"');
+  ART['mittens'] = {
+    box: [14, 26, 86, 74],
+    one: () => mitten('#e8434f', '#fff3e0', P(star5(0, 2, 4.4, 2), '#fff3e0', sw(1))),
+    ex() { return mittenAt(ART['mittens'].one()); },
+    ic() { return handIcon(ART['mittens'].one()); },
+  };
+  ART['gloves'] = {
+    box: [14, 26, 86, 74],
+    one: () => {
+      const c = '#5a6b8a';
+      return S('M-9 -6Q-10 -14 0 -14Q10 -14 10 -5L10 4Q10 9 6 10L-6 10Q-10 9 -10 2Z', c, 'M4 -12Q10 -10 10 -5L10 4Q10 9 6 10Q8 2 4 -12Z') +
+        [-6, -2, 2, 6].map((x) => S('M' + (x - 2.2) + ' 8L' + (x - 2.2) + ' 14Q' + x + ' 17 ' + (x + 2.2) + ' 14L' + (x + 2.2) + ' 8Z', c)).join('') + S('M8 -3Q15 -5 15 2Q14 7 8 6Z', c) +
+        S('M-10 -15Q0 -18 11 -15L11 -10Q0 -13 -10 -10Z', dk(c, 0.2));
+    },
+    ex() { return mittenAt(ART['gloves'].one()); },
+    ic() { return handIcon(ART['gloves'].one()); },
+  };
+  ART['pom-mittens'] = {
+    box: [14, 18, 86, 74],
+    one: () => mitten('#ff8a3d', '#fff3e0', '') + ball(0, -19, 5.4, 5.4, '#ffffff', { shc: '#e8e1d0' }),
+    ex() { return mittenAt(ART['pom-mittens'].one()); },
+    ic() { return handIcon(ART['pom-mittens'].one()); },
+  };
+  ART['heart-mittens'] = {
+    box: [14, 26, 86, 74],
+    one: () => mitten('#ff8fbf', '#ffffff', P('M0 7C-6 3 -5 -3 0 0C5 -3 6 3 0 7Z', '#e8434f', sw(1.2))),
+    ex() { return mittenAt(ART['heart-mittens'].one()); },
+    ic() { return handIcon(ART['heart-mittens'].one()); },
+  };
   ART['band-watch'] = {
     box: [-27, -46, 27, 46],
     w: (big) => watch('#4a8cff', { rim: '#e4e1ec', c: '#fff', mini: L('M0 0L0 -2.6M0 0L2 0.6', INK, 1) }, [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) => CF(n(14.6 * Math.cos((a * Math.PI) / 180)), n(14.6 * Math.sin((a * Math.PI) / 180)), a % 90 ? 1.1 : 1.8, INK)).join('') +
@@ -3356,9 +3453,10 @@
     const hand = ball(HAND[0], HAND[1], HAND[2], HAND[2], sk, { hl: false, dx: 0.2, dy: 0.25 });
     const stickArt = o.stick ? G(G(ART[o.stick].ex() + fxOf('stick') + tipSpark(o.stick), STICK_TILT), cls('ex-stick')) : '',
       watchArt = o.watch ? (back && ART[o.watch].exb ? ART[o.watch].exb() : ART[o.watch].ex() + (SHINY.has(rootOf(o.watch)) ? shineOn(ART[o.watch].ex(), 40, 193, 57, 211) : '')) : '';
-    const stickHand = stickArt + hand + L('M41.6 207.6Q46 205.4 50.6 207', dk(sk, 0.35), 1.6) + watchArt;
+    const glove = o.hands && ART[o.hands] ? ART[o.hands].ex(v) + fxOf('hands') : ''; // (v2.16.18: mittens, gloves)
+    const stickHand = stickArt + hand + (glove || L('M41.6 207.6Q46 205.4 50.6 207', dk(sk, 0.35), 1.6)) + watchArt;
     const shb = o.shield && ART[o.shield].box,
-      otherHand = G(hand, MIR) + (o.shield ? ART[o.shield].ex() + shineOn(ART[o.shield].ex(), SHIELD_AT[0] + shb[0] * 0.85, SHIELD_AT[1] + shb[1] * 0.85, SHIELD_AT[0] + shb[2] * 0.85, SHIELD_AT[1] + shb[3] * 0.85) : ''); // the free hand, on the other side from the staff
+      otherHand = G(hand + glove, MIR) + (o.shield ? ART[o.shield].ex() + shineOn(ART[o.shield].ex(), SHIELD_AT[0] + shb[0] * 0.85, SHIELD_AT[1] + shb[1] * 0.85, SHIELD_AT[0] + shb[2] * 0.85, SHIELD_AT[1] + shb[3] * 0.85) : ''); // the free hand, on the other side from the staff
     // (v2.10.0) seen from the back, what the hands hold is on the far side of the explorer: the staff and the shield
     // (its back: straps, no picture) behind the sleeves and the body, only the hands (the back of the fist, no curl
     // of the fingers) in front. The free arm is on the viewer's left, so its hand is too (not mirrored, unlike the
@@ -3366,10 +3464,11 @@
     const armsEarly = back
       ? G(G(stickArt + sleeve, MIR), cls('ex-arm-r')) + G((o.shield ? G((ART[o.shield].exb || ART[o.shield].ex)(), MIR) : '') + sleeve, cls('ex-arm-l'))
       : G(sleeve, cls('ex-arm-r')) + G(G(sleeve, MIR), cls('ex-arm-l'));
-    const armsLate = back ? G(G(hand + watchArt, MIR), cls('ex-arm-r')) + G(hand, cls('ex-arm-l')) : G(stickHand, cls('ex-arm-r')) + G(otherHand, cls('ex-arm-l'));
+    const armsLate = back ? G(G(hand + glove + watchArt, MIR), cls('ex-arm-r')) + G(hand + glove, cls('ex-arm-l')) : G(stickHand, cls('ex-arm-r')) + G(otherHand, cls('ex-arm-l'));
     const torso = S(TORSO, top.c, TORSO_SH, TORSO_HL) + (back ? top.bk() : top.fr()) + fxOf('top') + (mess ? mess.dust : '');
     const cape = o.cape ? G(ART[o.cape].ex(v) + fxOf('cape'), cls('ex-cape')) : '';
-    const bag = o.bag ? ART[o.bag].ex(v) + fxOf('bag') : '';
+    const bag = o.bag ? ART[o.bag].ex(v) + fxOf('bag') : '',
+      neck = o.neck && ART[o.neck] ? ART[o.neck].ex(v) + fxOf('neck') : ''; // (v2.16.18)
     const hat = o.hat ? G(G(ART[o.hat].ex(v, look) + fxOf('hat'), hatFit(look.hair)), cls('ex-hat')) : '';
     let head;
     if (back) head = (mess ? mess.hair : '') + headBack(look, hs, o.hat) + hat;
@@ -3379,9 +3478,11 @@
     const wingsF = '';
     const stk = (!back && outfit && outfit.sticker ? badge(outfit.sticker) : '') + (!back && outfit && outfit.medal ? badge(outfit.medal, true) : '');
     // (v2.10.0) the sleeves go behind the body, so each arm comes out from its side, not from the chest
+    // (v2.16.18) the head first (with a hijab's drape), then the cape, the bag and a scarf over it: they hang over the
+    // drape, not under it
     const body = back
-      ? armsEarly + torso + cape + bag + G(head, cls('ex-head')) + armsLate
-      : armsEarly + torso + (o.cape && ART[o.cape].over ? ART[o.cape].over() : '') + bag + G(head, cls('ex-head')) + stk + armsLate; // (v2.12.4: the sticker and badge over a hijab's drape, not under it)
+      ? armsEarly + torso + G(head, cls('ex-head')) + cape + bag + neck + armsLate
+      : armsEarly + torso + G(head, cls('ex-head')) + (o.cape && ART[o.cape].over ? ART[o.cape].over() : '') + bag + neck + stk + armsLate; // (v2.12.4: the sticker and badge over a hijab's drape, not under it)
     // shining again: a warm glow and twinkles all around
     const shine = mood === 'shine' ? tw(34, 70, 9, 0) + tw(156, 96, 8, 0.6) + tw(26, 200, 7, 1.2) + tw(166, 186, 9, 0.3) + tw(98, 40, 7, 0.9) + tw(150, 250, 6, 1.6) : '';
     if (mood === 'shine') auras = aura(92, 170, 90, 120) + auras;

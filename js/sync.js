@@ -140,6 +140,10 @@
   const dayNum = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? Math.floor(Date.parse(d + 'T12:00:00Z') / 864e5) : 0);
   const dayStr = (n) => (n ? new Date(n * 864e5).toISOString().slice(0, 10) : '');
   const EXTRAS = 0xa5; // marks the extras block
+  // (v2.16.18) the outfit's places in a code's main part: always these twelve (as every version before); places added
+  // since (the neck, the hands) go in the extras block, so older codes read the same and older phones skip them
+  const BASE_SLOTS = ['hat', 'hijab', 'glasses', 'top', 'pants', 'shoes', 'cape', 'bag', 'stick', 'shield', 'watch', 'pet'];
+  const moreSlots = (ctx) => ctx.slots.filter((sl) => !BASE_SLOTS.includes(sl));
 
   function bodyOf(p, ctx) {
     const w = writer(),
@@ -161,7 +165,7 @@
     const own = new Set([...p.items.map((id) => 'i:' + id), ...p.stickers.map((id) => 's:' + id)]);
     cat.list.forEach((k) => w.bit(own.has(k)));
     const ref = (k) => (cat.at.has(k) ? cat.at.get(k) + 1 : 0);
-    ctx.slots.forEach((sl) => w.num(p.outfit[sl] ? ref('i:' + p.outfit[sl]) : 0, 12));
+    BASE_SLOTS.forEach((sl) => w.num(p.outfit[sl] ? ref('i:' + p.outfit[sl]) : 0, 12));
     w.num(p.badge ? ref('s:' + p.badge) : 0, 12);
     // progress, checkpoint by checkpoint
     ctx.surahs.forEach((s) => {
@@ -196,7 +200,7 @@
     ctx.surahs.forEach((s) => w.big(Math.round(((p.stime && p.stime[s.n]) || 0) / 10))); // (in 10 s steps)
     // the extras block (v2.7.1): everything else, so the other phone shows the explorer exactly as they are
     w.num(EXTRAS, 8);
-    w.num(9, 8); // its version (9: v2.16.0 the windmill's days; 8: v2.14.0 the picture riddles found; 2: v2.7.2 adds the comfy shoes' color; 3: v2.7.24 the Stranger's visits; 4: v2.8.4 the app version; 5: v2.9.1 the riddles, the buddies and my tree; 6: v2.11.0 the star badge pinned on, and the one put aside with the comfy clothes; 7: v2.12.0 the Hidden Garden: where in it, its riddles)
+    w.num(10, 8); // its version (10: v2.16.18 the outfit's newer places, worn and put aside; 9: v2.16.0 the windmill's days; 8: v2.14.0 the picture riddles found; 2: v2.7.2 adds the comfy shoes' color; 3: v2.7.24 the Stranger's visits; 4: v2.8.4 the app version; 5: v2.9.1 the riddles, the buddies and my tree; 6: v2.11.0 the star badge pinned on, and the one put aside with the comfy clothes; 7: v2.12.0 the Hidden Garden: where in it, its riddles)
     w.num(Math.max(0, p.at || 0), 6);
     w.bit(!!p.greeted);
     const kOf = (g) => (g.k === 'i' ? 'i:' : 's:') + g.id;
@@ -222,7 +226,7 @@
     });
     w.bit(!!p.stash);
     if (p.stash) {
-      ctx.slots.forEach((sl) => w.num(p.stash.outfit && p.stash.outfit[sl] ? ref('i:' + p.stash.outfit[sl]) : 0, 12));
+      BASE_SLOTS.forEach((sl) => w.num(p.stash.outfit && p.stash.outfit[sl] ? ref('i:' + p.stash.outfit[sl]) : 0, 12));
       w.num(p.stash.badge ? ref('s:' + p.stash.badge) : 0, 12);
     }
     const sk = p.streak || ['', 0],
@@ -272,6 +276,11 @@
     w.big(rd[5] || 0); // (extras 8, v2.14.0: the picture riddles found)
     const wd = p.wind || ['', ''];
     [dayNum(wd[0]), dayNum(wd[1])].forEach((v) => w.big(v)); // (extras 9, v2.16.0: the windmill blew, its sticker won)
+    // (extras 10, v2.16.18) the outfit's newer places (the neck, the hands): how many, then each worn, then each put aside
+    const ms = moreSlots(ctx);
+    w.num(ms.length, 6);
+    ms.forEach((sl) => w.num(p.outfit[sl] ? ref('i:' + p.outfit[sl]) : 0, 12));
+    ms.forEach((sl) => w.num(p.stash && p.stash.outfit && p.stash.outfit[sl] ? ref('i:' + p.stash.outfit[sl]) : 0, 12));
     return w.done();
   }
   async function wrap(fmt, body, ctx) {
@@ -349,7 +358,7 @@
     p.items = ids('i:');
     p.stickers = ids('s:');
     p.outfit = {};
-    ctx.slots.forEach((sl) => {
+    BASE_SLOTS.forEach((sl) => {
       const k = key(r.num(12));
       if (k && k.startsWith('i:')) p.outfit[sl] = k.slice(2);
     });
@@ -422,7 +431,7 @@
         }
       if (r.bit()) {
         p.stash = { outfit: {}, badge: '' };
-        ctx.slots.forEach((sl) => {
+        BASE_SLOTS.forEach((sl) => {
           const k = key(r.num(12));
           if (k && k.startsWith('i:')) p.stash.outfit[sl] = k.slice(2);
         });
@@ -477,6 +486,17 @@
       }
       if (xv >= 8 && p.riddle) p.riddle[5] = r.big(); // (v2.14.0: the picture riddles found)
       if (xv >= 9) p.wind = [dayStr(r.big()), dayStr(r.big())]; // (v2.16.0)
+      if (xv >= 10) {
+        // (v2.16.18) the outfit's newer places, in the order they were written (this phone's names for them)
+        const cnt = r.num(6),
+          ms = moreSlots(ctx);
+        const worn = [...Array(cnt).keys()].map(() => key(r.num(12))),
+          aside = [...Array(cnt).keys()].map(() => key(r.num(12)));
+        ms.slice(0, cnt).forEach((sl, j) => {
+          if (worn[j] && worn[j].startsWith('i:')) p.outfit[sl] = worn[j].slice(2);
+          if (p.stash && aside[j] && aside[j].startsWith('i:')) p.stash.outfit[sl] = aside[j].slice(2);
+        });
+      }
     }
     if (headV) p.appV = headV;
     p.made = true;

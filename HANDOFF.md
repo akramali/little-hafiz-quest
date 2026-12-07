@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.16.17 (2026-12-06) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.16.18 (2026-12-07) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -95,6 +95,17 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   button still there (`lostpointercapture` ends it too); leaving the map removes a dragged sign; and a new screen is
   put at the top again on the next frame. **Any rAF loop that scrolls the window must check it's still on its screen.**
   Test `v21617` (in `core`): a sign held low, no finger-up, a sūrah opened: its page stays at the top (fails on v2.16.16).
+- **Two more outfit places (v2.16.18): `neck` (🧣 Scarves) and `hands` (🧤 Gloves)**, at the end of `SLOTS` (art and
+  game; their My Explorer tabs come with them). Winter surprises (`DROP_NEW`): wool scarf, chunky muffler, cozy snood,
+  pom-pom scarf; knitted mittens, warm gloves, pom-pom mittens, heart mittens; 34 colour versions (`DROP_COLORS`) and
+  pattern versions of the knitted ones (`PAT_BASES`, appended: older ids unchanged): 52 in all ("of 494 things" for a
+  boy). Drawn: the neck thing round the neck after the head; the hand thing over each hand (`glove`, also over the
+  staff's grip; the finger line left out). **The explorer's layers:** the head (with a hijab's drape) is now drawn
+  before the cape's collar, the bag and the scarf, front and back, so they hang over the drape (they were under it).
+  **The family link:** the main part keeps the twelve places it always had (`BASE_SLOTS` in sync.js); places added
+  since go in the extras block (version 10: how many, each worn, each put aside), so older codes read the same and older
+  phones skip them. Backups take them like any place (`cleanProfile` loops `SLOTS`). `v271` round-trips a scarf worn and
+  gloves put aside; pyjamas (`sleepWear`) take them off.
 - **Days in a row across phones (v2.16.5):** `mergeInto` joins the two streaks (`joinStreaks`): each is the run of days
   up to its last day (`[last day, count]`); runs that meet or overlap become one (17 days up to yesterday on one phone +
   today's first day on the other = 18), apart the later run is kept; `best` follows. Before, only the phone with the

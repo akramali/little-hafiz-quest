@@ -1,7 +1,11 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.16.17",
+ "latest": "2.16.18",
  "versions": [
+  { "v": "2.16.18", "notes": [
+   "New scarves and gloves to win, for winter",
+   "Bags, capes and scarves sit over a hijab"
+  ] },
   { "v": "2.16.17", "notes": [
    "Fixed: a sūrah’s page could scroll away by itself after the windmill game"
   ] },

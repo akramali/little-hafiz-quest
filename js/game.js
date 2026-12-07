@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.16.17';
+  const VERSION = '2.16.18';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -102,7 +102,7 @@
   const REG_STK = ART.STICKERS.filter((x) => !x.fill);
   ART.BADGES.forEach((x) => (STICKER[x.id] = x)); // star badges: one for every 100 stars, never given at random
   ART.SEASONS.forEach((x) => (STICKER[x.id] = x)); // special days' stickers (v2.9.0): given on the day, never at random
-  const SLOTS = ['hat', 'hijab', 'glasses', 'top', 'pants', 'shoes', 'cape', 'bag', 'stick', 'shield', 'watch', 'pet'];
+  const SLOTS = ['hat', 'hijab', 'glasses', 'top', 'pants', 'shoes', 'cape', 'bag', 'stick', 'shield', 'watch', 'pet', 'neck', 'hands']; // (v2.16.18: scarves, gloves)
   const SLOT_INFO = {
     hat: ['🧢', 'Hats'],
     hijab: ['🧕', 'Hijabs'],
@@ -116,6 +116,8 @@
     shield: ['🛡️', 'Shields'],
     watch: ['⌚', 'Watches'],
     pet: ['🐾', 'Buddies'],
+    neck: ['🧣', 'Scarves'],
+    hands: ['🧤', 'Gloves'],
   };
   // the Sticks category: a walking stick (the 🪵 emoji is a log)
   const STICK_IC =
@@ -8336,7 +8338,7 @@
   }
   function sleepWear(prof) {
     const o = Object.assign({}, drawnOutfit(prof), pinned(prof));
-    return Object.assign(o, { top: 'basic-shirt', pants: 'basic-pants', shoes: 'basic-shoes', hat: 'none', glasses: 'none', bag: 'none', stick: 'none', shield: 'none', cape: 'none', watch: 'none', pet: 'none' });
+    return Object.assign(o, { top: 'basic-shirt', pants: 'basic-pants', shoes: 'basic-shoes', hat: 'none', glasses: 'none', bag: 'none', stick: 'none', shield: 'none', cape: 'none', watch: 'none', pet: 'none', neck: 'none', hands: 'none' });
   }
   // (v2.14.9) something eaten (v2.14.12: anything to eat in the house): it flies to the explorer's mouth (a munch, a
   // smile) and is back where it was a few seconds later
