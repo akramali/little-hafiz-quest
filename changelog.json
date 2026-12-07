@@ -1,7 +1,10 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.17.0",
+ "latest": "2.17.1",
  "versions": [
+  { "v": "2.17.1", "notes": [
+   "Fixed: some scarves and gloves weren’t the colour their name says"
+  ] },
   { "v": "2.17.0", "notes": [
    "New curly hair styles for girls",
    "Small visual tweaks"

@@ -831,13 +831,14 @@
     ['blue', 'kufi-green', 100], ['red', 'kufi-blue', 140], ['purple', 'kufi-blue', 60], ['green', 'kufi-maroon', 120],
     // v2.16.18: the winter things, each in more colours
     ['blue', 'wool-scarf', 210], ['green', 'wool-scarf', 120], ['yellow', 'wool-scarf', 50], ['purple', 'wool-scarf', 270], ['pink', 'wool-scarf', 320],
-    ['blue', 'muffler', 210], ['green', 'muffler', 130], ['purple', 'muffler', 260], ['orange', 'muffler', 30], ['teal', 'muffler', 170],
-    ['blue', 'snood', 200], ['pink', 'snood', 310], ['green', 'snood', 120], ['yellow', 'snood', 55],
-    ['blue', 'pom-scarf', 200], ['green', 'pom-scarf', 120], ['purple', 'pom-scarf', 270], ['orange', 'pom-scarf', 35],
+    // (v2.17.0) the turns from each thing's own colour (they were reckoned from red: a 'blue' muffler came out yellow)
+    ['blue', 'muffler', 341], ['green', 'muffler', 268], ['purple', 'muffler', 55], ['orange', 'muffler', 171], ['teal', 'muffler', 315],
+    ['blue', 'snood', 45], ['pink', 'snood', 163], ['green', 'snood', 318], ['yellow', 'snood', 243],
+    ['blue', 'pom-scarf', 300], ['green', 'pom-scarf', 213], ['purple', 'pom-scarf', 20], ['orange', 'pom-scarf', 116],
     ['blue', 'mittens', 210], ['green', 'mittens', 120], ['yellow', 'mittens', 50], ['purple', 'mittens', 270], ['pink', 'mittens', 320],
-    ['blue', 'gloves', 200], ['green', 'gloves', 130], ['purple', 'gloves', 260], ['brown', 'gloves', 25],
-    ['blue', 'pom-mittens', 200], ['green', 'pom-mittens', 120], ['purple', 'pom-mittens', 270], ['orange', 'pom-mittens', 35],
-    ['blue', 'heart-mittens', 200], ['purple', 'heart-mittens', 270], ['teal', 'heart-mittens', 170],
+    ['blue', 'gloves', 341], ['green', 'gloves', 266], ['purple', 'gloves', 53], ['brown', 'gloves', 166],
+    ['blue', 'pom-mittens', 188], ['green', 'pom-mittens', 101], ['purple', 'pom-mittens', 248], ['orange', 'pom-mittens', 14],
+    ['blue', 'heart-mittens', 238], ['purple', 'heart-mittens', 298], ['teal', 'heart-mittens', 198],
   ];
   /* Pattern versions (v2.7.22): the same shape with a pattern over it (dots, stripes, stars, stitching, checks,
      zigzags) and its own color, so a surprise looks like a new thing, not just a new color. Two for each of these.
