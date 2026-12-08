@@ -1,6 +1,6 @@
 // v2.16.0: the windmill's wind (five taps on World 1's windmill, or by itself once a week): a finished world's signs
 // blown off its stops, put back from a tray (tap, or drag); one sticker a day (the windmill's own); ✕ stops any time.
-// My Scrapbook on the study's desk: pages saved from the easel (📒 Save, at most 10; Undo and Redo there), stickers put
+// My Scrapbook on the study's desk: pages saved from the easel (📒 Save, at most 20 since v2.17.2; Undo and Redo there), stickers put
 // on, moved, turned and taken off; kept on the phone
 (async () => {
   const full = (parts) => ({ parts: Array.from({ length: parts }, () => ({ learn: 1, words: 1, order: 1, next: 1, path: 3, la: 0, wa: 0 })), all: parts > 1 ? 3 : 0 });
@@ -147,16 +147,16 @@
   await click(d.querySelector('[data-act=ezredo]'), 200);
   ok('Redo: back again', !blank() && d.querySelector('[data-act=ezredo]').disabled);
   await click(d.querySelector('[data-act=ezbook]'), 300);
-  ok('📒 Save: a page in the scrapbook after the easel’s own (kept on the phone), “Scrapbook 2 of 10”', L.scrap.pages().length === 2 && JSON.parse(w.localStorage.getItem('lhq_scrap_' + P().id)).length === 2 && /2 of 10/.test(d.querySelector('.ezscr .bar-title small').textContent));
+  ok('📒 Save: a page in the scrapbook after the easel’s own (kept on the phone), “Scrapbook 2 of 20” (v2.17.2: 20 pages)', L.scrap.pages().length === 2 && JSON.parse(w.localStorage.getItem('lhq_scrap_' + P().id)).length === 2 && /2 of 20/.test(d.querySelector('.ezscr .bar-title small').textContent));
   await click(d.querySelector('[data-act=ezbook]'), 300);
   ok('…saved again unchanged: not twice', L.scrap.pages().length === 2);
   const pages = L.scrap.pages();
-  for (let i = 0; i < 8; i++) pages.push({ img: pages[1].img, st: [] });
+  for (let i = 0; i < 18; i++) pages.push({ img: pages[1].img, st: [] });
   draw(300, 300, 500, 500);
   await click(d.querySelector('[data-act=ezbook]'), 300);
-  ok('ten pages: Save says the scrapbook is full (open it, or keep drawing)', pages.length === 10 && !!d.querySelector('#modal.show .sbfull [data-act=ezopenbook]'));
+  ok('twenty pages: Save says the scrapbook is full (open it, or keep drawing)', pages.length === 20 && !!d.querySelector('#modal.show .sbfull [data-act=ezopenbook]'));
   await click(d.querySelector('#modal.show [data-act=ezopenbook]'), 700);
-  ok('“Open it”: the scrapbook, page 1 of 10', L.st().view === 'scrap' && /Page 1 of 10/.test(d.querySelector('.sbscr .bar-title small').textContent) && d.querySelectorAll('.sb-dots i').length === 10);
+  ok('“Open it”: the scrapbook, page 1 of 20', L.st().view === 'scrap' && /Page 1 of 20/.test(d.querySelector('.sbscr .bar-title small').textContent) && d.querySelectorAll('.sb-dots i').length === 20 && d.querySelector('.sb-nav').scrollWidth <= d.querySelector('.sb-nav').clientWidth);
   // stickers on a page
   const dr = () => d.querySelector('.sb-dr');
   ok('the drawer of stickers (down: a strip of them)', !!dr() && !dr().classList.contains('open') && dr().querySelectorAll('.sb-s').length > 0);
@@ -189,19 +189,19 @@
   pp('pointerdown', 0, 0, x);
   ok('✕ takes it off', sts().length === 1);
   await click(d.querySelector('[data-act=sbpage][data-d="1"]'), 400);
-  ok('› the next page', /Page 2 of 10/.test(d.querySelector('.sbscr .bar-title small').textContent));
+  ok('› the next page', /Page 2 of 20/.test(d.querySelector('.sbscr .bar-title small').textContent));
   await click(d.querySelector('[data-act=sbpage][data-d="-1"]'), 400);
   await click(d.querySelector('[data-act=sbclear]'), 300);
   await click(d.querySelector('#modal.show [data-act=cyes]'), 400);
   ok('🧽 every sticker off the page', sts().length === 0 && !d.querySelector('.sb-st'));
   await click(d.querySelector('[data-act=sbdel]'), 300);
   await click(d.querySelector('#modal.show [data-act=cyes]'), 400);
-  ok('🗑️ the page taken out: nine left', L.scrap.pages().length === 9 && /of 9/.test(d.querySelector('.sbscr .bar-title small').textContent));
+  ok('🗑️ the page taken out: nineteen left', L.scrap.pages().length === 19 && /of 19/.test(d.querySelector('.sbscr .bar-title small').textContent));
   L.scrap.reset();
-  ok('kept on the phone: read back the same', L.scrap.pages().length === 9);
+  ok('kept on the phone: read back the same', L.scrap.pages().length === 19);
   await click(d.querySelector('.bar [data-act=back]'), 700);
   ok('back: to the easel (the drawing still on it)', L.st().view === 'easel' && !blank());
-  L.scrap.pages().splice(0, 9);
+  L.scrap.pages().splice(0, 19);
   L.scrap.reset();
   w.localStorage.setItem('lhq_scrap_' + P().id, '[]');
   ok('every page taken out: the easel’s own drawing is page 1 again', L.scrap.pages().length === 1 && /^data:image\/svg/.test(L.scrap.pages()[0].img));

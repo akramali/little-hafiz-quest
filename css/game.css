@@ -15165,3 +15165,46 @@ body.v-house #bg {
     max-width: 49cqh;
   }
 }
+
+/* ===== v2.17.2 (2026-12-07): the scrapbook's sticker drawer: one grid, one row tall when down; it springs up and down
+   (a tap) or follows a finger on its handle; many page dots wrap ===== */
+.sb-list,
+.sb-dr.open .sb-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+  gap: 8px;
+  max-height: none;
+  height: 60px;
+  overflow: hidden;
+  padding: 2px 2px 4px;
+  transition: height 0.38s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.sb-dr.open .sb-list {
+  overflow: hidden auto;
+}
+.sb-dr.drag .sb-list,
+.sb-dr.still .sb-list {
+  transition: none;
+}
+.sb-s,
+.sb-dr.open .sb-s {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  padding: 5px;
+  background: #fff;
+  box-shadow: 0 2px 0 rgba(43, 35, 64, 0.12);
+}
+.sb-no {
+  grid-column: 1 / -1;
+}
+.sb-dots {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  max-width: calc(100% - 120px);
+}
+.sb-dots i {
+  width: 8px;
+  height: 8px;
+}

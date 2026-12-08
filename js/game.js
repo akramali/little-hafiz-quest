@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.17.1';
+  const VERSION = '2.17.2';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -9452,7 +9452,7 @@
       m.classList.add('show');
       return;
     }
-    pages.push({ img: cv.toDataURL('image/jpeg', 0.85), st: [] });
+    pages.push({ img: cv.toDataURL('image/jpeg', 0.8), st: [] });
     if (!scrapPut()) {
       pages.pop();
       return toast('No room on this phone to keep it');
@@ -9464,12 +9464,13 @@
     if (sub) sub.textContent = `Scrapbook ${pages.length} of ${SB_MAX}`;
   }
   /* ================= MY SCRAPBOOK (v2.16.0) =================
-     On the study's desk. Its pages are drawings saved from the easel (📒 Save; at most SB_MAX; empty, the easel's own
+     On the study's desk. Its pages are drawings saved from the easel (📒 Save; at most SB_MAX, and only while the phone's
+     storage keeps room for the game's own save: SB_ROOM; empty, the easel's own
      drawing is page 1); the drawer at the
      bottom holds the explorer's stickers: tap one and it lands on the page, to drag anywhere and turn (↻), never
      bigger or smaller; ✕ takes it off. 🧽 takes every sticker off the page, 🗑️ takes the page out. Kept on this phone,
      each explorer their own (localStorage lhq_scrap_<id>, like the easel's drawing: not in the save, backups or links). */
-  const SB_MAX = 10,
+  const SB_MAX = 20, // (v2.17.2: was 10)
     SB_PER = 40; // stickers on one page, at most
   const SCRAP_KEY = () => 'lhq_scrap_' + P().id;
   const sb01 = (v) => (isFinite(v) ? Math.max(0.04, Math.min(0.96, v)) : 0.5);
@@ -9494,9 +9495,24 @@
     if (!scrapPages.length) scrapPages.push({ img: 'data:image/svg+xml,' + encodeURIComponent(ART.easelDraw()), st: [] });
     return scrapPages;
   }
+  // (v2.17.2) the scrapbook never fills the phone's storage (about 5 million characters for the whole game): it stops
+  // where the game's save still has a good million to grow in (a save that fails is lost without a word)
+  const SB_ROOM = 4e6;
+  function lsUsed(skip) {
+    let n = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k !== skip) n += k.length + (localStorage.getItem(k) || '').length;
+      }
+    } catch (e) {}
+    return n;
+  }
   function scrapPut() {
     try {
-      localStorage.setItem(SCRAP_KEY(), JSON.stringify(scrapPages || []));
+      const json = JSON.stringify(scrapPages || []);
+      if (lsUsed(SCRAP_KEY()) + SCRAP_KEY().length + json.length > SB_ROOM) return false;
+      localStorage.setItem(SCRAP_KEY(), json);
       return true;
     } catch (e) {
       return false; // (the phone's storage full)
@@ -9507,7 +9523,7 @@
   const SB_ART = {};
   const sbArt = (id) => SB_ART[id] || (SB_ART[id] = ART.sticker(id));
   const sbCell = (id) => `<button class="sb-s" data-act="sbadd" data-id="${id}" aria-label="${STICKER[id].name}">${sbArt(id)}</button>`;
-  const sbList = (all) => (all ? sbMine() : sbMine().slice(0, 12)).map(sbCell).join('') || '<p class="sb-no">Win stickers on your quest!</p>';
+  const sbList = (all) => (all ? sbMine() : sbMine().slice(0, 16)).map(sbCell).join('') || '<p class="sb-no">Win stickers on your quest!</p>';
   const sbSticker = (x, j) => `<div class="sb-st${j === sbSel ? ' sel' : ''}" data-j="${j}" style="left:${(x[1] * 100).toFixed(2)}%;top:${(x[2] * 100).toFixed(2)}%;--r:${x[3]}deg">${sbArt(x[0])}${j === sbSel ? '<span class="sb-rot" data-h="rot" aria-label="Turn">↻</span><span class="sb-x" data-h="x" aria-label="Take off">✕</span>' : ''}</div>`;
   V.scrap = () => {
     const pages = scrapGet(),
@@ -9572,33 +9588,68 @@
       page = pg && scrapGet()[+pg.dataset.k];
     if (box && page) box.innerHTML = page.st.map(sbSticker).join('');
   }
-  function sbDrawer(open) {
+  // (v2.17.2) the drawer's list: one row tall when down, up to about half the screen when up; its height springs
+  // between the two (a tap), or follows a finger on the handle
+  function sbRows(list, all) {
+    if (all && !list.dataset.all) (list.innerHTML = sbList(true)), (list.dataset.all = 1); // (down, only the first few are drawn)
+    const c = list.querySelector('.sb-s, .sb-no'),
+      cs = getComputedStyle(list),
+      one = Math.ceil((c ? c.offsetHeight : 50) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom));
+    return [one, Math.max(one, Math.min(Math.round(innerHeight * 0.46), list.scrollHeight))];
+  }
+  function sbDrawer(open, still) {
     sbOpen = open;
     const dr = $app.querySelector('.sb-dr');
     if (!dr) return;
+    const list = dr.querySelector('.sb-list'),
+      [lo, hi] = sbRows(list, open);
+    dr.classList.toggle('still', !!still);
     dr.classList.toggle('open', open);
     dr.querySelector('.sb-hd').setAttribute('aria-expanded', open);
-    dr.querySelector('.sb-list').innerHTML = sbList(open);
-    dr.querySelector('.sb-list').scrollTop = 0;
+    list.style.height = (open ? hi : lo) + 'px';
+    if (!open) list.scrollTop = 0;
+    // room under the page for the drawer when it's down (the page arrows clear of it)
+    if (still) dr.parentNode.style.paddingBottom = dr.offsetHeight - (open ? hi : lo) + lo + 'px';
   }
   function scrapMount() {
-    scrapFit();
     const pg = $app.querySelector('.sb-pg'),
       hd = $app.querySelector('.sb-hd');
-    // the drawer: a swipe up on its handle pulls it up, a swipe down puts it away (a tap does either)
+    if (hd && !hd._sb) sbDrawer(sbOpen, true); // (its size first: the page fits above it)
+    scrapFit();
+    // the drawer: a tap pops it up or down; a finger on its handle pulls it up or down (it follows), and let go it
+    // springs the way it was going (v2.17.2)
     if (hd && !hd._sb) {
       hd._sb = 1;
-      let y0 = null;
-      hd.addEventListener('pointerdown', (e) => (y0 = e.clientY));
-      hd.addEventListener('pointerup', (e) => {
-        if (y0 == null) return;
-        const dy = e.clientY - y0;
-        y0 = null;
-        if (Math.abs(dy) > 24) {
-          hd._sw = Date.now();
-          if (dy < 0 !== sbOpen) sfx.whoosh(), sbDrawer(dy < 0);
-        }
+      const list = hd.parentNode.querySelector('.sb-list');
+      let g = null;
+      hd.addEventListener('pointerdown', (e) => {
+        const [lo, hi] = sbRows(list, true);
+        g = { y0: e.clientY, h0: list.offsetHeight, lo, hi, moved: false, ly: e.clientY };
+        try {
+          hd.setPointerCapture(e.pointerId);
+        } catch (er) {}
       });
+      hd.addEventListener('pointermove', (e) => {
+        if (!g) return;
+        const dy = e.clientY - g.y0;
+        if (!g.moved && Math.abs(dy) < 6) return;
+        if (!g.moved) (g.moved = true), hd.parentNode.classList.add('drag');
+        g.ly = e.clientY;
+        list.style.height = Math.max(g.lo, Math.min(g.hi, g.h0 - dy)) + 'px';
+      });
+      const end = () => {
+        if (!g) return;
+        const was = g;
+        g = null;
+        if (!was.moved) return;
+        hd._sw = Date.now();
+        hd.parentNode.classList.remove('drag');
+        const dy = was.ly - was.y0, // (the way the finger went, a little is enough; hardly moved: the nearer end)
+          open = dy < -24 ? true : dy > 24 ? false : list.offsetHeight > (was.lo + was.hi) / 2;
+        if (open !== sbOpen) sfx.whoosh();
+        sbDrawer(open);
+      };
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => hd.addEventListener(t, end));
     }
     if (!pg || pg._sb || pg.classList.contains('empty')) return;
     pg._sb = 1;

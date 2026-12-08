@@ -1,7 +1,11 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.17.1",
+ "latest": "2.17.2",
  "versions": [
+  { "v": "2.17.2", "notes": [
+   "The scrapbook keeps up to 20 pages",
+   "Pull the sticker drawer up and down, or tap it"
+  ] },
   { "v": "2.17.1", "notes": [
    "Fixed: some scarves and gloves weren’t the colour their name says"
   ] },

@@ -1,0 +1,62 @@
+// v2.17.2: the scrapbook's sticker drawer springs up and down (a tap) and follows a finger on its handle; 20 pages;
+// the scrapbook never takes the room the game's own save needs
+(async () => {
+  fixture();
+  const { w, d, L } = await openGame();
+  const errs = watchErrors(w);
+  const P = () => L.store().profiles.find((p) => p.id === L.store().cur);
+  const click = async (el, ms = 300) => { el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await wait(ms); return el; };
+  P().stickers = w.LHQ_ART.STICKERS.filter((x) => !x.badge && !x.fill).slice(0, 40).map((x) => x.id);
+  L.go('scrap', { p: 0 });
+  await wait(600);
+  const dr = () => d.querySelector('.sb-dr'), list = () => d.querySelector('.sb-list'), hd = () => d.querySelector('.sb-hd');
+  const h = () => list().getBoundingClientRect().height;
+  const lo = h();
+  ok('down: one row of stickers', !dr().classList.contains('open') && lo > 40 && lo < 80, lo);
+  ok('the screen no wider than the phone', d.documentElement.scrollWidth <= w.innerWidth);
+  // a tap: it pops up (springing: it grows over a moment, not at once)
+  await click(d.querySelector('[data-act=sbdrawer]'), 60);
+  const mid = h();
+  await wait(600);
+  const hi = h();
+  ok('a tap: up, growing over a moment', dr().classList.contains('open') && hi > lo * 2 && mid < hi - 4, [lo, mid, hi].map(Math.round).join(' → '));
+  await click(d.querySelector('[data-act=sbdrawer]'), 600);
+  ok('a tap again: down again', !dr().classList.contains('open') && Math.abs(h() - lo) < 2);
+  // pulled up by the handle: it follows the finger
+  const r = hd().getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const pe = (t, yy) => hd().dispatchEvent(new w.PointerEvent(t, { pointerId: 5, clientX: x, clientY: yy, bubbles: true }));
+  pe('pointerdown', y);
+  pe('pointermove', y - 30);
+  pe('pointermove', y - 60);
+  await wait(30);
+  ok('pulled up 60px: 60px taller, under the finger', Math.abs(h() - (lo + 60)) < 3 && dr().classList.contains('drag'), Math.round(h()));
+  await wait(200);
+  pe('pointermove', y - 64);
+  pe('pointerup', y - 64);
+  await wait(600);
+  ok('let go after pulling up (a little is enough): up', dr().classList.contains('open') && h() > lo * 2);
+  ok('…the let-go is not also a tap (still up)', dr().classList.contains('open'));
+  const r2 = hd().getBoundingClientRect(), y2 = r2.top + r2.height / 2;
+  const pe2 = (t, yy) => hd().dispatchEvent(new w.PointerEvent(t, { pointerId: 6, clientX: x, clientY: yy, bubbles: true, timeStamp: 0 }));
+  pe2('pointerdown', y2);
+  pe2('pointermove', y2 + 20);
+  pe2('pointermove', y2 + 60);
+  pe2('pointerup', y2 + 60);
+  await wait(600);
+  ok('pulled down: down', !dr().classList.contains('open') && Math.abs(h() - lo) < 2, Math.round(h()));
+  // the storage guard: with the phone nearly full, a page isn't kept (the game's save keeps its room)
+  w.localStorage.setItem('lhq_test_fill', 'x'.repeat(3.99e6));
+  const pages = L.scrap.pages(), n0 = pages.length;
+  L.go('easel', {});
+  await wait(500);
+  const cv = d.querySelector('.ez-cv'), cr = cv.getBoundingClientRect();
+  const cp = (t, xx, yy) => cv.dispatchEvent(new w.PointerEvent(t, { pointerId: 7, clientX: cr.left + xx, clientY: cr.top + yy, bubbles: true }));
+  cp('pointerdown', 40, 40); cp('pointermove', 120, 160); cp('pointerup', 120, 160);
+  await click(d.querySelector('[data-act=ezbook]'), 300);
+  ok('nearly full: the page not kept', L.scrap.pages().length === n0);
+  w.localStorage.removeItem('lhq_test_fill');
+  await click(d.querySelector('[data-act=ezbook]'), 300);
+  ok('room again: kept', L.scrap.pages().length === n0 + 1);
+  ok('no errors', !errs.length, errs.join(' | '));
+  done();
+})();

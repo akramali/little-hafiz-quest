@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.1 (2026-12-07) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.2 (2026-12-07) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -121,6 +121,14 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   muffler, snood, pom-pom scarf, gloves and heart mittens came out the wrong colours (a "blue" muffler was yellow);
   the turns are now from each base's colour (ids unchanged). A thing's own colour named again ("blue" muffler) is a
   nearby shade. Check new colour versions with their names on screen.
+- **Scrapbook: 20 pages, a drawer that follows the finger (v2.17.2):** `SB_MAX` 20 (pages are JPEG 0.8 now). The
+  scrapbook lives in localStorage beside the game's save, and a failed save is lost silently, so `scrapPut` refuses
+  (the usual "No room on this phone" toast) once everything stored would pass `SB_ROOM` (4 million characters of the
+  ~5 million), leaving the save room to grow. The sticker drawer is one grid (`.sb-list`): down, one row tall; a tap
+  springs its height to about half the screen (CSS height transition, `sbDrawer`); a finger on the handle (`.sb-hd`)
+  sets the height as it moves (`.drag`: no transition), and on letting go it springs the way the finger went (24px is
+  enough; hardly moved: the nearer end). The screen's bottom padding is set to the drawer's down height, so the page
+  arrows stay clear. Page dots wrap and are smaller (20 fit a phone). Test `v2172` (house).
 - **Days in a row across phones (v2.16.5):** `mergeInto` joins the two streaks (`joinStreaks`): each is the run of days
   up to its last day (`[last day, count]`); runs that meet or overlap become one (17 days up to yesterday on one phone +
   today's first day on the other = 18), apart the later run is kept; `best` follows. Before, only the phone with the
