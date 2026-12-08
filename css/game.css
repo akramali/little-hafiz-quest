@@ -15208,3 +15208,128 @@ body.v-house #bg {
   width: 8px;
   height: 8px;
 }
+
+/* ===== v2.17.3 (2026-12-07): a campfire's smoke and embers. Smoke: puffs rise off the logs one after another, each
+   drifting its own way (--dx), swelling and fading, a wisp flowing up through them; embers: the coal bed breathes,
+   cracks and coals flicker, a spark drifts up now and then; a roaring fire's sparks drift too ===== */
+.cf-puff {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: cfpuff 4.5s linear infinite;
+  opacity: 0;
+}
+@keyframes cfpuff {
+  0% {
+    transform: translate(0, 0) scale(0.35);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  45% {
+    transform: translate(calc(var(--dx) * -0.45), -17px) scale(1.05);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(var(--dx), -42px) scale(1.9);
+    opacity: 0;
+  }
+}
+.cf-wisp {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cfsway 2.6s ease-in-out infinite alternate;
+}
+@keyframes cfsway {
+  from {
+    transform: skewX(-7deg);
+  }
+  to {
+    transform: skewX(7deg) scaleY(1.06);
+  }
+}
+.cf-coal {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: cfcoal 2.4s ease-in-out infinite alternate;
+}
+@keyframes cfcoal {
+  from {
+    opacity: 0.6;
+    transform: scale(0.94, 0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.04, 1.1);
+  }
+}
+.cf-glint {
+  animation: cfglint 1.3s ease-in-out infinite alternate;
+}
+@keyframes cfglint {
+  0% {
+    opacity: 0.35;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.7;
+  }
+}
+.cf-mote {
+  animation: cfmote 4.2s ease-out infinite;
+  opacity: 0;
+}
+@keyframes cfmote {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  22% {
+    transform: translate(calc(var(--dx) * 0.4), -8px);
+  }
+  40% {
+    transform: translate(var(--dx), -18px);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(var(--dx), -18px);
+    opacity: 0;
+  }
+}
+.cf-spark {
+  animation-name: cfspark2;
+}
+@keyframes cfspark2 {
+  0% {
+    transform: translate(0, 6px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  60% {
+    transform: translate(calc(var(--dx, 0px) * 0.5), -4px);
+  }
+  100% {
+    transform: translate(var(--dx, 0px), -12px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-puff,
+  .cf-wisp,
+  .cf-coal,
+  .cf-glint,
+  .cf-mote {
+    animation: none;
+  }
+  .cf-puff:nth-of-type(2n) {
+    opacity: 0.7;
+    transform: translate(0, -14px);
+  }
+}

@@ -4313,17 +4313,33 @@
     const roar = () =>
       S('M32 -8Q18 14 16 33Q16 50 30 50Q44 50 45 33Q46 18 38.5 4.5Q37 13 32.8 12.8Q28.6 3 32 -8Z', '#ff7a3d', null, 'M22 40Q20 28 27 16Q24 30 26 42Z') +
       F('M31 13Q42 28 39 40Q37 49 30 49Q23 49 21 40Q19 28 31 13Z', '#ffd23f');
-    const embers = [[31, -13], [41, 1], [20, 4], [35, -19], [25, -6]].map(([x, y], j) => '<circle class="cf-spark" cx="' + x + '" cy="' + y + '" r="1.5" fill="' + (j % 2 ? '#ffb347' : '#ffd23f') + '" stroke="none" style="animation-delay:' + [0, 0.5, 0.9, 1.3, 0.25][j] + 's"/>').join('');
+    const embers = [[31, -13], [41, 1], [20, 4], [35, -19], [25, -6]].map(([x, y], j) => '<circle class="cf-spark" cx="' + x + '" cy="' + y + '" r="1.5" fill="' + (j % 2 ? '#ffb347' : '#ffd23f') + '" stroke="none" style="animation-delay:' + [0, 0.5, 0.9, 1.3, 0.25][j] + 's;--dx:' + [3, -4, 5, -2, -5][j] + 'px"/>').join('');
     const glow = (ry, o) => (noGlow ? '' : EF(30, 50 - ry * 0.55, ry * 1.3, ry, '#ffb347', o)); // (v2.13.0: the bedtime scene has its own light)
-    const smoke = (o) =>
-      G(L('M27 40Q22 30 28 22Q33 15 27 6', '#a9a2b8', 2.6) + L('M34 38Q38 30 34 23Q31 17 36 10', '#bdb7c9', 2.2), cls('cf-smoke')) + (o ? G(EF(30, 4, 6, 4, '#c9c3d4', 0.7) + EF(36, -4, 4, 3, '#d6d1df', 0.6), cls('cf-smoke')) : '');
+    // (v2.17.3) smoke: soft puffs (feathered edges: a radial fade) rising off the logs one after another, each drifting
+    // its own way, swelling and fading; a thin trail rising through them, fading as it goes. k: how big (the embers'
+    // is thinner)
+    const smoke = (k, cnt) => {
+      const sp = uid('cfs'),
+        st = uid('cft');
+      return '<defs><radialGradient id="' + sp + '"><stop offset="0" stop-color="#a49db4" stop-opacity="0.92"/><stop offset="0.55" stop-color="#bdb7c9" stop-opacity="0.55"/><stop offset="1" stop-color="#d3cedc" stop-opacity="0"/></radialGradient>' +
+        '<linearGradient id="' + st + '" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#a9a2b8" stop-opacity="0.85"/><stop offset="1" stop-color="#c9c3d4" stop-opacity="0"/></linearGradient></defs>' +
+        '<path class="cf-wisp" d="M30 45Q25 36 30 29Q35 22 29.5 14Q26 8 30 1" fill="none" stroke="url(#' + st + ')" stroke-width="' + n(2.6 * k) + '"/>' +
+        [...Array(cnt || 6).keys()].map((j) => '<circle class="cf-puff" cx="30" cy="40" r="' + n(8 * k) + '" fill="url(#' + sp + ')" stroke="none" style="animation-delay:' + n((-j * 4.5) / (cnt || 6)) + 's;--dx:' + [9, -7, 11, -4, 6, -9][j] + 'px"/>').join('');
+    };
     let g;
     if (lvl >= 5) g = glow(28, 0.38) + logs('#8a5a35', '#a86b3c') + G(roar(), cls('cf-flick')) + embers;
     else if (lvl === 4) g = glow(22, 0.3) + logs('#8a5a35', '#a86b3c') + G(flame(1), cls('cf-flick'));
     else if (lvl === 3) g = glow(17, 0.24) + logs('#8a5a35', '#a86b3c') + G(flame(0.8), cls('cf-flick'));
     else if (lvl === 2) g = glow(12, 0.18) + logs('#7f5438', '#9a6440') + G(flame(0.5), cls('cf-flick'));
-    else if (lvl === 1) g = logs('#7a5038', '#8a5a35') + EF(30, 47, 11, 4, '#ff5d3d', 0.75) + CF(24, 46, 2, '#ffb347') + CF(35, 45, 1.6, '#ffd23f') + G(L('M30 40Q26 32 31 26Q35 20 31 14', '#b8b0c4', 2.2), cls('cf-smoke'));
-    else g = logs('#8f8a96', '#a39fab') + smoke(true); // burned out: grey logs and smoke drifting up
+    // (v2.17.3) embers: a bed of coals breathing with heat, glowing cracks in the logs, coals flickering, now and then
+    // a spark drifting up, a thin smoke
+    else if (lvl === 1)
+      g = smoke(0.7, 3) + logs('#6a4430', '#7a5038') +
+        G(EF(30, 47.4, 13, 4.6, '#ff5d3d', 0.8) + EF(30, 47, 7, 2.4, '#ffd23f', 0.9), cls('cf-coal')) +
+        G(L('M16 50.2L21 49.2M39 46.4L44 45.4M17 45.4L22 46.4M39 49.8L44 50.8', '#ff6a2a', 1.1), cls('cf-glint')) +
+        [[23, 46, 2, '#ffb347', 0], [35, 45.4, 1.7, '#ffd23f', 0.7], [29, 48.6, 1.5, '#fff1a8', 1.3], [39, 48, 1.4, '#ff8a3d', 0.4]].map(([x, y, r, c, d]) => '<circle class="cf-glint" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '" stroke="none" style="animation-delay:' + d + 's"/>').join('') +
+        [[27, 42, 0, 4], [34, 41, 1.6, -5], [30, 43, 2.9, 3]].map(([x, y, d, dx]) => '<circle class="cf-mote" cx="' + x + '" cy="' + y + '" r="1.1" fill="#ffd23f" stroke="none" style="animation-delay:' + d + 's;--dx:' + dx + 'px"/>').join('');
+    else g = smoke(1) + logs('#8f8a96', '#a39fab'); // burned out: grey logs, smoke rising off them
     return '<svg class="lhq-art campfire" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + OUT(g, 2.2) + '</svg>';
   }
 

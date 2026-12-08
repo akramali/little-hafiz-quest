@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.2 (2026-12-07) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.3 (2026-12-07) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -129,6 +129,15 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   sets the height as it moves (`.drag`: no transition), and on letting go it springs the way the finger went (24px is
   enough; hardly moved: the nearer end). The screen's bottom padding is set to the drawer's down height, so the page
   arrows stay clear. Page dots wrap and are smaller (20 fit a phone). Test `v2172` (house).
+- **Campfire smoke and embers (v2.17.3):** out (0) and embers (1) were still lines; now `campfire()`'s `smoke(k, cnt)`
+  is soft puffs (a radial-fade gradient per fire, `uid` ids) rising one after another (`.cf-puff`, 4.5 s, each its own
+  drift `--dx`, swelling and fading, negative delays so some are always up) and a trail fading upward (`.cf-wisp`,
+  swaying). Embers: the coal bed breathes (`.cf-coal`), cracks and coals flicker (`.cf-glint`), now and then a spark
+  drifts up (`.cf-mote`), a thinner smoke. A roaring fire's sparks drift sideways too (`--dx`). Transform and opacity
+  only; still under reduced motion.
+- **Open: shapes on the easel** (mockups sent, waiting for the user's go): a Shapes tool with a pop-up tray (line,
+  rectangle, circle, triangle, star, heart, arrow; outline or filled), the shape floating with handles (corners stretch,
+  edge pills slant, ↻ turns, ✕ removes; a line has two ends) until a tap elsewhere sets it into the drawing (Undo).
 - **Days in a row across phones (v2.16.5):** `mergeInto` joins the two streaks (`joinStreaks`): each is the run of days
   up to its last day (`[last day, count]`); runs that meet or overlap become one (17 days up to yesterday on one phone +
   today's first day on the other = 18), apart the later run is kept; `best` follows. Before, only the phone with the
