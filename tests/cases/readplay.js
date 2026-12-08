@@ -11,11 +11,16 @@
     if (k != null && seq[seq.length - 1] !== k) seq.push(k);
     if (!L.player.paused) files.add(L.player.currentSrc || L.player.src);
   };
+  // (v2.17.4) the sūrah flows: inside its file the player never stops or jumps between āyāt
+  let pauses = 0, seeks = 0;
+  L.player.addEventListener('pause', () => pauses++);
+  L.player.addEventListener('seeking', () => seeks++);
   d.querySelector('.listen').click();
   for (let t = 0; t < 120 && d.querySelector('.listen b').textContent === 'Stop'; t++) { await wait(250); look(); }
   ok('Bismillah, then āyāt 1–4 in order', seq.join(',') === '-1,0,1,2,3', seq.join(','));
   ok('the Bismillah and the sūrah play from their own files', files.size >= 2, files.size);
   ok('it stops at the end', d.querySelector('.listen b').textContent === 'Listen');
+  ok('no stop or jump between āyāt: one stop after the Bismillah, one at the end (v2.17.4)', pauses <= 2 && seeks <= 2, `pauses ${pauses}, seeks ${seeks}`);
   // a loop of 3: Bismillah and the sūrah three times
   d.querySelector('.mfloat .loopbtn').click(); await wait(100);
   const seq2 = [];

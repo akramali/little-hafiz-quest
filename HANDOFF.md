@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.3 (2026-12-07) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.4 (2026-12-07) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -135,6 +135,12 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   swaying). Embers: the coal bed breathes (`.cf-coal`), cracks and coals flicker (`.cf-glint`), now and then a spark
   drifts up (`.cf-mote`), a thinner smoke. A roaring fire's sparks drift sideways too (`--dx`). Transform and opacity
   only; still under reduced motion.
+- **Read flows (v2.17.4):** Read's whole-sūrah Listen passes `flow` to `playList` (not a chosen āyah: that still repeats
+  with the 450 ms breath). The sūrah is one recording, so when the next queued item is the next āyah of the same file
+  and reciter, `flowOn()` (in the segment timer) moves the lit āyah on without pausing or seeking: the reciter's own
+  breath is the only gap. Unavoidable jumps (the Basmalah's file into the sūrah's, a loop back to the start) go with no
+  wait. Flowing, every file of the list is made ready before the first āyah, so a long sūrah's download is asked for
+  up front (it used to ask after the Bismillah). `readplay` counts the player's pauses and seeks (≤ 2), `v268`.
 - **Open: shapes on the easel** (mockups sent, waiting for the user's go): a Shapes tool with a pop-up tray (line,
   rectangle, circle, triangle, star, heart, arrow; outline or filled), the shape floating with handles (corners stretch,
   edge pills slant, ↻ turns, ✕ removes; a line has two ends) until a tap elsewhere sets it into the drawing (Undo).

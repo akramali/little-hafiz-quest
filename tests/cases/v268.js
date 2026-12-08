@@ -12,6 +12,11 @@
   const items = L.fabTarget().items;
   ok('Listen in Read starts with the Bismillah', JSON.stringify(items[0]) === '[1,1]' && items.length === 41, JSON.stringify(items.slice(0, 2)));
   d.querySelector('.listen').click(); await wait(400);
+  // (v2.17.4) the long sūrah's download is asked for before the Bismillah, so the recitation flows on without a stop
+  const ask = d.querySelector('#modal.show .dlcard [data-act=dlyes]');
+  ok('a long sūrah: its download asked for first, nothing playing yet', !!ask && !d.querySelector('.mayah.now'));
+  if (ask) ask.click();
+  for (let t = 0; t < 40 && !d.querySelector('.mayah.now'); t++) await wait(100);
   ok('the screen stays on while reciting', locks === 1);
   ok('the Bismillah is marked as being recited first', !!d.querySelector('.mbism .mayah.now'));
   // the recitation moves on: the āyah being recited is scrolled into view, and back up when a loop starts over

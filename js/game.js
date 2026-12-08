@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.17.3';
+  const VERSION = '2.17.4';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -946,6 +946,7 @@
   const player = new Audio();
   player.preload = 'auto';
   let queue = [],
+    flow = false, // (v2.17.4) Read: one āyah runs straight into the next (no stop, no gap), see finishSeg
     playing = false,
     fabKey = '',
     playRec = 'alafasy'; // the reciter of what is playing now
@@ -970,6 +971,7 @@
     unlockAudio();
     const id = opts.reciter || reciter().id;
     playRec = id;
+    flow = !!opts.flow;
     queue = [];
     if (opts.loop) {
       for (let r = 0; r < opts.loop; r++) queue.push(...items);
@@ -986,7 +988,7 @@
       .catch(() => {
         throw new Error(navigator.onLine === false ? 'This reciter is not saved for offline use yet.' : 'The recitation could not load. Try again in a moment.');
       })
-      .then(() => prepFile(recOf(id, items[0][0], items[0]), items[0][0], tok))
+      .then(() => (flow ? [...new Map(items.map((it) => [fileKey(recOf(id, it[0], it), it[0]), it])).values()] : [items[0]]).reduce((p, it) => p.then(() => prepFile(recOf(id, it[0], it), it[0], tok)), Promise.resolve()))
       .then(() => {
         if (!playing || tok !== playTok) return;
         playNext();
@@ -1186,6 +1188,8 @@
           seg.k = it[0] === 1 || it[1] - 1 === OPEN_K(S[st.i]) ? -1 : it[1] - 1; // (the Bismillah, or a stop's opening)
         }
       }
+      seg.it = it;
+      seg.id = id;
       curSeg = seg;
       markNow(it);
       const url = fileUrls.get(fileKey(id, it[0])) || `audio/${id}/${pad(it[0])}.mp3`;
@@ -1220,6 +1224,7 @@
         // out still plays, so the next word never slips in
         const stopAt = curSeg.end - (curSeg.word ? 0.03 : 0);
         if (player.currentTime >= stopAt && player.currentTime < curSeg.end + 2) {
+          if (flowOn()) return;
           player.pause();
           finishSeg();
         }
@@ -1257,6 +1262,31 @@
       el.classList.toggle('heard', i <= j);
     });
   }
+  /* (v2.17.4) Read: the sūrah is one recording, so when the next āyah follows on in the same file the sound just goes
+     on and only the lit āyah moves (the reciter's own breath between āyāt, no stop and no jump). Its segment starts
+     where this one ends (an āyah's stated start is a touch early, and the sound is already there). */
+  function flowOn() {
+    const a = curSeg && curSeg.it,
+      nx = flow && a && queue[0];
+    if (!nx || nx.length !== 2 || a.length !== 2 || nx[0] !== a[0] || nx[1] !== a[1] + 1 || recOf(playRec, nx[0], nx) !== curSeg.id) return false;
+    const T = TIM[curSeg.id] && TIM[curSeg.id][nx[0]],
+      ay = T && T[nx[1] - 1];
+    if (!ay) return false;
+    queue.shift();
+    speakWord(-1);
+    if (loopRun) {
+      loopRun.played++;
+      drawLoops();
+    }
+    const seg = { start: Math.max(0, ay[0] - 0.05), end: ay[1] + 0.15, it: nx, id: curSeg.id };
+    if (st.view === 'mushaf' && ay[2] && S[st.i].n === nx[0]) {
+      seg.ws = ay[2];
+      seg.k = nx[1] - 1 === OPEN_K(S[st.i]) ? -1 : nx[1] - 1;
+    }
+    curSeg = seg;
+    markNow(nx);
+    return true;
+  }
   function finishSeg() {
     speakWord(-1);
     clearInterval(segTimer);
@@ -1269,7 +1299,7 @@
     const tok = ++advTok;
     setTimeout(() => {
       if (playing && tok === advTok) playNext();
-    }, 450);
+    }, flow ? 0 : 450); // (flowing: a jump, the Basmalah into the sūrah or a loop back to the start, with no wait)
   }
   /* While the reciter plays, the screen stays on (Wake Lock), so a long sūrah or loop isn't cut off when the
      phone would dim and lock. An endless (99×) loop lets go after 15 minutes. */
@@ -1305,6 +1335,7 @@
     playing = false;
     keepAwake(false);
     queue = [];
+    flow = false;
     advTok++;
     playTok++;
     loopRun = null;
@@ -6008,7 +6039,7 @@
           break;
         }
         const t = fabTarget();
-        if (t) playList(t.items, t.loop ? { loop: loopN } : null);
+        if (t) playList(t.items, t.loop ? { loop: loopN, flow: st.view === 'mushaf' && st.sel == null } : null); // (v2.17.4: Read's whole sūrah flows; one āyah chosen still repeats with a breath between)
         break;
       }
       case 'mushaf':
