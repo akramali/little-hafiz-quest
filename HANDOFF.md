@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.4 (2026-12-07) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.5 (2026-12-11) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -141,6 +141,17 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   breath is the only gap. Unavoidable jumps (the Basmalah's file into the sūrah's, a loop back to the start) go with no
   wait. Flowing, every file of the list is made ready before the first āyah, so a long sūrah's download is asked for
   up front (it used to ask after the Bismillah). `readplay` counts the player's pauses and seeks (≤ 2), `v268`.
+- **My House keeps its state (v2.17.5):** lights by room (`houseLights`), shut blinds and curtains (`houseShut`: their
+  `data-w`, the glass door's `patio` too; not the shower's, the bath's own) and the star projector are kept per
+  explorer on this phone in `prefs.house[id]` (`{ l, c, p }`, cleaned in `cleanPrefs`, like `asleep`): `houseLoad()`
+  in `V.house`/`V.yard`, `houseKeep()` on every switch, blind, projector, bed and wake; `houseBlinds()` on mount sets
+  them without animation. Before, blinds lived only in the drawing (going to bed redrew the house: they opened) and
+  lights reset on a restart. Test `v2175` (house), which reopens the game.
+- **Bag straps under the arms (v2.17.5):** two-strap bags come over each shoulder and out to the armpit
+  (`M75 153Q71 166 63 178` and its mirror), not down the chest; one-strap bags (satchels, pouches, sling bags) hang from
+  the shoulder down the side to the hip (`M109 153Q122 172 …`; the book pouch to the other hip). The front view draws a
+  sticker and a badge over the bag (`neck + bag + stk`), the bag still over the scarf and a hijab's drape. The belt
+  bag is a chest bag and stays as it was.
 - **Open: shapes on the easel** (mockups sent, waiting for the user's go): a Shapes tool with a pop-up tray (line,
   rectangle, circle, triangle, star, heart, arrow; outline or filled), the shape floating with handles (corners stretch,
   edge pills slant, ↻ turns, ✕ removes; a line has two ends) until a tap elsewhere sets it into the drawing (Undo).

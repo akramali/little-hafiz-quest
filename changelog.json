@@ -1,7 +1,11 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.17.4",
+ "latest": "2.17.5",
  "versions": [
+  { "v": "2.17.5", "notes": [
+   "My House stays as you left it: lights, blinds and the star projector",
+   "Small visual tweaks"
+  ] },
   { "v": "2.17.4", "notes": [
    "Read plays the whole sūrah straight through, with no gaps between āyāt"
   ] },

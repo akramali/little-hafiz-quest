@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.17.4';
+  const VERSION = '2.17.5';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -218,6 +218,7 @@
     pzrtl: false, // Picture Puzzle from right to left
     wordmean: false, // the meaning of each word (Word Steps, the muṣḥaf)
     asleep: [], // (v2.14.9) the explorers asleep in bed in My House (on this phone; reopening the game finds them there)
+    house: {}, // (v2.17.5) each explorer's house as they left it (on this phone): { l: lights by room, c: blinds shut, p: projector }
   };
   const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5]; // (v2.8.4: 1.25× in, 0.25× out, too slow; v2.9.0: 2× out)
   const CHAINS = [1, 3, 4, 5]; // Look & Repeat: chain the āyāt after every new one, or every 3, 4 or 5
@@ -453,6 +454,19 @@
     else if (o.slow === true) out.speed = 0.75; // "slower recitation" (80%) before v2.5.2
     if (typeof o.reciter === 'string' && /^[a-z0-9-]{2,32}$/.test(o.reciter)) out.reciter = o.reciter;
     out.asleep = Array.isArray(o.asleep) ? o.asleep.filter((id) => typeof id === 'string' && id.length < 40).slice(0, MAX_EXPLORERS) : [];
+    out.house = {};
+    if (o.house && typeof o.house === 'object')
+      Object.keys(o.house)
+        .filter((id) => id.length < 40)
+        .slice(0, MAX_EXPLORERS)
+        .forEach((id) => {
+          const h = o.house[id] || {},
+            v = {};
+          if (Array.isArray(h.l) && h.l.length <= 40) v.l = h.l.map((x) => x !== false);
+          if (Array.isArray(h.c)) v.c = h.c.filter((w) => typeof w === 'string' && /^[a-z0-9.]{1,12}$/.test(w) && w !== 'shower').slice(0, 40);
+          if ([1, 2, 3].includes(h.p)) v.p = h.p;
+          out.house[id] = v;
+        });
     return out;
   }
   function cleanStore(o) {
@@ -5444,6 +5458,7 @@
         houseSleep(true);
         if (!houseLights) houseLights = ART.HOUSE.NAMES.map((_, j) => houseLit(j));
         houseLights[3] = false;
+        houseKeep();
         render();
         break;
       case 'hwake':
@@ -5454,6 +5469,7 @@
         st.fl = 1;
         st.face = 1;
         if (houseLights && isNight()) houseLights[3] = true;
+        houseKeep();
         render();
         break;
       case 'hwakeq':
@@ -5507,6 +5523,7 @@
         sfx.rustle();
         patioShut = !patioShut;
         b.classList.toggle('shut', patioShut);
+        houseKeep();
         break;
       case 'ybird': {
         // (v2.15.5) a bird at the birdbath, tapped: it flies off, and comes back a little later
@@ -8654,7 +8671,36 @@
       ly = (pr.lens[1] - pr.y) / pr.h;
     return `<div class="hs-proj m${houseProj}" aria-hidden="true" style="left:${pc((pr.x - IN.x) / IN.w)};top:${pc((pr.y - IN.y) / IN.h)};width:${pc(pr.w / IN.w)};height:${pc(pr.h / IN.h)}"><i class="pjbeam" style="clip-path:polygon(${pc(lx)} ${pc(ly)}, 22% 0%, 96% 0%)"></i><div class="pjneb">${blobs}</div><div class="pjst">${stars}</div></div>`;
   }
-  const houseLit = (z) => (houseLights ? houseLights[z] : true); // (v2.15.6: all on to start with; as switched while the game is open)
+  const houseLit = (z) => (houseLights ? houseLights[z] : true); // (v2.15.6: all on to start with; v2.17.5: as left, kept)
+  /* (v2.17.5) the house stays as it was left: each room's light, which blinds and curtains are shut (the shower's is the
+     bath's own), the star projector; each explorer their own, kept on this phone (prefs.house, like asleep), through a
+     redraw (going to bed) and a restart */
+  let houseFor = null,
+    houseShut = new Set();
+  function houseLoad() {
+    if (!store || houseFor === P().id) return;
+    houseFor = P().id;
+    const h = prefs.house[houseFor] || {};
+    houseLights = h.l && h.l.length === ART.HOUSE.NAMES.length ? h.l.slice() : null;
+    houseShut = new Set(h.c || []);
+    houseProj = h.p || 0;
+    patioShut = houseShut.has('patio');
+  }
+  function houseKeep() {
+    if (!store) return;
+    houseShut[patioShut ? 'add' : 'delete']('patio');
+    const h = {};
+    if (houseLights) h.l = houseLights.slice();
+    if (houseShut.size) h.c = [...houseShut];
+    if (houseProj) h.p = houseProj;
+    prefs.house[P().id] = h;
+    houseFor = P().id;
+    save();
+  }
+  // the blinds and curtains as kept (no animation: they're simply that way)
+  function houseBlinds() {
+    $app.querySelectorAll('.hsvg [data-h=curtain]').forEach((c) => c.dataset.w !== 'shower' && c.classList.toggle('shut', houseShut.has(c.dataset.w)));
+  }
   function houseLightsShow() {
     const scr = $app.querySelector('.hscr');
     if (!scr) return;
@@ -8738,6 +8784,7 @@
   }
   const houseDots = (fl, z) => houseAreas(fl).map((a) => `<i class="${a.z === z ? 'on' : ''}" data-z="${a.z}">${a.icon}</i>`).join('');
   V.house = () => {
+    houseLoad();
     const prof = P(),
       night = isNight(),
       HS = ART.HOUSE;
@@ -8813,8 +8860,7 @@
     setTimeout(() => st.view === 'house' && houseProjMask($app.querySelector('.hs-proj')), 900); // (v2.16.13: the projector's stencil, ahead)
     houseEasel();
     houseClock();
-    const pb = $app.querySelector('.hsvg [data-h=curtain][data-w=patio]');
-    if (pb) pb.classList.toggle('shut', patioShut);
+    houseBlinds(); // (v2.17.5: every blind as left, the glass door's too)
     ['touchstart', 'wheel', 'mousedown'].forEach((t) => v.addEventListener(t, () => houseFollow(false), { passive: true }));
     // (v2.15.13) pinch to zoom the house (out to both floors, in for a close look): the spot between the fingers stays put.
     // (v2.15.14: smooth: while the fingers move the drawn house is only scaled as one picture (the graphics card's
@@ -9190,16 +9236,19 @@
       houseLights[z] = !houseLights[z];
       sfx.tap();
       houseLightsShow();
+      houseKeep();
     } else if (k === 'proj') {
       // (v2.16.7) the star projector: nebula, stars, both, off (kept while the game is open)
       houseProj = (houseProj + 1) % 4;
       (houseProj ? sfx.chime : sfx.tap)();
       houseProjShow();
+      houseKeep();
     } else if (fx === 'curtain') {
       // (v2.14.12) curtains: drawn across, or open again (both of a window's together)
       const shut = !b.classList.contains('shut');
       $app.querySelectorAll(`.hsvg [data-h=curtain][data-w="${b.dataset.w}"]`).forEach((c) => (c.classList.add('tog'), c.classList.toggle('shut', shut)));
       if (b.dataset.w === 'patio') patioShut = shut; // (v2.15.6: the glass door's blind, the same seen from the backyard)
+      if (b.dataset.w !== 'shower') houseShut[shut ? 'add' : 'delete'](b.dataset.w), houseKeep();
       sfx.rustle();
     } else if (fx === 'tent') {
       houseTent(b);
@@ -10021,6 +10070,7 @@
     return r;
   }
   V.yard = () => {
+    houseLoad();
     const prof = P(),
       night = isNight(),
       info = treeInfo(prof),
