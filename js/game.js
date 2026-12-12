@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.17.5';
+  const VERSION = '2.17.6';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;

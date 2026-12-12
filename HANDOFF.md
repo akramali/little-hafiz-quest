@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.5 (2026-12-11) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.6 (2026-12-11) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -147,9 +147,12 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   in `V.house`/`V.yard`, `houseKeep()` on every switch, blind, projector, bed and wake; `houseBlinds()` on mount sets
   them without animation. Before, blinds lived only in the drawing (going to bed redrew the house: they opened) and
   lights reset on a restart. Test `v2175` (house), which reopens the game.
-- **Bag straps under the arms (v2.17.5):** two-strap bags come over each shoulder and out to the armpit
-  (`M75 153Q71 166 63 178` and its mirror), not down the chest; one-strap bags (satchels, pouches, sling bags) hang from
-  the shoulder down the side to the hip (`M109 153Q122 172 …`; the book pouch to the other hip). The front view draws a
+- **Bag straps along the sides (v2.17.5, v2.17.6):** two-strap bags come over each shoulder and run down the shirt's
+  sides (in line with them), ending at its edge as if round under the arm (`M72 154Q69 188 61.6 206` and its mirror;
+  the user rejected straps down the chest and straps angled out to the armpit); one-strap bags (satchels, pouches,
+  sling bags) hang down the right side to the hip (`M112 154Q118 184 …`); the book pouch's one strap runs down the
+  left side like the others (no loose buckle). In a hijab, from the front, the bag is drawn before the head so its
+  straps come out from under the drape (from behind it's over everything). The front view draws a
   sticker and a badge over the bag (`neck + bag + stk`), the bag still over the scarf and a hijab's drape. The belt
   bag is a chest bag and stays as it was.
 - **Open: shapes on the easel** (mockups sent, waiting for the user's go): a Shapes tool with a pop-up tray (line,

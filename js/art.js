@@ -1765,7 +1765,7 @@
     ex(v) {
       const c = '#ff9a3c',
         st = dk(c, 0.22);
-      if (v !== 'back') return DL('M75 153Q71 166 63 178', st, 5) + DL('M109 153Q113 166 121 178', st, 5) + P(rr(66.5, 162, 7, 6, 2), GOLD, sw(1.8)) + P(rr(110.5, 162, 7, 6, 2), GOLD, sw(1.8));
+      if (v !== 'back') return DL('M72 154Q69 188 61.6 206', st, 5) + DL('M112 154Q115 188 122.4 206', st, 5) + P(rr(66.5, 162, 7, 6, 2), GOLD, sw(1.8)) + P(rr(110.5, 162, 7, 6, 2), GOLD, sw(1.8));
       return L('M84 166Q92 152 100 166', INK, 3.6) +
         S('M64 176Q64 164 76 164L108 164Q120 164 120 176L120 222Q120 230 112 230L72 230Q64 230 64 222Z', c, 'M108 164Q120 164 120 176L120 222Q120 230 112 230L104 230Q112 200 108 164Z', 'M69 180Q70 170 78 168Q72 176 72 186Z') +
         S('M71 200L113 200L113 220Q113 226 107 226L77 226Q71 226 71 220Z', '#ffd25a') + L('M78 208L106 208', dk('#ffd25a', 0.35), 1.8) +
@@ -1786,7 +1786,7 @@
     ic: () => DL('M70 156Q78 196 106 212', '#8a4a26', 4.5) + satchel(true),
     ex(v) {
       if (v === 'back') return DL('M114 156L62 212', '#8a4a26', 4.5) + G(satchel(false), MIR);
-      return DL('M109 153Q122 172 114 210', '#8a4a26', 4.5) + satchel(true);
+      return DL('M112 154Q118 184 114 210', '#8a4a26', 4.5) + satchel(true);
     },
   };
   ART['glider-pack'] = {
@@ -1796,7 +1796,7 @@
       const m = '#c9d2e3',
         r = '#ef4b4b',
         st = '#5c6680';
-      if (v !== 'back') return DL('M75 153Q71 166 63 178', st, 5) + DL('M109 153Q113 166 121 178', st, 5);
+      if (v !== 'back') return DL('M72 154Q69 188 61.6 206', st, 5) + DL('M112 154Q115 188 122.4 206', st, 5);
       const tank = (x) =>
         S(rr(x - 11, 166, 22, 54, 10), m, rr(x + 3, 166, 8, 54, 4), rr(x - 8, 172, 4, 38, 2)) + S('M' + (x - 11) + ' 176Q' + x + ' 156 ' + (x + 11) + ' 176Z', r) +
         S('M' + (x - 7) + ' 220L' + (x + 7) + ' 220L' + (x + 5) + ' 230L' + (x - 5) + ' 230Z', st) +
@@ -1811,7 +1811,7 @@
     box: [60, 150, 124, 234],
     ex(v) {
       const c = '#4a8cff';
-      if (v !== 'back') return DL('M75 153Q71 166 63 178', CORD, 2.4) + DL('M109 153Q113 166 121 178', CORD, 2.4);
+      if (v !== 'back') return DL('M72 154Q69 188 61.6 206', CORD, 2.4) + DL('M112 154Q115 188 122.4 206', CORD, 2.4);
       const body = 'M72 178Q92 172 112 178Q122 200 117 222Q116 229 108 229L76 229Q68 229 67 222Q62 200 72 178Z';
       return DL('M78 158Q70 192 69 226', CORD, 2.4) + DL('M106 158Q114 192 115 226', CORD, 2.4) +
         S('M74 179Q73 166 81 168Q86 158 92 164Q98 158 103 168Q111 166 110 179Z', c, 'M103 168Q111 166 110 179L104 179Q106 172 103 168Z') + L('M84 170L86 178M92 166L92 177M100 170L98 178', dk(c, 0.3), 1.6) +
@@ -1828,7 +1828,7 @@
         st = dk(c, 0.25),
         bk = '#e9e2d6';
       const buckle = (x, y) => P(rr(x - 4.6, y - 3.6, 9.2, 7.2, 2), bk, sw(1.6)) + L('M' + x + ' ' + (y - 3.6) + 'L' + x + ' ' + (y + 3.6), INK, 1.4);
-      if (v !== 'back') return DL('M75 153Q71 166 63 178', st, 4.6) + DL('M109 153Q113 166 121 178', st, 4.6) + buckle(69.6, 165) + buckle(114.4, 165);
+      if (v !== 'back') return DL('M72 154Q69 188 61.6 206', st, 4.6) + DL('M112 154Q115 188 122.4 206', st, 4.6) + buckle(69.6, 165) + buckle(114.4, 165);
       return DL('M84 168Q84 157 92 157Q100 157 100 168', st, 3) +
         S(rr(64, 166, 56, 62, 9), c, 'M108 166Q120 166 120 175L120 219Q120 228 111 228L104 228Q112 200 108 166Z') +
         S('M64 175Q64 166 73 166L111 166Q120 166 120 175L120 202Q120 210 112 210L72 210Q64 210 64 202Z', dk(c, 0.1), 'M108 166Q120 166 120 175L120 202Q120 210 112 210L106 210Q112 190 108 166Z', 'M69 186Q69 174 76 171Q72 178 72 190Z') +
@@ -1846,14 +1846,14 @@
     ic: () => DL('M72 156Q80 196 110 206', CORD, 2.4) + DL('M118 156Q122 186 118 202', CORD, 2.4) + pouch(116, 212),
     ex(v) {
       if (v === 'back') return DL('M112 156L70 206', CORD, 2.4) + G(pouch(116, 214), MIR);
-      return DL('M109 153Q122 172 112 206', CORD, 2.4) + pouch(116, 214);
+      return DL('M112 154Q118 184 112 206', CORD, 2.4) + pouch(116, 214);
     },
   };
 
 
   /* (v2.12.1) more bags to win in the Hidden Garden: a hiking backpack with a bedroll, a messenger bag, a tassel pouch, a
      woven basket pack with flowers in it and a duffel bag */
-  const twoStraps = (st) => DL('M75 153Q71 166 63 178', st, 4.6) + DL('M109 153Q113 166 121 178', st, 4.6);
+  const twoStraps = (st) => DL('M72 154Q69 188 61.6 206', st, 4.6) + DL('M112 154Q115 188 122.4 206', st, 4.6);
   ART['hiking-pack'] = {
     box: [58, 140, 126, 236],
     ex(v) {
@@ -1874,7 +1874,7 @@
     ic: () => DL('M70 156Q80 196 104 204', '#1f5f8a', 4.4) + messenger(),
     ex(v) {
       if (v === 'back') return DL('M114 156L64 210', '#1f5f8a', 4.4) + G(messenger(), MIR);
-      return DL('M109 153Q122 172 108 202', '#1f5f8a', 4.4) + messenger();
+      return DL('M112 154Q118 184 108 202', '#1f5f8a', 4.4) + messenger();
     },
   };
   const tasselPouch = (x, y) => {
@@ -1887,7 +1887,7 @@
     ic: () => DL('M72 156Q80 196 110 200', '#ffd23f', 2.4) + tasselPouch(116, 210),
     ex(v) {
       if (v === 'back') return DL('M112 156L70 202', '#ffd23f', 2.4) + G(mv(tasselPouch(116, 212), 'pouch', 113, 201, 42), MIR);
-      return DL('M109 153Q122 172 112 202', '#ffd23f', 2.4) + mv(tasselPouch(116, 212), 'pouch', 113, 201, 42);
+      return DL('M112 154Q118 184 112 202', '#ffd23f', 2.4) + mv(tasselPouch(116, 212), 'pouch', 113, 201, 42);
     },
   };
   ART['basket-pack'] = {
@@ -1910,7 +1910,7 @@
     ic: () => DL('M70 156Q82 196 104 206', '#5a3fa0', 4) + duffel(),
     ex(v) {
       if (v === 'back') return DL('M114 156L62 212', '#5a3fa0', 4) + G(duffel(), MIR);
-      return DL('M109 153Q122 172 106 206', '#5a3fa0', 4) + duffel();
+      return DL('M112 154Q118 184 106 206', '#5a3fa0', 4) + duffel();
     },
   };
 
@@ -1992,7 +1992,7 @@
     box: [64, 150, 120, 232],
     ex(v) {
       const c = '#2fa36b';
-      if (v !== 'back') return DL('M75 153Q62 176 74 214', dk(c, 0.15), 4.5) + P(rr(70, 210, 9, 8, 2), GOLD, sw(1.6));
+      if (v !== 'back') return DL('M72 154Q69 188 61.6 206', dk(c, 0.15), 4.5);
       return DL('M74 156L110 186', dk(c, 0.15), 4.5) + S(rr(70, 176, 44, 44, 9), c, rr(102, 176, 12, 44, 6)) + S('M70 186Q92 200 114 186L114 182Q114 176 108 176L76 176Q70 176 70 182Z', dk(c, 0.15)) +
         C(92, 206, 7.5, 'none', ' stroke="' + GOLD + '" stroke-width="2.2"') + P(star5(92, 206, 4.4), GOLD, sw(1.2)) + L('M92 222L92 230', '#ffd23f', 2) + CF(92, 231, 2.4, '#ffd23f');
     },
@@ -2268,7 +2268,7 @@
         S('M45 82Q92 76 139 82L139 90Q92 84 45 90Z', '#5a4a3a') + ball(92, 44, 4.6, 3.6, dk(c, 0.15), { hl: false }) + L('M68 55L70 80M116 55L114 80', dk(c, 0.15), 1.2);
     },
   };
-  const twoStrapsB = (st) => DL('M75 153Q71 166 63 178', st, 4.6) + DL('M109 153Q113 166 121 178', st, 4.6);
+  const twoStrapsB = (st) => DL('M72 154Q69 188 61.6 206', st, 4.6) + DL('M112 154Q115 188 122.4 206', st, 4.6);
   ART['keychain-pack'] = {
     box: [58, 150, 126, 246],
     ex(v) {
@@ -2342,7 +2342,7 @@
     ic: () => DL('M70 156Q84 186 106 200', '#b8834a', 3) + tote(),
     ex(v) {
       if (v === 'back') return DL('M114 156L70 204', '#b8834a', 3) + G(tote(), MIR);
-      return DL('M109 153Q122 172 108 200', '#b8834a', 3) + tote();
+      return DL('M112 154Q118 184 108 200', '#b8834a', 3) + tote();
     },
   };
   ART['flame-shades'] = {
@@ -2390,14 +2390,14 @@
     ic: () => DL('M72 156Q80 194 112 200', '#ff9fcf', 2.4) + purse(116, 204),
     ex(v) {
       if (v === 'back') return DL('M112 156L70 200', '#ff9fcf', 2.4) + G(mv(purse(116, 204), 'pouch', 114, 200, 26), MIR);
-      return DL('M109 153Q122 172 112 200', '#ff9fcf', 2.4) + mv(purse(116, 204), 'pouch', 114, 200, 26);
+      return DL('M112 154Q118 184 112 200', '#ff9fcf', 2.4) + mv(purse(116, 204), 'pouch', 114, 200, 26);
     },
   };
   ART['bow-backpack'] = {
     box: [58, 150, 126, 234],
     ex(v) {
       const c = '#ffd6e6';
-      if (v !== 'back') return DL('M75 153Q71 166 63 178', '#ff9fcf', 4.4) + DL('M109 153Q113 166 121 178', '#ff9fcf', 4.4);
+      if (v !== 'back') return DL('M72 154Q69 188 61.6 206', '#ff9fcf', 4.4) + DL('M112 154Q115 188 122.4 206', '#ff9fcf', 4.4);
       return S(rr(66, 166, 52, 62, 16), c, 'M104 166Q118 166 118 180L118 214Q118 228 104 228L98 228Q110 200 104 166Z') + S(rr(74, 196, 36, 24, 9), '#fff0f5') + bow(92, 176, '#ff7aa8', 1.3) + L('M78 204L106 204', '#ff9fcf', 1.4, ' stroke-dasharray="3 3"');
     },
   };
@@ -2435,7 +2435,7 @@
     ic: () => DL('M72 156Q80 194 112 204', '#ff9fcf', 2.4) + heartPurse(116, 208),
     ex(v) {
       if (v === 'back') return DL('M112 156L70 204', '#ff9fcf', 2.4) + G(mv(heartPurse(116, 210), 'pouch', 113, 203, 30), MIR);
-      return DL('M109 153Q122 172 112 204', '#ff9fcf', 2.4) + mv(heartPurse(116, 210), 'pouch', 113, 203, 30);
+      return DL('M112 154Q118 184 112 204', '#ff9fcf', 2.4) + mv(heartPurse(116, 210), 'pouch', 113, 203, 30);
     },
   };
   ART['pearl-bracelet'] = {
@@ -3207,7 +3207,7 @@
     ex(v) {
       const c = '#ffc8dd',
         st = '#e889ad';
-      if (v !== 'back') return DL('M75 153Q71 166 63 178', st, 5) + DL('M109 153Q113 166 121 178', st, 5) + ball(70, 165, 3.4, 3.4, '#ffffff', { sh: false }) + ball(114, 165, 3.4, 3.4, '#ffffff', { sh: false });
+      if (v !== 'back') return DL('M72 154Q69 188 61.6 206', st, 5) + DL('M112 154Q115 188 122.4 206', st, 5) + ball(70, 165, 3.4, 3.4, '#ffffff', { sh: false }) + ball(114, 165, 3.4, 3.4, '#ffffff', { sh: false });
       return L('M84 166Q92 156 100 166', INK, 3.4) + S('M66 214Q68 180 92 174Q116 180 118 214Q92 204 66 214Z', '#f9b3cf') + L('M92 176L92 206M80 180L86 206M104 180L98 206M70 192L80 208M114 192L104 208', st, 1.6) +
         G(EF(92, 214, 17, 15, '#fff6fb', 0.6), cls('pr-glow')) + ball(92, 213, 10, 10, '#ffffff', { shc: '#e8e0f0' }) +
         S('M60 218Q92 210 124 218Q124 244 92 248Q60 244 60 218Z', c, 'M110 214Q124 218 124 224Q122 244 92 248Q114 236 110 214Z') + L('M92 248L92 222M80 246L76 220M104 246L108 220M70 240L64 222M114 240L120 222', st, 1.6);
@@ -3517,7 +3517,9 @@
     // drape, not under it
     const body = back
       ? armsEarly + torso + G(head, cls('ex-head')) + cape + neck + bag + armsLate
-      : armsEarly + torso + G(head, cls('ex-head')) + (o.cape && ART[o.cape].over ? ART[o.cape].over() : '') + neck + bag + stk + armsLate; // (v2.17.0: the bag over everything, the scarf too; v2.17.5: a sticker and a badge over its straps) // (v2.12.4: the sticker and badge over a hijab's drape, not under it)
+      : look.hair === 'hijab' // (v2.17.6) in a hijab, from the front, the straps come out from under its drape (from behind the bag is over it)
+        ? armsEarly + torso + bag + G(head, cls('ex-head')) + (o.cape && ART[o.cape].over ? ART[o.cape].over() : '') + neck + stk + armsLate
+        : armsEarly + torso + G(head, cls('ex-head')) + (o.cape && ART[o.cape].over ? ART[o.cape].over() : '') + neck + bag + stk + armsLate; // (v2.17.0: the bag over everything, the scarf too; v2.17.5: a sticker and a badge over its straps) // (v2.12.4: the sticker and badge over a hijab's drape, not under it)
     // shining again: a warm glow and twinkles all around
     const shine = mood === 'shine' ? tw(34, 70, 9, 0) + tw(156, 96, 8, 0.6) + tw(26, 200, 7, 1.2) + tw(166, 186, 9, 0.3) + tw(98, 40, 7, 0.9) + tw(150, 250, 6, 1.6) : '';
     if (mood === 'shine') auras = aura(92, 170, 90, 120) + auras;
