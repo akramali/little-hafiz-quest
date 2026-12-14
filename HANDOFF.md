@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.6 (2026-12-11) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.7 (2026-12-13) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -155,6 +155,10 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   straps come out from under the drape (from behind it's over everything). The front view draws a
   sticker and a badge over the bag (`neck + bag + stk`), the bag still over the scarf and a hijab's drape. The belt
   bag is a chest bag and stays as it was.
+- **Bedtime relights campfires (v2.17.7):** a bedtime step said in full (`btsaid` filling its last bead: once for Āyat
+  al-Kursī and Āmanar-Rasūl, three times for each Qul) counts as practice: `stokeFire` for that sūrah when it's
+  memorized (`surahDone`), so its campfire roars again (and flares on the map, `relit`). Moving between steps with the
+  dots or a swipe counts for nothing. Test `v2177` (map).
 - **Open: shapes on the easel** (mockups sent, waiting for the user's go): a Shapes tool with a pop-up tray (line,
   rectangle, circle, triangle, star, heart, arrow; outline or filled), the shape floating with handles (corners stretch,
   edge pills slant, ↻ turns, ✕ removes; a line has two ends) until a tap elsewhere sets it into the drawing (Undo).

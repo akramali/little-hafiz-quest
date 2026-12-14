@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.17.6';
+  const VERSION = '2.17.7';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -5978,6 +5978,13 @@
           btUpdate();
           break;
         }
+        // (v2.17.7) said in full (every bead, not swiped past): practice, like a game finished in it: a memorized sūrah's
+        // campfire burns roaring again (and flares on the map)
+        const btq = BYN[BT_STEPS[st.step].n];
+        if (btq && surahDone(btq)) {
+          stokeFire(btq, P());
+          save();
+        }
         // all said: the Teacher smiles, "MāshāAllāh!", then on to the next one not said yet
         st.wait = true;
         stopAudio();
@@ -7140,7 +7147,8 @@
   /* ================= CAMPFIRES =================
      Each memorized sūrah has a campfire beside it on the map. It burns down slowly, the same for every sūrah, a
      step every few days (FIRE_STEPS): roaring, strong (from day 3), steady (7), low (10), embers (14: it breathes
-     on the map, time to touch up), out (21). Practising the sūrah (any game finished in it, or passing the Teacher's test) relights it, and it
+     on the map, time to touch up), out (21). Practising the sūrah (any game finished in it, or passing the Teacher's test,
+     or saying it in full at bedtime: v2.17.7) relights it, and it
      flares up on the map; each wrong answer in his test burns it down a step. His own visits go to sūrahs whose
      fire is low or out (all burning: he just greets you). prof.fire[n] = [last practised (ms), unused since v2.7.13]. */
   const FIRE_WEEK = 7 * 864e5;
