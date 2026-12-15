@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.9 (2026-12-14) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.10 (2026-12-14) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -168,6 +168,8 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   brow (`helmDome`); full ones (`helmFull`: a shell round a window, `fill-rule="evenodd"`) have a see-through visor
   (a tinted fill at low opacity) so the face and glasses show (hats are drawn after glasses). Back views: `helmBack`.
   "of 509 things" for a boy (`v2123`, its girls' check run out of winter: `w.__month = 5`).
+- **My Tree's fruit bigger (v2.17.10):** every fruit's scale `k` × 1.6 (each still its own size, kinds still apart via
+  `FRUIT_K`), and its tap circle grows with it (`max(13, 11 · k · FRUIT_K)`).
 - **Open: shapes on the easel** (mockups sent, waiting for the user's go): a Shapes tool with a pop-up tray (line,
   rectangle, circle, triangle, star, heart, arrow; outline or filled), the shape floating with handles (corners stretch,
   edge pills slant, ↻ turns, ✕ removes; a line has two ends) until a tap elsewhere sets it into the drawing (Undo).

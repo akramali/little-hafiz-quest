@@ -4355,10 +4355,10 @@
     const fruits = [];
     (o.fruits || []).forEach((tp, j) => {
       const p = spots[bl.length + j];
-      if (p) fruits.push({ x: p[0], y: p[1], t: tp, k: n((0.7 + 0.45 * smooth((size - 0.3) / 0.7)) * (0.88 + rnd() * 0.24) * (rnd() < 0.15 ? 1.2 : 1)) }); // (growing with the tree, each a little its own size, a few bigger)
+      if (p) fruits.push({ x: p[0], y: p[1], t: tp, k: n(1.6 * (0.7 + 0.45 * smooth((size - 0.3) / 0.7)) * (0.88 + rnd() * 0.24) * (rnd() < 0.15 ? 1.2 : 1)) }); // (growing with the tree, each a little its own size, a few bigger; v2.17.10: all 1.6× bigger, easier to see and tap)
     });
     g += fruits
-      .map((q, j) => '<g class="tfruit" data-act="tfruit" data-j="' + j + '" data-t="' + q.t + '" style="--dy:' + n(612 - q.y) + 'px"><circle cx="' + q.x + '" cy="' + q.y + '" r="13" fill="transparent" stroke="none"/>' + G(L('M' + q.x + ' ' + (q.y - 9) + 'L' + q.x + ' ' + (q.y - 4), '#6a4a2a', 1.4) + OUT(FRUIT[q.t](q.x, q.y), 1.4), ' transform="translate(' + q.x + ' ' + q.y + ') scale(' + n(q.k * (FRUIT_K[q.t] || 1)) + ') translate(' + -q.x + ' ' + -q.y + ')"') + '</g>')
+      .map((q, j) => '<g class="tfruit" data-act="tfruit" data-j="' + j + '" data-t="' + q.t + '" style="--dy:' + n(612 - q.y) + 'px"><circle cx="' + q.x + '" cy="' + q.y + '" r="' + n(Math.max(13, 11 * q.k * (FRUIT_K[q.t] || 1))) + '" fill="transparent" stroke="none"/>' + G(L('M' + q.x + ' ' + (q.y - 9) + 'L' + q.x + ' ' + (q.y - 4), '#6a4a2a', 1.4) + OUT(FRUIT[q.t](q.x, q.y), 1.4), ' transform="translate(' + q.x + ' ' + q.y + ') scale(' + n(q.k * (FRUIT_K[q.t] || 1)) + ') translate(' + -q.x + ' ' + -q.y + ')"') + '</g>')
       .join('');
     // (v2.12.0) the Hidden Garden's lanterns: one for each of its stops memorized (golden with every star; v2.12.1: only
     // the lit ones, none waiting dark). They hang from the lowest leafy branches, spread out; while the tree is too young
