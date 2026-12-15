@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.17.7';
+  const VERSION = '2.17.8';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -733,6 +733,8 @@
     return DROPS.filter((it) => forKid(it, prof) && hasOrWaits(it, prof)).length + REG_STK.filter((x) => stk.has(x.id)).length;
   }
   const surpriseRoom = (prof) => Math.min(surprisePool(prof), 6 + Math.ceil((surprisePool(prof) * totalStars(prof)) / MAX_STARS)) - surprisesGot(prof);
+  // (v2.17.8) winter: December to February (window.__month: a month for tests)
+  const winterNow = () => [11, 0, 1].includes(window.__month != null ? window.__month : new Date().getMonth());
   function giveSurprise(prof, small, milestone) {
     if (!milestone && surpriseRoom(prof) <= 0) return false; // saved for further along the journey
     const waiting = (k) => prof.pending.filter((g) => g.k === k).map((g) => g.id);
@@ -754,7 +756,7 @@
     if (wantItem) {
       const list = other.length ? other : things,
         kinds = [...new Set(list.map((it) => it.slot))],
-        slot = pick(kinds.includes('hijab') ? [...kinds, 'hijab'] : kinds), // (v2.12.5: hijabs twice as likely, so girls can style theirs)
+        slot = pick([...kinds, ...['hijab', ...(winterNow() ? ['neck', 'hands', 'neck', 'hands'] : [])].filter((k) => kinds.includes(k))]), // (v2.12.5: hijabs twice as likely, so girls can style theirs; v2.17.8: in winter, scarves and gloves three times as likely)
         kind = list.filter((it) => it.slot === slot),
         designs = kind.filter((it) => !it.vof);
       prof.pending.push({ k: 'i', id: pick(designs.length && Math.random() < 0.6 ? designs : kind).id });

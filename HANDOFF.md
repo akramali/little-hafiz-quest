@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.7 (2026-12-13) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.8 (2026-12-14) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -159,6 +159,10 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   al-Kursī and Āmanar-Rasūl, three times for each Qul) counts as practice: `stokeFire` for that sūrah when it's
   memorized (`surahDone`), so its campfire roars again (and flares on the map, `relit`). Moving between steps with the
   dots or a swipe counts for nothing. Test `v2177` (map).
+- **Earmuffs, winter gifts (v2.17.8):** the earmuffs' cups sit over the ears (centres x 41 and 143, round fluffy puffs;
+  they were 22-wide clouds at x 51/133, over the cheeks). Surprise gifts choose a kind first, at random among the
+  13 kinds (not one of the last three); December to February (`winterNow`, `window.__month` in tests) scarves and
+  gloves are three times as likely (about a third of things then, a seventh otherwise). Test `v2178` (gifts).
 - **Open: shapes on the easel** (mockups sent, waiting for the user's go): a Shapes tool with a pop-up tray (line,
   rectangle, circle, triangle, star, heart, arrow; outline or filled), the shape floating with handles (corners stretch,
   edge pills slant, ↻ turns, ✕ removes; a line has two ends) until a tap elsewhere sets it into the drawing (Undo).

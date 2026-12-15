@@ -2326,11 +2326,13 @@
       return S(CAPE_F, dk(c, 0.15)) + S('M50 230L44 248L52 246Z', '#3d7be0');
     },
   };
+  // (v2.17.8) the cups over the ears (at the sides of the head, the face clear), a band over the top joining them
   ART['earmuffs'] = {
-    box: [36, 48, 148, 126],
+    box: [26, 42, 158, 134],
     ex() {
-      const c = '#ff8fbf';
-      return DL('M54 106Q50 54 92 52Q134 54 130 106', '#c9d2e3', 4) + S(cloudD(51, 122, 22, 24, 5), c) + S(cloudD(133, 122, 22, 24, 5), c) + CF(51, 111, 4, lt(c, 0.4)) + CF(133, 111, 4, lt(c, 0.4));
+      const c = '#ff8fbf',
+        cup = (x) => S(bumps(ellPts(x, 118, 11, 12.5, -90, 270, 9).slice(0, 9), true, 0.58), c, crescent(x, 118, 11, 12.5, 3, 3)) + CF(x - 3.4, 113, 3, lt(c, 0.45));
+      return DL('M41 106Q38 48 92 46Q146 48 143 106', '#c9d2e3', 4) + cup(41) + cup(143);
     },
   };
   const tote = () => {
