@@ -811,6 +811,11 @@
     // v2.16.18: winter: scarves round the neck, mittens and gloves on the hands
     ['wool-scarf', 'neck', 'Wool scarf'], ['muffler', 'neck', 'Chunky muffler'], ['snood', 'neck', 'Cozy snood'], ['pom-scarf', 'neck', 'Pom-pom scarf'],
     ['mittens', 'hands', 'Knitted mittens'], ['gloves', 'hands', 'Warm gloves'], ['pom-mittens', 'hands', 'Pom-pom mittens'], ['heart-mittens', 'hands', 'Heart mittens'],
+    // v2.17.8: helmets (Hats), the full ones see-through at the face
+    ['bike-helmet', 'hat', 'Bike helmet'], ['hard-hat', 'hat', 'Builder’s hard hat'], ['miner-helmet', 'hat', 'Miner’s lamp helmet'], ['knight-helmet', 'hat', 'Knight’s helmet'],
+    ['ski-helmet', 'hat', 'Ski helmet'], ['skate-helmet', 'hat', 'Skate helmet'], ['race-helmet', 'hat', 'Racing helmet'], ['riding-helmet', 'hat', 'Riding helmet'],
+    ['robot-helmet', 'hat', 'Robot helmet'], ['crest-helmet', 'hat', 'Golden crest helmet'], ['diver-helmet', 'hat', 'Diving helmet'], ['bubble-helmet', 'hat', 'Bubble helmet'],
+    ['dragon-helmet', 'hat', 'Dragon helmet'], ['hockey-helmet', 'hat', 'Hockey helmet'], ['jet-helmet', 'hat', 'Jet pilot helmet'],
   ];
   const DROP_COLORS = [
     ['red', 'basic-shirt', 153], ['teal', 'basic-shirt', 330], ['olive', 'basic-pants', 199], ['purple', 'basic-shoes', 252], ['green', 'hoodie', 229],
@@ -2547,6 +2552,177 @@
       if (v === 'back') return dome + S('M34 88Q92 102 150 88L154 101Q92 122 30 101Z', dk(c, 0.1), 'M120 96Q142 92 152 95L154 101Q140 108 122 111Z');
       return S('M36 92Q92 80 148 92Q152 102 140 104Q92 95 44 104Q32 102 36 92Z', dk(c, 0.1), 'M124 88Q144 90 148 92Q152 102 140 104Q130 101 122 98Z') + dome +
         S('M79 58L105 58L107 73Q92 90 77 73Z', '#ffd23f', 'M100 58L105 58L107 73Q100 82 94 84Q102 72 100 58Z') + P(star5(92, 70, 6.4, 2.8), '#ef4b4b', sw(1.2));
+    },
+  };
+  /* (v2.17.8) helmets (Hats): drawn over the head like the firefighter's; the full ones have a see-through visor, so the
+     face and glasses show through it. Front and back. */
+  const HELM_DOME = 'M46 94C44 60 66 44 92 44C118 44 140 60 138 94Z',
+    HELM_SH = 'M114 48C132 56 140 72 138 94L127 94Q129 66 114 48Z',
+    HELM_HL = 'M57 78C59 63 68 55 77 53C68 61 63 71 61 83Z',
+    HELM_FULL = 'M36 112C34 70 60 46 92 46C124 46 150 70 148 112C148 142 142 160 128 168L56 168C42 160 36 142 36 112Z',
+    HELM_FULL_SH = 'M128 54C142 66 148 86 148 112C148 142 142 160 128 168L121 168Q137 142 137 112Q136 80 128 54Z',
+    HELM_WIN = 'M50 94Q92 80 134 94L136 134Q92 158 48 134Z';
+  const helmDome = (c, d) => S(d || HELM_DOME, c, d ? null : HELM_SH, d ? null : HELM_HL);
+  // a whole-head helmet: the shell round a window (win), the window glass tinted (see-through), glints on it
+  const helmFull = (c, glass, op, win, shell) => {
+    const sh = shell || HELM_FULL,
+      w = win || HELM_WIN;
+    return '<path d="' + sh + w + '" fill="' + c + '" fill-rule="evenodd" stroke="none"/>' + (shell ? '' : F(HELM_FULL_SH, dk(c))) + F(w, glass, op) +
+      L('M60 104Q66 92 80 88', '#ffffff', 4, ' opacity=".75"') + L('M120 132Q126 126 128 116', '#ffffff', 2.4, ' opacity=".55"') + P(sh, 'none') + P(w, 'none');
+  };
+  const helmBack = (c, shell) => S(shell || HELM_FULL, c, shell ? null : HELM_FULL_SH, 'M50 96Q54 72 70 58Q58 76 56 100Z');
+  // 1 a bike helmet: streamlined, air vents, a little peak
+  ART['bike-helmet'] = {
+    box: [36, 36, 148, 104],
+    ex(v) {
+      const c = '#3d7be0',
+        d = 'M44 96C40 62 64 42 94 42C124 42 146 62 140 92Q118 86 92 87Q66 88 44 96Z',
+        top = S(d, c, 'M118 48C136 58 146 74 140 92L130 89Q134 68 118 48Z', 'M56 80C58 64 66 56 74 53C66 62 62 72 60 84Z') +
+          F('M70 50Q66 62 68 76L74 76Q72 62 76 49Z M89 45Q87 58 88 72L96 72Q96 58 96 45Z M110 49Q114 62 112 76L118 76Q120 62 116 50Z', dk(c, 0.35)) + L('M48 90Q92 78 138 88', lt(c, 0.4), 2.4);
+      return top + (v === 'back' ? S('M80 88Q92 94 104 88L104 98Q92 104 80 98Z', '#2b2340') : S('M56 90Q92 80 128 88L126 98Q92 90 58 100Z', '#2b2340'));
+    },
+  };
+  // 2 a builder's hard hat: a ridge on top, a brim all round
+  ART['hard-hat'] = {
+    box: [30, 40, 154, 106],
+    ex(v) {
+      const c = '#ffc928';
+      return S('M34 94Q92 83 150 94Q153 102 142 104Q92 95 42 104Q31 102 34 94Z', dk(c, 0.08), 'M126 90Q146 91 150 94Q153 102 142 104Q132 101 124 99Z') + helmDome(c) + S('M86 47Q92 44 98 47L99 93L85 93Z', dk(c, 0.1)) + (v === 'back' ? '' : L('M66 92Q64 74 72 60M118 92Q120 74 112 60', dk(c, 0.18), 1.8));
+    },
+  };
+  // 3 a miner's helmet with a lamp that shines
+  ART['miner-helmet'] = {
+    box: [30, 34, 154, 106],
+    ex(v) {
+      const c = '#f08a24';
+      return S('M36 94Q92 84 148 94Q151 101 141 103Q92 95 43 103Q33 101 36 94Z', dk(c, 0.15)) + helmDome(c) + L('M48 84Q92 72 136 84', dk(c, 0.25), 3) +
+        (v === 'back' ? '' : glowAt(92, 70, 26, 20, '#fff3a8') + S(rr(80, 60, 24, 20, 6), '#5c6680') + C(92, 70, 7.4, '#fff3a8', sw(2)) + CF(90, 68, 2.4, '#ffffff'));
+    },
+  };
+  // 4 a knight's helmet: silver, the visor down (a see-through grille), a red plume
+  ART['knight-helmet'] = {
+    box: [30, 6, 154, 170],
+    ex(v) {
+      const c = '#c9d2e3',
+        plume = S('M90 48Q80 26 96 10Q98 24 108 22Q102 34 106 46Z', '#ef4b4b', 'M98 18Q104 28 106 46L98 47Q102 32 98 18Z') + L('M94 44Q90 32 96 18', dk('#ef4b4b', 0.3), 1.6);
+      if (v === 'back') return plume + helmBack(c) + L('M92 48L92 166', dk(c, 0.2), 2);
+      return plume + helmFull(c, '#8a94aa', 0.28) + L('M58 104H126M56 116H128M58 128H126', '#5c6680', 2.2, ' opacity=".8"') + L('M92 48L92 88', dk(c, 0.2), 2) + CF(46, 112, 2.4, dk(c, 0.3)) + CF(138, 112, 2.4, dk(c, 0.3));
+    },
+  };
+  // 5 a ski helmet, its goggles down over the eyes (orange, see-through)
+  ART['ski-helmet'] = {
+    box: [36, 40, 148, 132],
+    ex(v) {
+      const c = '#2fb89a',
+        d = 'M44 100C42 60 64 44 92 44C120 44 142 60 140 100Z';
+      if (v === 'back') return helmDome(c, d) + DL('M42 112Q92 104 142 112', '#ff5d9e', 5);
+      return helmDome(c, d) + DL('M42 114L56 112M128 112L142 114', '#ff5d9e', 5) + S(rr(54, 98, 76, 32, 15), '#2b2340', null, null).replace('fill="#2b2340"', 'fill="#2b2340" fill-opacity=".35"') +
+        F(rr(58, 101, 32, 26, 12), '#ff9a3c', 0.4) + F(rr(94, 101, 32, 26, 12), '#ff9a3c', 0.4) + L('M64 108Q68 104 74 104M100 108Q104 104 110 104', '#fff', 2.6, ' opacity=".8"');
+    },
+  };
+  // 6 a skate helmet: round and shiny, stickers on it
+  ART['skate-helmet'] = {
+    box: [36, 38, 148, 104],
+    ex(v) {
+      const c = '#ff5d9e',
+        dome = S('M44 98C40 60 64 42 92 42C120 42 144 60 140 98Q92 88 44 98Z', c, 'M118 48C136 58 146 76 140 98L130 95Q134 70 118 48Z', 'M54 84C56 64 66 54 78 50C66 60 60 72 58 88Z');
+      if (v === 'back') return dome + P(star5(92, 68, 8, 3.6), '#ffd23f', sw(1.6));
+      return dome + P(star5(70, 66, 7, 3.2), '#ffd23f', sw(1.6)) + P('M106 54L98 70L105 70L100 84L114 64L106 64L110 54Z', '#7fd8ff', sw(1.6)) + C(118, 82, 5, '#ffffff', sw(1.6)) + CF(118, 82, 2.2, '#3fae6a');
+    },
+  };
+  // 7 a racing helmet: the whole head, a clear visor, two stripes over the top
+  ART['race-helmet'] = {
+    box: [30, 40, 154, 172],
+    ex(v) {
+      const c = '#ffffff',
+        stripes = F('M80 47Q84 46 88 46L88 92L80 94Z M96 46Q100 46 104 47L104 94L96 92Z', '#ef4b4b');
+      if (v === 'back') return helmBack(c) + F('M80 47Q84 46 88 46L88 166L80 166Z M96 46Q100 46 104 47L104 166L96 166Z', '#ef4b4b') + P(HELM_FULL, 'none');
+      return helmFull(c, '#7fd8ff', 0.22) + stripes + P(HELM_FULL, 'none') + P(HELM_WIN, 'none') + F(rr(84, 150, 16, 8, 3), '#2b2340');
+    },
+  };
+  // 8 a riding helmet: dark velvet, a short peak, a little bow at the back
+  ART['riding-helmet'] = {
+    box: [36, 40, 148, 108],
+    ex(v) {
+      const c = '#3a3550',
+        dome = helmDome(c) + L('M92 46L92 90', lt(c, 0.25), 1.6);
+      if (v === 'back') return dome + S('M80 90Q86 80 92 90Q98 80 104 90Q98 98 92 92Q86 98 80 90Z', '#ff8fbf') + CF(92, 91, 3, '#ff8fbf');
+      return dome + S('M56 92Q92 84 128 92L132 102Q92 94 52 102Z', dk(c, 0.2));
+    },
+  };
+  // 9 a robot helmet: a silver box, a glowing see-through screen, bolts, an antenna with a light
+  ART['robot-helmet'] = {
+    box: [30, 16, 154, 172],
+    ex(v) {
+      const c = '#b8c4d6',
+        shell = 'M38 70Q38 50 58 50L126 50Q146 50 146 70L146 150Q146 168 126 168L58 168Q38 168 38 150Z',
+        win = 'M52 92Q52 84 60 84L124 84Q132 84 132 92L132 136Q132 146 122 146L62 146Q52 146 52 136Z',
+        ant = L('M92 50L92 30', '#5c6680', 3) + glowAt(92, 27, 9, 9, '#ff5d5d') + ball(92, 27, 5, 5, '#ef4b4b', { hl: false }),
+        bolts = [[50, 62], [134, 62], [50, 158], [134, 158]].map(([x, y]) => C(x, y, 2.6, dk(c, 0.2), sw(1.4))).join('');
+      if (v === 'back') return ant + helmBack(c, shell) + bolts + L('M56 80H128M56 96H128M56 112H128', dk(c, 0.2), 1.8);
+      return ant + helmFull(c, '#3fe0ff', 0.26, win, shell) + bolts + L('M52 92H132', '#3fe0ff', 1.6, ' opacity=".7"') + S(ellD(38, 112, 7, 11), '#5c6680') + S(ellD(146, 112, 7, 11), '#5c6680');
+    },
+  };
+  // 10 a golden helmet with a red brush crest
+  ART['crest-helmet'] = {
+    box: [36, 8, 148, 110],
+    ex(v) {
+      const c = '#ffc928';
+      return S('M66 52Q70 16 92 12Q114 16 118 52Z', '#ef4b4b', 'M104 16Q118 24 118 52L108 52Q110 30 104 16Z') + L('M76 46Q78 26 88 18M92 46L92 16M108 46Q106 26 96 18', dk('#ef4b4b', 0.3), 1.6) +
+        helmDome(c) + S('M48 86Q92 76 136 86L136 96Q92 86 48 96Z', dk(c, 0.15)) + (v === 'back' ? '' : CF(92, 88, 3.4, '#ef4b4b'));
+    },
+  };
+  // 11 a diving helmet: brass, a round glass window, bolts round it
+  ART['diver-helmet'] = {
+    box: [26, 40, 158, 176],
+    ex(v) {
+      const c = '#d89a3a',
+        shell = 'M30 116A62 62 0 1 0 154 116A62 62 0 1 0 30 116Z',
+        win = 'M50 116A42 40 0 1 0 134 116A42 40 0 1 0 50 116Z',
+        collar = S(rr(52, 162, 80, 14, 6), dk(c, 0.15)) + [64, 80, 104, 120].map((x) => CF(x, 169, 2.4, '#fff3c4')).join('');
+      if (v === 'back') return helmBack(c, shell) + collar + C(92, 80, 9, dk(c, 0.2), sw(2));
+      return helmFull(c, '#7fd8ff', 0.25, win, shell) + C(92, 116, 44, 'none', ' stroke="' + dk(c, 0.25) + '" stroke-width="4"') + [[92, 70], [136, 116], [92, 162], [48, 116], [124, 84], [60, 84], [124, 148], [60, 148]].map(([x, y]) => CF(x, y, 2.6, '#fff3c4')).join('') + collar;
+    },
+  };
+  // 12 a bubble helmet: all glass, a coloured ring round the neck
+  ART['bubble-helmet'] = {
+    box: [26, 40, 158, 176],
+    ex(v) {
+      const g = 'M30 112A62 62 0 1 0 154 112A62 62 0 1 0 30 112Z',
+        ring = S('M44 160Q92 182 140 160L142 170Q92 192 42 170Z', '#ff5d9e', null, null) + [60, 80, 104, 124].map((x, j) => CF(x, j % 2 ? 175 : 173, 2.4, ['#ffd23f', '#3fe0ff'][j % 2])).join('');
+      return F(g, '#bfe6ff', v === 'back' ? 0.3 : 0.18) + L('M46 92Q54 64 80 54', '#ffffff', 5, ' opacity=".8"') + L('M132 140Q140 128 142 112', '#ffffff', 3, ' opacity=".55"') + P(g, 'none') + ring;
+    },
+  };
+  // 13 a dragon helmet: green scales, spikes along the top, an amber see-through visor
+  ART['dragon-helmet'] = {
+    box: [30, 18, 154, 172],
+    ex(v) {
+      const c = '#3fae6a',
+        spikes = S('M62 58L66 34L76 52L84 28L92 48L100 28L108 52L118 34L122 58Z', '#ffd23f', null, null),
+        scales = L('M58 70Q64 64 70 70M76 62Q82 56 88 62M96 62Q102 56 108 62M114 70Q120 64 126 70', dk(c, 0.25), 1.8);
+      if (v === 'back') return spikes + helmBack(c) + scales + L('M70 90Q76 84 82 90M102 90Q108 84 114 90M84 120Q90 114 96 120', dk(c, 0.25), 1.8);
+      return spikes + helmFull(c, '#ffb347', 0.3) + scales + S('M40 100L30 92L42 90Z', '#ffd23f') + S('M144 100L154 92L142 90Z', '#ffd23f');
+    },
+  };
+  // 14 a hockey helmet with a clear face shield
+  ART['hockey-helmet'] = {
+    box: [36, 40, 148, 160],
+    ex(v) {
+      const c = '#3a3f52',
+        dome = helmDome(c, 'M42 104C40 62 62 44 92 44C122 44 144 62 142 104L132 104Q130 96 92 92Q54 96 52 104Z') + F('M66 52Q70 62 68 72L74 72Q74 62 72 50Z M112 50Q110 62 110 72L116 72Q118 62 118 52Z', dk(c, 0.4));
+      if (v === 'back') return helmDome(c, 'M42 104C40 62 62 44 92 44C122 44 144 62 142 104Q92 112 42 104Z') + F(rr(84, 84, 16, 10, 4), '#ffffff');
+      const shield = 'M50 98Q92 88 134 98L132 134Q92 146 52 134Z';
+      return dome + F(shield, '#d8f1ff', 0.22) + P(shield, 'none') + L('M58 104Q66 98 76 98', '#ffffff', 3, ' opacity=".8"') + CF(48, 104, 3, '#c9d2e3') + CF(136, 104, 3, '#c9d2e3');
+    },
+  };
+  // 15 a jet pilot's helmet: the tinted visor half down (see-through), a mask hose
+  ART['jet-helmet'] = {
+    box: [30, 40, 154, 170],
+    ex(v) {
+      const c = '#e8eef6',
+        visor = 'M46 92Q92 74 138 92L136 124Q92 112 48 124Z';
+      if (v === 'back') return helmBack(c) + F('M86 46Q92 45 98 46L98 166L86 166Z', '#3d7be0') + P(HELM_FULL, 'none');
+      return helmFull(c, '#bfe6ff', 0.14) + F('M86 46Q92 45 98 46L98 80L86 82Z', '#3d7be0') + F(visor, '#ffb347', 0.38) + P(visor, 'none') + L('M56 96Q70 88 86 86', '#ffffff', 3, ' opacity=".8"') + CF(42, 110, 3.4, '#c9d2e3') + CF(142, 110, 3.4, '#c9d2e3');
     },
   };
   // headphones with glowing rings

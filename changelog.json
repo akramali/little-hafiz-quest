@@ -1,7 +1,10 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.17.8",
+ "latest": "2.17.9",
  "versions": [
+  { "v": "2.17.9", "notes": [
+   "New helmets to win"
+  ] },
   { "v": "2.17.8", "notes": [
    "Winter things come more often in winter",
    "Small visual tweaks"
