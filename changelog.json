@@ -1,7 +1,10 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.17.10",
+ "latest": "2.17.11",
  "versions": [
+  { "v": "2.17.11", "notes": [
+   "New capes, shields, buddies, scarves, gloves and shoes to win"
+  ] },
   { "v": "2.17.10", "notes": [
    "Bigger fruit on My Tree, easier to tap"
   ] },

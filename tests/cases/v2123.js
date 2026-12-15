@@ -97,7 +97,7 @@
   L.go('show'); await wait(300);
   const grid = d.querySelector('.achgrid').textContent;
   log('achievements', grid.replace(/\s+/g, ' '));
-  ok('My Achievements: sūrahs “of 37 … learned”, badges “of 15” (v2.13.0: + two streak badges), things “of 509” for a boy (v2.13.8: + 12 new things; v2.14.0: + the 3 picture detective things; v2.14.3: + 6 watches; v2.16.18: + 52 winter things; v2.17.9: + 15 helmets)', /of 37 sūrahs learned/.test(grid) && /of 15 badges/.test(grid) && /of 509 things won/.test(grid) && /of 564 āyāt learned/.test(grid));
+  ok('My Achievements: sūrahs “of 37 … learned”, badges “of 15” (v2.13.0: + two streak badges), things “of 526” for a boy (v2.13.8: + 12 new things; v2.14.0: + the 3 picture detective things; v2.14.3: + 6 watches; v2.16.18: + 52 winter things; v2.17.9: + 15 helmets; v2.17.11: + 17 more)', /of 37 sūrahs learned/.test(grid) && /of 15 badges/.test(grid) && /of 526 things won/.test(grid) && /of 564 āyāt learned/.test(grid));
   ok('…a whole percentage without “.0”', !/\.0%/.test(grid) && /\d%/.test(grid));
   // (v2.12.9) How to play: the campfire burns up from out to roaring and back down, its word under it
   L.go('settings'); await wait(300);

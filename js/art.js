@@ -150,6 +150,18 @@
     return out;
   }
   // Cloud: flat-ish bottom at y=by, width w, height h, nb bumps on top.
+  // (v2.17.9) a snowflake: six arms, each with a little V
+  function flakeD(x, y, r) {
+    let d = '';
+    for (let k = 0; k < 6; k++) {
+      const a = (k * Math.PI) / 3,
+        c = Math.cos(a),
+        s = Math.sin(a),
+        p = (t, o) => n(x + c * r * t - s * o) + ' ' + n(y + s * r * t + c * o);
+      d += 'M' + x + ' ' + y + 'L' + p(1, 0) + 'M' + p(0.55, -r * 0.28) + 'L' + p(0.72, 0) + 'L' + p(0.55, r * 0.28);
+    }
+    return d;
+  }
   function cloudD(cx, by, w, h, nb) {
     const pts = ellPts(cx, by, w / 2, h, 180, 360, nb || 5);
     return bumps(pts, false, 0.6) + 'Q' + n(cx + w / 2 + 4) + ' ' + n(by + 7) + ' ' + n(cx) + ' ' + n(by + 7) + 'Q' + n(cx - w / 2 - 4) + ' ' + n(by + 7) + ' ' + n(cx - w / 2) + ' ' + n(by) + 'Z';
@@ -816,6 +828,13 @@
     ['ski-helmet', 'hat', 'Ski helmet'], ['skate-helmet', 'hat', 'Skate helmet'], ['race-helmet', 'hat', 'Racing helmet'], ['riding-helmet', 'hat', 'Riding helmet'],
     ['robot-helmet', 'hat', 'Robot helmet'], ['crest-helmet', 'hat', 'Golden crest helmet'], ['diver-helmet', 'hat', 'Diving helmet'], ['bubble-helmet', 'hat', 'Bubble helmet'],
     ['dragon-helmet', 'hat', 'Dragon helmet'], ['hockey-helmet', 'hat', 'Hockey helmet'], ['jet-helmet', 'hat', 'Jet pilot helmet'],
+    // v2.17.9: more of their own (winter ones too)
+    ['snow-cape', 'cape', 'Snowflake cape'], ['rainbow-cape', 'cape', 'Rainbow cape'], ['wave-cape', 'cape', 'Ocean wave cape'],
+    ['snow-shield', 'shield', 'Snowflake shield'], ['moon-shield', 'shield', 'Crescent moon shield'], ['dragon-shield', 'shield', 'Dragon-scale shield'],
+    ['penguin-buddy', 'pet', 'Penguin buddy'], ['polar-cub', 'pet', 'Polar bear cub'], ['puppy-buddy', 'pet', 'Puppy buddy'], ['fox-cub', 'pet', 'Fox cub'],
+    ['bandana', 'neck', 'Spotty bandana'], ['bow-tie', 'neck', 'Bow tie'],
+    ['snow-mittens', 'hands', 'Snowflake mittens'], ['paw-mittens', 'hands', 'Bear-paw mittens'], ['stripy-gloves', 'hands', 'Stripy gloves'],
+    ['fur-boots', 'shoes', 'Fluffy snow boots'], ['ice-skates', 'shoes', 'Ice skates'],
   ];
   const DROP_COLORS = [
     ['red', 'basic-shirt', 153], ['teal', 'basic-shirt', 330], ['olive', 'basic-pants', 199], ['purple', 'basic-shoes', 252], ['green', 'hoodie', 229],
@@ -1680,6 +1699,19 @@
     const dark = c[0] === '#' ? dk(c, 0.22) : c;
     return F(d, c) + EF(mid, 283, n((x1 - x0) * 0.34), 7, dark) + L('M' + mid + ' ' + n(top + 5) + 'L' + mid + ' 277', dark, 1.6) + P(d, 'none') + S(sole, c[0] === '#' ? dk(c, 0.42) : '#5a4a3a');
   }
+  // (v2.17.9) snow boots: a fluffy white cuff, a chunky sole; ice skates: a white boot, laces, a shining blade
+  SHOE['fur-boots'] = () => {
+    const c = '#5a6b8a',
+      d = BOOT(250);
+    return F(d, c) + F('M84 250L87.5 250Q92.6 250 92.6 255L92.4 271C95 273.5 95.6 278 95.6 284L88 284C88 276 86 264 84 250Z', dk(c, 0.2)) + F(SOLE.replace(/94\.4/g, '95.6'), '#2b2340') +
+      P(d, 'none') + L('M66 286H96', '#c9d2e3', 1.6) + P(bumps([[65, 256], [70, 248], [76, 251], [82, 247], [88, 251], [94, 248], [96, 256]], false, 0.6) + 'L96 260Q80 263 65 260Z', '#ffffff', sw(2));
+  };
+  SHOE['ice-skates'] = () => {
+    const c = '#f4f7fb',
+      d = BOOT(248);
+    return P('M62 297L98 297Q101 297 100 294', 'none', ' stroke="#8d97b0" stroke-width="3.4"') + L('M70 292L70 297M90 292L90 297', '#8d97b0', 2.6) + F(d, c) + F('M84 248L87.5 248Q92.6 248 92.6 253L92.4 271C95 273.5 95.6 278 95.6 284L88 284C88 276 86 262 84 248Z', '#dfe5ee') +
+      F(SOLE.replace(/94\.4/g, '95.6'), '#c9d2e3') + P(d, 'none') + L('M74 256L86 260M86 256L74 260M74 263L86 267M86 263L74 267', '#ff5d9e', 1.8) + L('M64 297L96 297', '#ffffff', 1, ' opacity=".9"');
+  };
   Object.keys(SHOE).forEach((id) => (ART[id] = { shoe: (sk, back) => (back ? shoeBack(SHOE[id](sk), id === 'sandals') : SHOE[id](sk)), box: [52, 236, 132, 296], fx: SHOEFX[id] }));
 
   /* ---------- capes: f = front view (behind the body), b = back view (over the back) ---------- */
@@ -1687,6 +1719,37 @@
   const CAPE_B = 'M62 158Q92 150 122 158C128 190 134 226 141 262Q131 270 121 264Q111 272 101 266Q92 273 83 266Q73 272 63 264Q53 270 43 262C50 226 56 190 62 158Z';
   const CAPE_B_SH = 'M106 154Q116 155 122 158C128 190 134 226 141 262Q131 270 121 264Q118 266 114 266C118 230 114 186 106 154Z';
   const CAPE_FOLDS = (c) => L('M75 172Q71 214 68 262', c, 2) + L('M92 170L92 264', c, 2) + L('M109 172Q113 214 116 262', c, 2);
+  // (v2.17.9) a snowflake cape (icy blue, snowflakes), a rainbow cape (bands of colour), an ocean wave cape
+  ART['snow-cape'] = {
+    box: [36, 146, 148, 280],
+    fx: [[70, 200], [114, 236]],
+    ex(v) {
+      const c = '#7fc4f0',
+        fl = (pts) => pts.map(([x, y, r]) => L(flakeD(x, y, r), '#ffffff', 2)).join('');
+      if (v === 'back') return S(CAPE_B, c, CAPE_B_SH, 'M66 170Q62 200 58 236Q56 200 62 166Z') + CAPE_FOLDS(dk(c, 0.3)) + fl([[76, 192, 8], [108, 222, 9], [78, 246, 6], [112, 182, 5], [96, 256, 5]]);
+      return S(CAPE_F, '#cfe9ff', null, null) + fl([[46, 244, 6], [138, 244, 6], [40, 262, 4], [146, 262, 4]]);
+    },
+  };
+  ART['rainbow-cape'] = {
+    box: [36, 146, 148, 280],
+    fx: [[92, 200]],
+    ex(v) {
+      const id = uid('rbc'),
+        d = v === 'back' ? CAPE_B : CAPE_F,
+        bands = ['#ef4b4b', '#ff8a3d', '#ffd23f', '#3fae6a', '#3d7be0', '#9b82ff'].map((c, j) => '<rect x="20" y="' + (150 + j * 22) + '" width="150" height="23" fill="' + c + '"/>').join('');
+      return '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath><g clip-path="url(#' + id + ')">' + bands + (v === 'back' ? F(CAPE_B_SH, '#000', 0.14) : '') + '</g>' + P(d, 'none') + (v === 'back' ? CAPE_FOLDS('rgba(0,0,0,.18)') : '');
+    },
+  };
+  ART['wave-cape'] = {
+    box: [36, 146, 148, 280],
+    fx: [[80, 230]],
+    ex(v) {
+      const c = '#1f6fb8',
+        waves = (y0) => L([0, 1, 2].map((k) => `M${48 + k * 2} ${y0 + k * 24}Q60 ${y0 - 8 + k * 24} 72 ${y0 + k * 24}T96 ${y0 + k * 24}T120 ${y0 + k * 24}T140 ${y0 + k * 24}`).join(''), '#bfe6ff', 2.4);
+      if (v === 'back') return S(CAPE_B, c, CAPE_B_SH, 'M66 170Q62 200 58 236Q56 200 62 166Z') + waves(206) + CF(80, 186, 3, '#ffffff', 0.7) + CF(104, 178, 2.2, '#ffffff', 0.7);
+      return S(CAPE_F, '#2f8ad8', null, null) + L('M36 250Q44 244 52 250M132 250Q140 244 148 250', '#bfe6ff', 2.2);
+    },
+  };
   ART['leaf-cape'] = {
     box: [36, 146, 148, 286],
     ex(v) {
@@ -2890,6 +2953,33 @@
         C(0, 0, 20, 'none', ' stroke="' + GOLD + '" stroke-width="2"') + ball(0, 0, 8, 8, GOLD) + P(star5(0, 0.4, 5, 2.3), '#fff3b0', sw(1.4)) + F('M-17 -10Q-14 -17 -8 -19Q-13 -12 -14 -5Z', '#fff', 0.45),
     };
   });
+  // (v2.17.9) a snowflake shield (round, icy), a crescent moon shield, a dragon-scale shield
+  ART['snow-shield'] = {
+    box: [-21, -21, 21, 21],
+    bk: () => shieldBack('M0 -19A19 19 0 1 0 0.01 -19Z', '#9fd8ff', 0.74),
+    sh() {
+      const R = 'M0 -19A19 19 0 1 0 0.01 -19Z';
+      return S(R, '#9fd8ff', 'M7 -17.6A19 19 0 0 1 0.01 19Q12 4 7 -17.6Z') + C(0, 0, 14.6, 'none', ' stroke="#ffffff" stroke-width="2" opacity=".7"') + L(flakeD(0, 0, 11), '#ffffff', 2.4) + CF(0, 0, 2.4, '#3d7be0') + F('M-11 -7Q-9 -11 -5 -12Q-9 -7 -10 -2Z', '#fff', 0.6);
+    },
+  };
+  ART['moon-shield'] = {
+    box: [-26, -29, 26, 30],
+    bk: () => shieldBack(KITE, '#2f3a92'),
+    sh() {
+      return S(KITE, '#2f3a92', KITE_SH) + P('M2 -12A12 12 0 1 0 8 10A9.4 9.4 0 1 1 2 -12Z', '#ffd23f', sw(1.8)) + F(star5(10, -8, 3.4), '#fff3b0') + F(star4(-10, 12, 3), '#ffffff') + F(star4(12, 8, 2.4), '#ffffff') + F('M-14 -14Q-12 -17 -8 -17Q-12 -10 -13 -2Z', '#fff', 0.4);
+    },
+  };
+  ART['dragon-shield'] = {
+    box: [-26, -29, 26, 30],
+    bk: () => shieldBack(KITE, '#3fae6a'),
+    sh() {
+      const sc = [-14, -4, 6, 16].map((y, r) => [...Array(4 - (r > 2 ? 2 : 0)).keys()].map((k) => {
+        const x = -12 + k * 8 + (r % 2 ? 4 : 0) + (r > 2 ? 8 : 0);
+        return `M${x - 4} ${y}Q${x} ${y + 6} ${x + 4} ${y}`;
+      }).join('')).join('');
+      return S(KITE, '#3fae6a', KITE_SH) + L(sc, dk('#3fae6a', 0.3), 1.8) + P('M0 -6L-5 2L0 10L5 2Z', '#ffd23f', sw(1.6)) + F('M-14 -14Q-12 -17 -8 -17Q-12 -10 -13 -2Z', '#fff', 0.45);
+    },
+  };
   const SHIELDS = () => Object.keys(ART).filter((id) => ART[id].sh);
   SHIELDS().forEach((id) => (ART[id].ex = () => G(OUT(ART[id].sh(), SW / 0.85), tf(SHIELD_AT[0], SHIELD_AT[1], 0.85))));
   // its back, where the shield sits seen from behind (mirrored by the explorer's back view)
@@ -2990,6 +3080,26 @@
   };
   // hand things (v2.17.0): drawn as the hand itself, a fist in their colour coming out of the sleeve (no bare hand under
   // it), with a cuff; seen from behind, the back of the fist peeking out below the sleeve (drawn under it)
+  // (v2.17.9) neck things: a spotty bandana (a triangle in front, knotted behind), a bow tie
+  ART['bandana'] = {
+    box: [56, 138, 128, 194],
+    ex(v) {
+      const c = '#ef4b4b',
+        dots = (pts) => pts.map(([x, y]) => CF(x, y, 1.8, '#ffffff')).join('');
+      if (v === 'back') return S('M62 144Q92 156 122 144L122 153Q92 165 62 153Z', c) + S('M88 152Q92 146 96 152Q96 158 92 160Q88 158 88 152Z', dk(c, 0.12)) + S('M90 158L80 178L88 176Z', c) + S('M94 158L104 178L96 176Z', c) + dots([[72, 151], [110, 151]]);
+      return S('M64 145Q92 158 120 145L114 156Q100 176 92 188Q84 176 70 156Z', c, 'M104 152Q112 150 120 145L114 156Q102 172 92 188Q102 168 104 152Z') + dots([[80, 160], [92, 168], [104, 160], [86, 176], [98, 176], [92, 155]]);
+    },
+    ic() { return ART['bandana'].ex('front'); },
+  };
+  ART['bow-tie'] = {
+    box: [70, 140, 114, 168],
+    ex(v) {
+      if (v === 'back') return '';
+      const c = '#3d7be0';
+      return S('M92 154L74 144Q72 154 74 164Z', c, 'M74 156Q73 160 74 164L92 154Z') + S('M92 154L110 144Q112 154 110 164Z', c, 'M110 156Q111 160 110 164L92 154Z') + S(rr(87, 149, 10, 10, 3), dk(c, 0.15)) + CF(80, 151, 1.6, '#fff', 0.7) + CF(104, 151, 1.6, '#fff', 0.7);
+    },
+    ic() { return ART['bow-tie'].ex('front'); },
+  };
   // drawn in the arm's own frame: from the wrist (0 0, at the sleeve's end) down along the arm (it leans 20deg), the
   // thumb on the side towards the body (+x); a knit cuff in the mitten's colour over the sleeve's end, a fluffy roll
   // where it meets the sleeve. From behind: where a bare hand is (over the sleeve's end), no thumb and no picture
@@ -3006,17 +3116,22 @@
       hl = back ? '' : E(-4.6, 9.6, 2, 4, '#fff', ' stroke="none" opacity="0.45"'),
       fingers = m.glove && !back ? L('M-3.6 14.6L-3.8 21.6M0.2 15.4L0.2 22.8M4 14.6L4.2 21.4', dk(c, 0.35), 1.4) : '',
       motif = m.motif && !back ? G(m.motif, ' transform="translate(-0.6 14) scale(0.8)"') : '',
+      stripes = m.stripes ? F('M-9.3 8.6H9.3V11.4H-9.3Z M-9.4 15H9.4V17.8H-9.4Z', m.stripes) : '', // (v2.17.9)
       knit = dk(c, m.glove ? 0.12 : 0.06),
       cuff = S('M-10.6 -3Q-10.6 -5 -8.6 -5L8.6 -5Q10.6 -5 10.6 -3L10.6 3.6Q10.6 5.8 8.4 5.8L-8.4 5.8Q-10.6 5.8 -10.6 3.6Z', knit) + L('M-6.4 -2V4.4M-2.1 -2V4.4M2.1 -2V4.4M6.4 -2V4.4', dk(knit, 0.28), 1.2) +
         P(bumps(ellPts(0, -4.6, 12.4, 3.8, 0, 360, 11), true, 0.56), '#ffffff', sw(1.8)) + F('M-9.4 -3.6Q0 0.2 9.4 -3.6Q0 -1.8 -9.4 -3.6Z', '#e8e1d0'),
       pom = m.pom ? G(ball(0, 0, 4.8, 4.8, '#ffffff', { shc: '#e8e1d0' }), ` transform="translate(${back ? -11 : 12} -5)"`) : '';
-    return G(S(body, c, shade) + hl + fingers + motif + thumb + cuff + pom, MITT_AT);
+    return G(S(body, c, shade) + stripes + P(body, 'none') + hl + fingers + motif + thumb + cuff + pom, MITT_AT);
   };
   const MITTS = {
     mittens: { c: '#e8434f', cuff: '#fff3e0', motif: P(star5(0, 0, 4.4, 2), '#fff3e0', sw(1)) },
     gloves: { c: '#5a6b8a', glove: true },
     'pom-mittens': { c: '#ff8a3d', cuff: '#fff3e0', pom: true },
     'heart-mittens': { c: '#ff8fbf', cuff: '#ffffff', motif: P('M0 4C-5 1 -4 -4 0 -1.6C4 -4 5 1 0 4Z', '#e8434f', sw(1.2)) },
+    // (v2.17.9)
+    'snow-mittens': { c: '#5a9fe8', cuff: '#ffffff', motif: L(flakeD(0, 0, 5), '#ffffff', 1.6) },
+    'paw-mittens': { c: '#a0703c', cuff: '#e8d2b0', motif: F('M-3.8 3Q0 -0.8 3.8 3Q3.8 6.2 0 6.2Q-3.8 6.2 -3.8 3Z', '#ffb0c4') + CF(-4.4, -2, 1.7, '#ffb0c4') + CF(0, -3.6, 1.7, '#ffb0c4') + CF(4.4, -2, 1.7, '#ffb0c4') },
+    'stripy-gloves': { c: '#9b59d6', glove: true, stripes: '#ffd23f' },
   };
   Object.keys(MITTS).forEach((k) => {
     ART[k] = { box: [31, 190, 91, 227], ex: (v) => mittDraw(MITTS[k], v), ic: () => mittDraw(MITTS[k], 'front') + G(mittDraw(MITTS[k], 'front'), ' transform="matrix(-1 0 0 1 122 0)"') };
@@ -3481,6 +3596,45 @@
         ball(0, -18, 18, 17, c, { shc: '#eadfee' }) + ball(18, -8, 6, 6, c, { shc: '#eadfee', hl: false }) + ball(0, -44, 14, 13, c, { shc: '#eadfee' }) +
         cuteEyes(-5, -46, 6, -46, 2.4, true) + shut([[-5, -46], [6, -46]], 2.4) + mv(F('M-1 -40L3 -40L1 -37.6Z', '#ff8fa3'), 'nose', 1, -39, 4, OCC) + EF(-9, -40, 3, 1.8, '#ffb0c4', 0.7) + EF(10, -40, 3, 1.8, '#ffb0c4', 0.7) +
         bow(9, -56, '#b48cff', 0.6) + EF(-8, -1, 6, 3, c) + EF(8, -1, 6, 3, c), 'bunhop', null);
+    },
+  };
+  // (v2.17.9) a penguin (in a little red scarf), a polar bear cub, a puppy (floppy ears, a patch), a fox cub
+  PET['penguin-buddy'] = {
+    box: [-30, -64, 30, 4],
+    d: () => {
+      const b = '#2b3a5a';
+      return shadow(20) + mv(S('M-16 -30Q-26 -20 -22 -8Q-16 -14 -13 -20Z', b) + S('M16 -30Q26 -20 22 -8Q16 -14 13 -20Z', b) + ball(0, -27, 17, 24, b, { hl: false }) + EF(0, -21, 11.6, 17, '#ffffff') +
+        EF(-7, -1, 6, 2.6, '#ff9a3c') + EF(7, -1, 6, 2.6, '#ff9a3c') + S('M-10 -36Q0 -31 10 -36L11 -31Q0 -26 -11 -31Z', '#ef4b4b') + S('M5 -32L9 -20L3 -22Z', '#ef4b4b') +
+        cuteEyes(-5.4, -42, 5.4, -42, 2.4, true) + shut([[-5.4, -42], [5.4, -42]], 2.4) + P('M-3 -38L3 -38L0 -34Z', '#ff9a3c', sw(1.4)) + cheeks(-10, -37, 10, -37, 2.6), 'bhop', 0, -30, 50, OCC);
+    },
+  };
+  PET['polar-cub'] = {
+    box: [-34, -66, 34, 4],
+    d: () => {
+      const c = '#fbfbf7',
+        sh = { shc: '#e1e5ee' };
+      return shadow(26) + mv(ball(0, -17, 20, 17, c, sh) + ball(-11, -2, 6.4, 4.6, c, Object.assign({ hl: false }, sh)) + ball(11, -2, 6.4, 4.6, c, Object.assign({ hl: false }, sh)) +
+        ball(-11, -55, 5.6, 5.6, c, Object.assign({ hl: false }, sh)) + ball(11, -55, 5.6, 5.6, c, Object.assign({ hl: false }, sh)) + ball(0, -42, 15, 13.6, c, sh) + EF(0, -37, 6.6, 5, '#ffffff') +
+        EF(0, -39.4, 2.8, 2, INK) + cuteEyes(-5.4, -45, 5.4, -45, 2.2, true) + shut([[-5.4, -45], [5.4, -45]], 2.2) + cheeks(-10, -39, 10, -39, 2.6), 'bunhop', null);
+    },
+  };
+  PET['puppy-buddy'] = {
+    box: [-36, -66, 36, 4],
+    d: () => {
+      const c = '#e8b878',
+        e = '#8a5a35';
+      return shadow(26) + mv(S('M18 -20Q30 -28 30 -38Q24 -30 16 -26Z', c) + ball(0, -17, 18, 16, c, { hl: false }) + EF(0, -12, 9, 9, '#fff3dc') + ball(-9, -2, 5.6, 4, c, { hl: false }) + ball(9, -2, 5.6, 4, c, { hl: false }) +
+        ball(0, -42, 15, 13.6, c) + EF(5.6, -45.6, 5, 4.4, e, 0.85) + S('M-13 -52Q-22 -44 -18 -32Q-12 -36 -10 -46Z', e) + S('M13 -52Q22 -44 18 -32Q12 -36 10 -46Z', e) + EF(0, -37.6, 6, 4.4, '#fff3dc') + EF(0, -40, 2.8, 2, INK) +
+        cuteEyes(-5.4, -45, 5.4, -45, 2.2, true) + shut([[-5.4, -45], [5.4, -45]], 2.2) + F('M-1.6 -34Q0 -30 1.6 -34Z', '#ff8fa3') + S(rr(-9, -30.6, 18, 4, 2), '#ef4b4b') + CF(0, -26, 2.4, '#ffd23f'), 'bunhop', null);
+    },
+  };
+  PET['fox-cub'] = {
+    box: [-38, -68, 38, 4],
+    d: () => {
+      const c = '#ff8a3d';
+      return shadow(26) + mv(S('M14 -14Q34 -16 34 -36Q30 -24 20 -22Q26 -30 18 -30Z', c) + S('M30 -32Q34 -34 34 -36Q36 -28 30 -26Z', '#ffffff') + ball(0, -17, 17, 15, c, { hl: false }) + EF(0, -13, 8, 10, '#fffaf0') +
+        ball(-8, -2, 5.6, 4, '#3a2f45', { hl: false }) + ball(8, -2, 5.6, 4, '#3a2f45', { hl: false }) + S('M-14 -48L-12 -64L-4 -54Z', c) + S('M14 -48L12 -64L4 -54Z', c) + F('M-12.6 -60L-12 -64L-9.4 -61Z M12.6 -60L12 -64L9.4 -61Z', '#3a2f45') +
+        ball(0, -42, 15, 13, c) + S('M-14 -40Q-6 -40 0 -32Q6 -40 14 -40Q12 -30 0 -28Q-12 -30 -14 -40Z', '#fffaf0') + EF(0, -34, 2.6, 1.9, INK) + cuteEyes(-5.6, -45, 5.6, -45, 2.2, true) + shut([[-5.6, -45], [5.6, -45]], 2.2), 'bunhop', null);
     },
   };
   Object.keys(PET).forEach((id) => (ART[id] = { pet: PET[id], box: PET[id].box, aura: PET[id].aura }));
