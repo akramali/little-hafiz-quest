@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.11 (2026-12-14) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.12 (2026-12-15) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -175,6 +175,10 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   bow tie: nothing from behind), hands (`MITTS`: snowflake and bear-paw mittens, stripy gloves: `stripes` in
   `mittDraw`), shoes (fluffy snow boots `fur-boots`: `snow-boots` was taken; ice skates). `flakeD(x, y, r)` draws a
   snowflake. A fluffy collar was drawn and dropped (it looked like a beard). "of 526 things" for a boy (`v2123`).
+- **Puzzle drag scrolls (v2.17.12):** a piece dragged within 120px of the top or 90px of the bottom scrolls the window
+  that way (up to 14px a frame, faster nearer the edge), the place under it lit again as the page moves (`pzRoll`,
+  `pzOver`). The loop checks every frame that this drag is still on, on the puzzle, its ghost still there, and
+  `endDrag` cancels it (the v2.16.17 rule). Test `v21712` (puzzle).
 - **Open: shapes on the easel** (mockups sent, waiting for the user's go): a Shapes tool with a pop-up tray (line,
   rectangle, circle, triangle, star, heart, arrow; outline or filled), the shape floating with handles (corners stretch,
   edge pills slant, ↻ turns, ✕ removes; a line has two ends) until a tap elsewhere sets it into the drawing (Undo).

@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.17.11';
+  const VERSION = '2.17.12';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -11459,18 +11459,44 @@
       }
       drag.ghost.style.left = e.clientX - drag.offX + 'px';
       drag.ghost.style.top = e.clientY - drag.offY + 'px';
-      const slot = slotAt(e.clientX, e.clientY);
-      $app.querySelectorAll('.slot.over').forEach((x) => {
-        if (x !== slot) x.classList.remove('over');
-      });
-      if (slot) slot.classList.add('over');
+      drag.cx = e.clientX;
+      drag.cy = e.clientY;
+      pzOver();
+      if (!drag.raf) drag.raf = requestAnimationFrame(pzRoll);
     },
     { passive: true },
   );
+  // the place under the piece lights up
+  function pzOver() {
+    const slot = drag && slotAt(drag.cx, drag.cy);
+    $app.querySelectorAll('.slot.over').forEach((x) => {
+      if (x !== slot) x.classList.remove('over');
+    });
+    if (slot) slot.classList.add('over');
+  }
+  /* (v2.17.12) a piece held near the top or the bottom of the screen: the page scrolls that way (faster nearer the
+     edge), so a place off the screen can be reached, as with the windmill's signs. Only while this drag is on, on the
+     puzzle (a loop left running scrolled the next screen away: v2.16.17) */
+  function pzRoll() {
+    if (!drag || !drag.ghost || !drag.ghost.isConnected || st.view !== 'order') {
+      if (drag) drag.raf = 0;
+      return;
+    }
+    const top = 120,
+      bot = innerHeight - 90,
+      y = drag.cy;
+    const v = y < top ? -Math.ceil(14 * Math.min(1, (top - y) / top)) : y > bot ? Math.ceil(14 * Math.min(1, (y - bot) / 90)) : 0;
+    if (v) {
+      scrollBy(0, v);
+      pzOver();
+    }
+    drag.raf = requestAnimationFrame(pzRoll);
+  }
   function endDrag(e, cancel) {
     if (!drag || (e && e.pointerId != null && e.pointerId !== drag.id)) return;
     const d = drag;
     drag = null;
+    cancelAnimationFrame(d.raf);
     sweepGhosts();
     d.el.classList.remove('lifted');
     $app.querySelectorAll('.slot.over').forEach((x) => x.classList.remove('over'));
