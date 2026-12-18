@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.17.12';
+  const VERSION = '2.17.13';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -5550,9 +5550,16 @@
       case 'ezcol': {
         // (v2.15.0) the easel: a tool, a colour
         sfx.tap();
-        if (act === 'eztool') ezTool = b.dataset.t;
-        else ezCol = b.dataset.c;
-        $app.querySelectorAll('.' + (act === 'eztool' ? 'ez-t' : 'ez-c')).forEach((x) => {
+        if (act === 'eztool') {
+          if (b.dataset.t !== 'shape') ezCommit(); // (v2.17.13: another tool: the floating shape goes onto the page)
+          ezTool = b.dataset.t;
+          const bx = $app.querySelector('.ez-box');
+          if (bx) bx.classList.toggle('shapes', ezTool === 'shape');
+        } else {
+          ezCol = b.dataset.c;
+          if (ezLive) (ezLive.col = ezCol), ezLiveDraw(); // (v2.17.13: the floating shape takes the colour)
+        }
+        $app.querySelectorAll(act === 'eztool' ? '.ez-tools .ez-t' : '.ez-c').forEach((x) => {
           const on = x === b;
           x.classList.toggle('on', on);
           x.setAttribute('aria-pressed', on);
@@ -5564,7 +5571,32 @@
         break;
       case 'ezundo':
       case 'ezredo':
+        if (ezLive && act === 'ezundo') {
+          // (v2.17.13) a shape still floating: taken away first
+          ezLive = null;
+          sfx.tap();
+          ezLiveDraw();
+          break;
+        }
+        ezCommit();
         ezStep(act === 'ezundo');
+        break;
+      case 'ezshape': {
+        // (v2.17.13) a shape from the tray: in the middle of the page, to move, stretch, slant and turn
+        sfx.pop();
+        ezCommit();
+        ezShapeK = b.dataset.k;
+        ezLive = ezNewShape(ezShapeK, [300, 360], null);
+        ezTrayPaint();
+        ezLiveDraw();
+        break;
+      }
+      case 'ezsolid':
+        sfx.tap();
+        ezSolid = b.dataset.f === '1';
+        if (ezLive) ezLive.fill = ezSolid;
+        ezTrayPaint();
+        ezLiveDraw();
         break;
       case 'ezopenbook':
         // the scrapbook full: open it (the drawing stays on the easel), and back to the easel after
@@ -5648,6 +5680,8 @@
       }
       case 'ezclear': {
         sfx.whoosh();
+        ezLive = null; // (v2.17.13)
+        ezLiveDraw();
         const cv = $app.querySelector('.ez-cv');
         if (cv) {
           ezSnap(cv);
@@ -9351,6 +9385,7 @@
     ['eraser', 'Eraser', `<g transform="rotate(-20)"><rect x="-14" y="-9" width="28" height="18" rx="4" fill="#ff8fbf" stroke="#2b2340" stroke-width="2"/><rect x="-14" y="-9" width="10" height="18" rx="3" fill="#7fc8ff" stroke="#2b2340" stroke-width="2"/></g>`],
     ['fill', 'Fill', `<g><path d="M-14 -6 l12 -12 l16 16 l-12 12z" fill="#c9d2e3" stroke="#2b2340" stroke-width="2"/><path d="M-2 -18 q-10 -8 -14 2" fill="none" stroke="#2b2340" stroke-width="2"/><path d="M14 0 q6 8 0 14 q-6 -6 0 -14z" fill="#3fae6a" stroke="#2b2340" stroke-width="1.6"/></g>`],
   ];
+  EZ_TOOLS.push(['shape', 'Shapes', '<g fill="none" stroke="#2b2340" stroke-width="2"><rect x="-17" y="-8" width="16" height="16" rx="2" fill="#7fd8ff"/><circle cx="9" cy="-10" r="8" fill="#ffd23f"/><path d="M8 0L17 14H-1Z" fill="#ff8fbf" stroke-linejoin="round"/></g>']); // (v2.17.13)
   // (v2.16.2) Undo's curved arrow (Redo: the same, mirrored); the buttons are icons only, all in one row
   const EZ_UNDO = ['#2b2340', '#3d7be0'].map((c, j) => `<path d="M-6 -14 L-17 -4 L-6 6 M-16 -4 H6 Q17 -4 17 7 Q17 18 6 18 H-4" fill="none" stroke="${c}" stroke-width="${j ? 3.4 : 8}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
   const EZ_COLS = ['#2b2340', '#ffffff', '#ef4b4b', '#ff8a3d', '#ffd23f', '#3fae6a', '#7fd8ff', '#3d7be0', '#9b82ff', '#ff8fbf', '#8a5a35', '#9aa6b8'];
@@ -9358,8 +9393,8 @@
   let ezTool = 'marker',
     ezCol = '#ef4b4b';
   V.easel = () => `<div class="screen ezscr">${bar('🎨 My drawing', `Scrapbook ${scrapGet().length} of ${SB_MAX}`, 'ret', '<button class="icon-btn ez-save" data-act="ezbook" aria-label="Save in my scrapbook">📒 Save</button><button class="icon-btn" data-act="ezclear" aria-label="A fresh page">🗑️</button>')}
-    <div class="ez-stand"><div class="ez-pad"><canvas class="ez-cv" width="600" height="780" aria-label="The drawing"></canvas></div></div>
-    <div class="ez-box"><div class="ez-tools">${['ezundo', 'ezredo'].map((a, j) => `<button class="ez-t ez-u" data-act="${a}" aria-label="${j ? 'Redo' : 'Undo'}" title="${j ? 'Redo' : 'Undo'}" disabled><svg viewBox="-23 -22 46 46" aria-hidden="true"><g${j ? ' transform="scale(-1 1)"' : ''}>${EZ_UNDO}</g></svg></button>`).join('')}${EZ_TOOLS.map(([k, nm, art]) => `<button class="ez-t${k === ezTool ? ' on' : ''}" data-act="eztool" data-t="${k}" aria-pressed="${k === ezTool}" aria-label="${nm}" title="${nm}"><svg viewBox="-21 -24 42 42" aria-hidden="true">${art}</svg></button>`).join('')}</div>
+    <div class="ez-stand"><div class="ez-pad"><canvas class="ez-cv" width="600" height="780" aria-label="The drawing"></canvas><svg class="ez-live" viewBox="0 0 600 780" aria-hidden="true"></svg></div></div>
+    <div class="ez-box${ezTool === 'shape' ? ' shapes' : ''}">${ezTray()}<div class="ez-tools">${['ezundo', 'ezredo'].map((a, j) => `<button class="ez-t ez-u" data-act="${a}" aria-label="${j ? 'Redo' : 'Undo'}" title="${j ? 'Redo' : 'Undo'}" disabled><svg viewBox="-23 -22 46 46" aria-hidden="true"><g${j ? ' transform="scale(-1 1)"' : ''}>${EZ_UNDO}</g></svg></button>`).join('')}${EZ_TOOLS.map(([k, nm, art]) => `<button class="ez-t${k === ezTool ? ' on' : ''}" data-act="eztool" data-t="${k}" aria-pressed="${k === ezTool}" aria-label="${nm}" title="${nm}"><svg viewBox="-21 -24 42 42" aria-hidden="true">${art}</svg></button>`).join('')}</div>
     <div class="ez-cols">${EZ_COLS.map((c) => `<button class="ez-c${c === ezCol ? ' on' : ''}" data-act="ezcol" data-c="${c}" style="--c:${c}" aria-label="Colour ${c}" aria-pressed="${c === ezCol}"></button>`).join('')}</div></div>
   </div>`;
   function easelFit() {
@@ -9391,26 +9426,238 @@
       const r = cv.getBoundingClientRect();
       return [((e.clientX - r.left) / r.width) * cv.width, ((e.clientY - r.top) / r.height) * cv.height];
     };
+    let making = null;
     cv.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       try {
         cv.setPointerCapture(e.pointerId);
       } catch (er) {}
       const p = at(e);
+      if (ezTool === 'shape') {
+        ezCommit();
+        making = { p0: p, moved: false };
+        return;
+      }
       ezSnap(cv);
       if (ezTool === 'fill') return ezFill(g, p, ezCol) || ezUnsnap();
       last = p;
       ezStroke(g, p, p);
     });
     cv.addEventListener('pointermove', (e) => {
+      if (making) {
+        const p = at(e);
+        if (!making.moved && Math.hypot(p[0] - making.p0[0], p[1] - making.p0[1]) < 14) return;
+        making.moved = true;
+        ezLive = ezNewShape(ezShapeK, making.p0, p);
+        return ezLiveDraw();
+      }
       if (!last) return;
       const p = at(e);
       ezStroke(g, last, p);
       last = p;
     });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => cv.addEventListener(t, () => (last = null)));
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => cv.addEventListener(t, () => ((last = null), (making = null))));
+    ezLive = null;
+    ezLiveMount();
   }
-  addEventListener('resize', () => st.view === 'easel' && easelFit());
+  addEventListener('resize', () => st.view === 'easel' && (easelFit(), ezLiveDraw()));
+  /* ================= SHAPES ON THE EASEL (v2.17.13) =================
+     Shapes (the last tool) pops up a tray: a line, a rectangle, a circle, a triangle, a star, a heart, an arrow, and
+     outline or filled. Tapped, the shape floats in the middle of the page (a drag on the page draws one that size),
+     in the colour picked: dragged to move it, its corners stretch it (wider, taller: a circle becomes an oval), the
+     pills on its top and side slant it, ↻ turns it, ✕ takes it away; a line or an arrow has a handle at each end. A
+     tap on the page (or another tool, Save, leaving) puts it down: then it's part of the drawing (Undo takes it back,
+     the eraser and the paint bucket work on it). It's drawn in a layer over the page (.ez-live, the page's own units)
+     until then. */
+  const EZ_STAR = 'M' + [...Array(10).keys()].map((i) => { const a = ((-90 + i * 36) * Math.PI) / 180, q = i % 2 ? 21 : 52; return (q * Math.cos(a)).toFixed(1) + ' ' + (q * Math.sin(a) + 6).toFixed(1); }).join('L') + 'Z';
+  const EZ_SHAPES = {
+    rect: 'M-50 -50H50V50H-50Z',
+    circle: 'M-50 0A50 50 0 1 0 50 0A50 50 0 1 0 -50 0Z',
+    tri: 'M0 -50L50 50H-50Z',
+    star: EZ_STAR,
+    heart: 'M0 46C-62 6 -50 -52 0 -24C50 -52 62 6 0 46Z',
+  };
+  const EZ_KINDS = [
+    ['line', 'A line', '<path d="M-14 12L14 -12"/>'],
+    ['rect', 'A rectangle', '<rect x="-14" y="-11" width="28" height="22" rx="2"/>'],
+    ['circle', 'A circle', '<circle r="13"/>'],
+    ['tri', 'A triangle', '<path d="M0 -13L14 12H-14Z"/>'],
+    ['star', 'A star', '<path d="M0 -15L4 -5L15 -5L6 2L10 13L0 6L-10 13L-6 2L-15 -5L-4 -5Z"/>'],
+    ['heart', 'A heart', '<path d="M0 13C-16 2 -14 -12 0 -5C14 -12 16 2 0 13Z"/>'],
+    ['arrow', 'An arrow', '<path d="M-14 0H12M4 -8L13 0L4 8"/>'],
+  ];
+  let ezShapeK = 'rect',
+    ezSolid = true,
+    ezLive = null, // the shape floating over the page: { k, col, fill, cx, cy, w, h, r, kx, ky } or a line's { k, col, p1, p2 }
+    ezGrab = null;
+  const ezLineK = (k) => k === 'line' || k === 'arrow';
+  const ezIcon = (p, solid) => `<svg viewBox="-20 -20 40 40" aria-hidden="true"><g fill="${solid ? '#3d7be0' : 'none'}" stroke="#2b2340" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${p}</g></svg>`;
+  const ezTray = () =>
+    `<div class="ez-tray">${EZ_KINDS.map(([k, nm, p]) => `<button class="ez-t${k === ezShapeK ? ' on' : ''}" data-act="ezshape" data-k="${k}" aria-label="${nm}">${ezIcon(p, ezSolid && !ezLineK(k))}</button>`).join('')}<i></i>` +
+    `<button class="ez-t${ezSolid ? '' : ' on'}" data-act="ezsolid" data-f="0" aria-label="Outline">${ezIcon('<rect x="-12" y="-12" width="24" height="24" rx="3"/>', false)}</button><button class="ez-t${ezSolid ? ' on' : ''}" data-act="ezsolid" data-f="1" aria-label="Filled">${ezIcon('<rect x="-12" y="-12" width="24" height="24" rx="3"/>', true)}</button></div>`;
+  function ezTrayPaint() {
+    const t = $app.querySelector('.ez-tray');
+    if (t) t.outerHTML = ezTray();
+  }
+  // a new shape: from a to b (a drag), or of its usual size round a (a tap in the tray)
+  function ezNewShape(k, a, b) {
+    if (ezLineK(k)) return { k, col: ezCol, p1: b ? a.slice() : [a[0] - 110, a[1] + 110], p2: b ? b.slice() : [a[0] + 110, a[1] - 110] };
+    const box = b ? [Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])] : [220, 220];
+    return { k, col: ezCol, fill: ezSolid, cx: b ? (a[0] + b[0]) / 2 : a[0], cy: b ? (a[1] + b[1]) / 2 : a[1], w: Math.max(30, box[0]), h: Math.max(30, box[1]), r: 0, kx: 0, ky: 0 };
+  }
+  // its frame: placed, turned and slanted (scaled too: the path's -50..50 to its width and height)
+  function ezMat(L, scaled) {
+    const m = new DOMMatrix().translate(L.cx, L.cy).rotate(L.r).multiply(new DOMMatrix([1, Math.tan((L.ky * Math.PI) / 180), Math.tan((L.kx * Math.PI) / 180), 1, 0, 0]));
+    return scaled ? m.scale(L.w / 100, L.h / 100) : m;
+  }
+  const ezArrowHead = (L) => {
+    const a = Math.atan2(L.p2[1] - L.p1[1], L.p2[0] - L.p1[0]),
+      len = Math.min(64, Math.hypot(L.p2[0] - L.p1[0], L.p2[1] - L.p1[1]) * 0.45),
+      q = (d) => [L.p2[0] - len * Math.cos(a + d), L.p2[1] - len * Math.sin(a + d)];
+    return [q(0.5), q(-0.5)];
+  };
+  function ezLiveDraw() {
+    const svg = $app.querySelector('.ez-live');
+    if (!svg) return;
+    const L = ezLive;
+    if (!L) return void (svg.innerHTML = '');
+    const u = 600 / (svg.getBoundingClientRect().width || 375), // (page units in one screen pixel: handles the same size on any screen)
+      f = (v) => v.toFixed(1),
+      knob = (x, y, h, r) => `<circle data-h="${h}" cx="${f(x)}" cy="${f(y)}" r="${f((r || 13) * u)}" fill="#fff" stroke="#3d7be0" stroke-width="${f(4 * u)}"/>`,
+      badge = (x, y, h, bg, fg, t) => `<g data-h="${h}" transform="translate(${f(x)} ${f(y)})"><circle r="${f(17 * u)}" fill="${bg}" stroke="rgba(0,0,0,.2)" stroke-width="${f(2.4 * u)}"/><text y="${f(8 * u)}" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="${f(24 * u)}" fill="${fg}">${t}</text></g>`,
+      away = (p, c, d) => {
+        const dx = p[0] - c[0],
+          dy = p[1] - c[1],
+          k = d / (Math.hypot(dx, dy) || 1);
+        return [p[0] + dx * k, p[1] + dy * k];
+      };
+    let o = '';
+    if (ezLineK(L.k)) {
+      const head = L.k === 'arrow' ? ezArrowHead(L).map((q) => `M${f(L.p2[0])} ${f(L.p2[1])}L${f(q[0])} ${f(q[1])}`).join('') : '',
+        mid = [(L.p1[0] + L.p2[0]) / 2, (L.p1[1] + L.p2[1]) / 2];
+      o += `<path data-h="move" d="M${f(L.p1[0])} ${f(L.p1[1])}L${f(L.p2[0])} ${f(L.p2[1])}" stroke="transparent" stroke-width="${f(36 * u)}"/>` +
+        `<path d="M${f(L.p1[0])} ${f(L.p1[1])}L${f(L.p2[0])} ${f(L.p2[1])}${head}" fill="none" stroke="${L.col}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>` +
+        knob(L.p1[0], L.p1[1], 'p1', 15) + knob(L.p2[0], L.p2[1], 'p2', 15);
+      const xb = away(L.p1, mid, 34 * u);
+      o += badge(xb[0], xb[1], 'x', '#fff', '#ef4b4b', '✕');
+    } else {
+      const m = ezMat(L, true),
+        mt = `matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].map((v) => v.toFixed(4)).join(' ')})`,
+        P = (x, y) => {
+          const q = m.transformPoint({ x, y });
+          return [q.x, q.y];
+        },
+        c = [L.cx, L.cy],
+        cs = [P(-50, -50), P(50, -50), P(50, 50), P(-50, 50)],
+        top = P(0, -50),
+        right = P(50, 0),
+        rot = away(top, c, 46 * u),
+        xb = away(cs[0], c, 30 * u),
+        ang = (a, b) => ((Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI).toFixed(1),
+        pill = (p, a, h) => `<g data-h="${h}" transform="translate(${f(p[0])} ${f(p[1])}) rotate(${a})"><rect x="${f(-19 * u)}" y="${f(-11 * u)}" width="${f(38 * u)}" height="${f(22 * u)}" rx="${f(11 * u)}" fill="#3d7be0" stroke="#fff" stroke-width="${f(3 * u)}"/><path d="M${f(-10 * u)} 0H${f(10 * u)}M${f(-5 * u)} ${f(-5 * u)}L${f(-10 * u)} 0L${f(-5 * u)} ${f(5 * u)}M${f(5 * u)} ${f(-5 * u)}L${f(10 * u)} 0L${f(5 * u)} ${f(5 * u)}" fill="none" stroke="#fff" stroke-width="${f(2.6 * u)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      o += `<path data-h="move" d="${EZ_SHAPES[L.k]}" transform="${mt}" fill="${L.fill ? L.col : 'transparent'}" stroke="${L.col}" stroke-width="12" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` +
+        `<path d="${EZ_SHAPES.rect}" transform="${mt}" fill="none" stroke="#3d7be0" stroke-width="${f(2.4 * u)}" stroke-dasharray="${f(9 * u)} ${f(7 * u)}" vector-effect="non-scaling-stroke" pointer-events="none"/>` +
+        `<path d="M${f(top[0])} ${f(top[1])}L${f(rot[0])} ${f(rot[1])}" stroke="#3d7be0" stroke-width="${f(3 * u)}" pointer-events="none"/>` +
+        cs.map((q, j) => knob(q[0], q[1], 'c' + j)).join('') + pill(top, ang(cs[0], cs[1]), 'sx') + pill(right, ang(cs[1], cs[2]), 'sy') +
+        badge(rot[0], rot[1], 'rot', '#3d7be0', '#fff', '↻') + badge(xb[0], xb[1], 'x', '#fff', '#ef4b4b', '✕');
+    }
+    svg.innerHTML = o;
+  }
+  // a handle held: the shape follows the finger (listening on the page while it's held: the layer is drawn afresh)
+  function ezLiveMount() {
+    const svg = $app.querySelector('.ez-live'),
+      cv = $app.querySelector('.ez-cv');
+    if (!svg || !cv) return;
+    ezLiveDraw();
+    const at = (e) => {
+      const r = cv.getBoundingClientRect();
+      return [((e.clientX - r.left) / r.width) * cv.width, ((e.clientY - r.top) / r.height) * cv.height];
+    };
+    const move = (e) => {
+      const g = ezGrab,
+        L = ezLive;
+      if (!g || !L || e.pointerId !== g.id) return;
+      const p = at(e),
+        dx = p[0] - g.p0[0],
+        dy = p[1] - g.p0[1],
+        L0 = g.L0;
+      if (g.h === 'move') {
+        if (ezLineK(L.k)) (L.p1 = [L0.p1[0] + dx, L0.p1[1] + dy]), (L.p2 = [L0.p2[0] + dx, L0.p2[1] + dy]);
+        else (L.cx = L0.cx + dx), (L.cy = L0.cy + dy);
+      } else if (g.h === 'p1' || g.h === 'p2') L[g.h] = p;
+      else if (g.h[0] === 'c') {
+        // a corner: as wide and tall as the finger is from the middle (in the shape's own slanted, turned frame)
+        const q = ezMat(L0, false).inverse().transformPoint({ x: p[0], y: p[1] });
+        L.w = Math.max(24, Math.abs(q.x) * 2);
+        L.h = Math.max(24, Math.abs(q.y) * 2);
+      } else if (g.h === 'sx' || g.h === 'sy') {
+        // a pill: slanted sideways (the top one) or up and down (the side one), at most 55°
+        const q = new DOMMatrix().translate(L0.cx, L0.cy).rotate(L0.r).inverse().transformPoint({ x: p[0], y: p[1] }),
+          deg = (v) => Math.max(-55, Math.min(55, (Math.atan(v) * 180) / Math.PI));
+        if (g.h === 'sx') L.kx = deg((-2 * q.x) / L0.h);
+        else L.ky = deg((2 * q.y) / L0.w);
+      } else if (g.h === 'rot') {
+        // ↻: turned to face the finger (snapping straight near 0°, 90°, 180°, 270°)
+        let a = (Math.atan2(p[1] - L0.cy, p[0] - L0.cx) * 180) / Math.PI + 90;
+        const sn = Math.round(a / 90) * 90;
+        if (Math.abs(a - sn) < 6) a = sn;
+        L.r = a;
+      }
+      ezLiveDraw();
+    };
+    const up = (e) => {
+      if (!ezGrab || (e && e.pointerId !== ezGrab.id)) return;
+      ezGrab = null;
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', up);
+      removeEventListener('pointercancel', up);
+    };
+    svg.addEventListener('pointerdown', (e) => {
+      const h = e.target.closest && e.target.closest('[data-h]');
+      if (!h || !ezLive) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (h.dataset.h === 'x') {
+        ezLive = null;
+        sfx.pop();
+        return ezLiveDraw();
+      }
+      ezGrab = { id: e.pointerId, h: h.dataset.h, p0: at(e), L0: JSON.parse(JSON.stringify(ezLive)) };
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', up);
+      addEventListener('pointercancel', up);
+    });
+  }
+  // the floating shape onto the page: part of the drawing now (Undo takes it back)
+  function ezCommit() {
+    const L = ezLive,
+      cv = $app.querySelector('.ez-cv');
+    if (!L) return;
+    ezLive = null;
+    ezGrab = null;
+    ezLiveDraw();
+    if (!cv) return;
+    ezSnap(cv);
+    const g = cv.getContext('2d');
+    g.save();
+    g.lineCap = g.lineJoin = 'round';
+    g.lineWidth = 12;
+    g.strokeStyle = g.fillStyle = L.col;
+    g.beginPath();
+    if (ezLineK(L.k)) {
+      g.moveTo(L.p1[0], L.p1[1]);
+      g.lineTo(L.p2[0], L.p2[1]);
+      if (L.k === 'arrow') ezArrowHead(L).forEach((q) => (g.moveTo(L.p2[0], L.p2[1]), g.lineTo(q[0], q[1])));
+      g.stroke();
+    } else {
+      const path = new Path2D();
+      path.addPath(new Path2D(EZ_SHAPES[L.k]), ezMat(L, true));
+      if (L.fill) g.fill(path);
+      g.stroke(path);
+    }
+    g.restore();
+    sfx.tap();
+  }
   // a stroke from a to b: a marker (bold), a paintbrush (wide, soft-edged), a crayon (waxy specks), a pencil (thin),
   // the eraser (the paper again)
   function ezStroke(g, a, b) {
@@ -9476,6 +9723,7 @@
   function easelSave() {
     const cv = $app.querySelector('.ez-cv');
     if (!cv) return;
+    ezCommit(); // (v2.17.13)
     // (a blank page: nothing kept, the easel shows the child's house again)
     const blank = ezBlank(cv);
     easelGet();
@@ -9531,6 +9779,7 @@
   function ezToBook() {
     const cv = $app.querySelector('.ez-cv');
     if (!cv) return;
+    ezCommit(); // (v2.17.13)
     if (ezBlank(cv)) return sfx.boop(), toast('🎨 Draw something first!');
     if (ezSavedVer === ezVer) return toast('📒 It’s in your scrapbook already');
     const pages = scrapGet();

@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.12 (2026-12-15) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.13 (2026-12-17) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -179,9 +179,14 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   that way (up to 14px a frame, faster nearer the edge), the place under it lit again as the page moves (`pzRoll`,
   `pzOver`). The loop checks every frame that this drag is still on, on the puzzle, its ghost still there, and
   `endDrag` cancels it (the v2.16.17 rule). Test `v21712` (puzzle).
-- **Open: shapes on the easel** (mockups sent, waiting for the user's go): a Shapes tool with a pop-up tray (line,
-  rectangle, circle, triangle, star, heart, arrow; outline or filled), the shape floating with handles (corners stretch,
-  edge pills slant, ↻ turns, ✕ removes; a line has two ends) until a tap elsewhere sets it into the drawing (Undo).
+- **Shapes on the easel (v2.17.13):** a Shapes tool (last in the row, `EZ_TOOLS`) pops up a tray over the page's
+  foot (`.ez-tray`, shown by `.ez-box.shapes`): line, rectangle, circle, triangle, star, heart, arrow; outline or
+  filled (`ezSolid`). The shape floats in `.ez-live` (an SVG over the canvas in the page's 600×780 units) as `ezLive`:
+  `{k, col, fill, cx, cy, w, h, r, kx, ky}` (a line or arrow `{k, col, p1, p2}`), drawn through `ezMat` (translate,
+  rotate, a skew matrix, scale) with a non-scaling 12-unit stroke; handles sized by screen pixels. Corners stretch it
+  in its own frame, the top/side pills skew it (±55°), ↻ turns it (snaps near right angles), ✕ drops it. `ezCommit`
+  stamps it on the canvas (`Path2D.addPath` with the matrix, `ezSnap` first so Undo takes it back): on a tap on the
+  page, another tool, another shape, Save, leaving (`easelSave`). Undo with one floating drops it. Test `v21713`.
 - **Days in a row across phones (v2.16.5):** `mergeInto` joins the two streaks (`joinStreaks`): each is the run of days
   up to its last day (`[last day, count]`); runs that meet or overlap become one (17 days up to yesterday on one phone +
   today's first day on the other = 18), apart the later run is kept; `best` follows. Before, only the phone with the

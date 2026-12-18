@@ -1,7 +1,10 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.17.12",
+ "latest": "2.17.13",
  "versions": [
+  { "v": "2.17.13", "notes": [
+   "Shapes on the easel: stretch, slant and turn them"
+  ] },
   { "v": "2.17.12", "notes": [
    "Puzzle: hold a piece near the top or bottom and the page scrolls"
   ] },

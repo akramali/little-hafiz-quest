@@ -15333,3 +15333,76 @@ body.v-house #bg {
     transform: translate(0, -14px);
   }
 }
+
+/* ===== v2.17.13 (2026-12-17): shapes on the easel: the Shapes tool (the last in the row), its tray popping up over the
+   page's foot, the layer the shape floats in (handles over it) ===== */
+.ez-tools {
+  grid-template-columns: repeat(2, 1fr) 2px repeat(7, 1fr);
+  max-width: 520px;
+}
+.ez-pad {
+  position: relative;
+}
+.ez-live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.ez-live [data-h] {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.ez-box {
+  position: relative;
+}
+.ez-tray {
+  display: none;
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: calc(100% + 10px);
+  z-index: 5;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(43, 35, 64, 0.18), 0 0 0 2px #e0a21f;
+}
+.ez-box.shapes .ez-tray {
+  display: flex;
+  animation: ezTrayIn 0.22s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes ezTrayIn {
+  from {
+    transform: translateY(10px) scale(0.94);
+    opacity: 0;
+  }
+}
+.ez-tray::after {
+  content: '';
+  position: absolute;
+  right: 30px;
+  bottom: -9px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  transform: rotate(45deg);
+  box-shadow: 2px 2px 0 #e0a21f;
+}
+.ez-tray .ez-t {
+  flex: 1;
+  max-width: 46px;
+  height: 42px;
+  padding: 4px 0;
+}
+.ez-tray i {
+  width: 2px;
+  align-self: stretch;
+  background: #d9d0e6;
+}
