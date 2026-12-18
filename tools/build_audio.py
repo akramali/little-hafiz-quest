@@ -19,6 +19,8 @@ What it makes, for each reciter <slug>:
     audio/<slug>/NNN.mp3       one file per sūrah: 078 … 114, and 001 for the Basmalah.
                                Layout: 0.25 s silence, āyah 1, 0.45 s silence, āyah 2, …,
                                last āyah, 0.3 s silence. Mono, 44.1 kHz, CBR 48 kbps.
+    (Read's straight-through play also needs "speech" in timings.json, where the voice is in each āyah:
+    after building, run  tests/run.sh speech 600 && python3 tools/merge_speech.py)
     audio/<slug>/timings.json  {"reciter", "name", "kbps", "surahs": {"78": [[start, end,
                                [[wordStart, wordEnd], …]], …], …}}: one entry per āyah, one
                                word range per *game* word (see words_of below), in seconds.

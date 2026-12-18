@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.15 (2026-12-17) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.16 (2026-12-17) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -141,6 +141,13 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   breath is the only gap. Unavoidable jumps (the Basmalah's file into the sūrah's, a loop back to the start) go with no
   wait. Flowing, every file of the list is made ready before the first āyah, so a long sūrah's download is asked for
   up front (it used to ask after the Bismillah). `readplay` counts the player's pauses and seeks (≤ 2), `v268`.
+  **(v2.17.16) The gaps were in the files:** `build_audio.py` joins EveryAyah's āyah recordings (each with its own
+  quiet at both ends) with 0.45 s between, so a sūrah file is quiet 0.5–0.95 s between āyāt (Alafasy), ~0.8 s
+  (Minshawi), ~1.4 s (Abdul Basit), ~2.8 s (Husary teaching). Each `timings.json` now has `"speech"` (where the voice
+  is in each āyah, measured in the browser: `tests/run.sh speech 600 && python3 tools/merge_speech.py`; rerun after
+  any audio rebuild). Flowing, an āyah plays from 0.12 s before its voice to 0.18 s after (`flowSpan`), and `flowOn`
+  jumps over the rest of the quiet: about 0.35 s between āyāt. Timings are network-first in the service worker;
+  without `"speech"` (an old offline copy) it plays as before. Test `v21716` (read).
 - **My House keeps its state (v2.17.5):** lights by room (`houseLights`), shut blinds and curtains (`houseShut`: their
   `data-w`, the glass door's `patio` too; not the shower's, the bath's own) and the star projector are kept per
   explorer on this phone in `prefs.house[id]` (`{ l, c, p }`, cleaned in `cleanPrefs`, like `asleep`): `houseLoad()`

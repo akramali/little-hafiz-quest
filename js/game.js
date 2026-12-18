@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.17.15';
+  const VERSION = '2.17.16';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -947,12 +947,23 @@
       })
       .catch(() => {});
   }
+  // (v2.17.16) where the voice starts and ends in each āyah ([start, end] by sūrah, timings.json "speech"): the files
+  // join the reciters' āyah recordings with their own quiet at each end and 0.45 s between (0.5 to 2.8 s of quiet);
+  // Read, flowing, plays only the voice and a breath round it
+  const TSP = {};
+  const FLOW_IN = 0.12,
+    FLOW_OUT = 0.18;
+  // an āyah's [start, end] when flowing (the voice and a breath round it), or null
+  function flowSpan(id, it, ay) {
+    const sp = flow && it.length === 2 && TSP[id] && TSP[id][it[0]] && TSP[id][it[0]][it[1] - 1];
+    return sp ? [Math.max(ay[0] - 0.05, sp[0] - FLOW_IN), Math.min(ay[1] + 0.15, sp[1] + FLOW_OUT)] : null;
+  }
   function loadTimings(id) {
     if (TIM[id]) return Promise.resolve(TIM[id]);
     if (!timLoad[id])
       timLoad[id] = fetch(`audio/${id}/timings.json`)
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error('no timings'))))
-        .then((j) => (TIM[id] = j && j.surahs ? j.surahs : {}))
+        .then((j) => ((TSP[id] = (j && j.speech) || {}), (TIM[id] = j && j.surahs ? j.surahs : {})))
         .catch((e) => {
           delete timLoad[id];
           throw e;
@@ -1195,6 +1206,8 @@
         if (st.view === 'words' && it.length > 3 && S[st.i].n === it[0] && st.a === it[1] - 1) seg.ws = ay[2].slice(it[2], wz + 1);
       } else {
         seg = { start: Math.max(0, ay[0] - 0.05), end: ay[1] + 0.15 };
+        const fs = flowSpan(id, it, ay); // (v2.17.16: Read, flowing: only the voice and a breath round it)
+        if (fs) (seg.start = Math.max(0, fs[0])), (seg.end = fs[1]);
         // Word Steps: the whole āyah plays, and each word lights up as it's recited (v2.8.4)
         if (st.view === 'words' && ay[2] && S[st.i].n === it[0] && st.a === it[1] - 1) seg.ws = ay[2];
         // Read (v2.10.1): the words of the chosen āyah light up the same way (`k`: which āyah this is; the
@@ -1294,7 +1307,16 @@
       loopRun.played++;
       drawLoops();
     }
-    const seg = { start: Math.max(0, ay[0] - 0.05), end: ay[1] + 0.15, it: nx, id: curSeg.id };
+    const seg = { start: Math.max(0, ay[0] - 0.05), end: ay[1] + 0.15, it: nx, id: curSeg.id },
+      fs = flowSpan(curSeg.id, nx, ay);
+    if (fs) {
+      // (v2.17.16) over the quiet between the two āyāt, to just before the next one's voice
+      seg.start = fs[0];
+      seg.end = fs[1];
+      try {
+        if (player.currentTime < fs[0] - 0.05) player.currentTime = fs[0];
+      } catch (e) {}
+    }
     if (st.view === 'mushaf' && ay[2] && S[st.i].n === nx[0]) {
       seg.ws = ay[2];
       seg.k = nx[1] - 1 === OPEN_K(S[st.i]) ? -1 : nx[1] - 1;

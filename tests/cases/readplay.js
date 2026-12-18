@@ -20,7 +20,7 @@
   ok('Bismillah, then āyāt 1–4 in order', seq.join(',') === '-1,0,1,2,3', seq.join(','));
   ok('the Bismillah and the sūrah play from their own files', files.size >= 2, files.size);
   ok('it stops at the end', d.querySelector('.listen b').textContent === 'Listen');
-  ok('no stop or jump between āyāt: one stop after the Bismillah, one at the end (v2.17.4)', pauses <= 2 && seeks <= 2, `pauses ${pauses}, seeks ${seeks}`);
+  ok('no stop between āyāt: one after the Bismillah, one at the end (v2.17.4; v2.17.16: it jumps over the quiet between them)', pauses <= 2, `pauses ${pauses}, seeks ${seeks}`);
   // a loop of 3: Bismillah and the sūrah three times
   d.querySelector('.mfloat .loopbtn').click(); await wait(100);
   const seq2 = [];
