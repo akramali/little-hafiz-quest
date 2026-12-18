@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.14 (2026-12-17) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.15 (2026-12-17) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -193,6 +193,8 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   invisible touch area. A PointerEvent sent by a test skips the browser's gesture handling, so `v21713` passed; the
   real check is `tests/touch.mjs` (DevTools touch events in a Linux Chrome, case `tch`): old code 131→141 px for a
   60 px corner pull, new 131→251.
+  **(v2.17.15)** the tray is changed in place (`ezTrayPaint` toggles classes; drawn again, it replayed its pop-up each
+  tap); Shapes tapped again closes it, puts the shape down and goes back to the tool before (`ezPrevTool`).
 - **Days in a row across phones (v2.16.5):** `mergeInto` joins the two streaks (`joinStreaks`): each is the run of days
   up to its last day (`[last day, count]`); runs that meet or overlap become one (17 days up to yesterday on one phone +
   today's first day on the other = 18), apart the later run is kept; `best` follows. Before, only the phone with the

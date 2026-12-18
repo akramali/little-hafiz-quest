@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.17.14';
+  const VERSION = '2.17.15';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -5550,9 +5550,14 @@
       case 'ezcol': {
         // (v2.15.0) the easel: a tool, a colour
         sfx.tap();
+        let pick = b;
         if (act === 'eztool') {
-          if (b.dataset.t !== 'shape') ezCommit(); // (v2.17.13: another tool: the floating shape goes onto the page)
-          ezTool = b.dataset.t;
+          let t = b.dataset.t;
+          // (v2.17.15) Shapes tapped again: its tray closes, back to the tool before it
+          if (t === 'shape' && ezTool === 'shape') (t = ezPrevTool), (pick = $app.querySelector(`.ez-tools [data-t="${t}"]`) || b);
+          if (t !== 'shape') ezCommit(); // (v2.17.13: another tool: the floating shape goes onto the page)
+          if (ezTool !== 'shape') ezPrevTool = ezTool;
+          ezTool = t;
           const bx = $app.querySelector('.ez-box');
           if (bx) bx.classList.toggle('shapes', ezTool === 'shape');
         } else {
@@ -5560,7 +5565,7 @@
           if (ezLive) (ezLive.col = ezCol), ezLiveDraw(); // (v2.17.13: the floating shape takes the colour)
         }
         $app.querySelectorAll(act === 'eztool' ? '.ez-tools .ez-t' : '.ez-c').forEach((x) => {
-          const on = x === b;
+          const on = x === pick;
           x.classList.toggle('on', on);
           x.setAttribute('aria-pressed', on);
         });
@@ -9486,7 +9491,8 @@
     ['heart', 'A heart', '<path d="M0 13C-16 2 -14 -12 0 -5C14 -12 16 2 0 13Z"/>'],
     ['arrow', 'An arrow', '<path d="M-14 0H12M4 -8L13 0L4 8"/>'],
   ];
-  let ezShapeK = 'rect',
+  let ezPrevTool = 'marker', // (v2.17.15: the tool before Shapes, back to it when Shapes is tapped again)
+    ezShapeK = 'rect',
     ezSolid = true,
     ezLive = null, // the shape floating over the page: { k, col, fill, cx, cy, w, h, r, kx, ky } or a line's { k, col, p1, p2 }
     ezGrab = null;
@@ -9497,7 +9503,13 @@
     `<button class="ez-t${ezSolid ? '' : ' on'}" data-act="ezsolid" data-f="0" aria-label="Outline">${ezIcon('<rect x="-12" y="-12" width="24" height="24" rx="3"/>', false)}</button><button class="ez-t${ezSolid ? ' on' : ''}" data-act="ezsolid" data-f="1" aria-label="Filled">${ezIcon('<rect x="-12" y="-12" width="24" height="24" rx="3"/>', true)}</button></div>`;
   function ezTrayPaint() {
     const t = $app.querySelector('.ez-tray');
-    if (t) t.outerHTML = ezTray();
+    if (!t) return;
+    t.querySelectorAll('[data-act=ezshape]').forEach((x) => {
+      x.classList.toggle('on', x.dataset.k === ezShapeK);
+      const g = x.querySelector('g');
+      if (g) g.setAttribute('fill', ezSolid && !ezLineK(x.dataset.k) ? '#3d7be0' : 'none');
+    });
+    t.querySelectorAll('[data-act=ezsolid]').forEach((x) => x.classList.toggle('on', (x.dataset.f === '1') === ezSolid));
   }
   // a new shape: from a to b (a drag), or of its usual size round a (a tap in the tray)
   function ezNewShape(k, a, b) {

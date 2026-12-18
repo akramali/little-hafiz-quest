@@ -66,6 +66,15 @@
   const n0 = L.scrap.pages().length;
   await click(d.querySelector('[data-act=ezbook]'), 400);
   ok('📒 Save: the floating star put down and saved', !live().querySelector('[data-h]') && px(300, 360) !== paper && L.scrap.pages().length === n0 + 1);
+  // (v2.17.15) the tray changed in place (not drawn again: it popped up again each tap); Shapes again closes it
+  const tr0 = tray();
+  await click(tray().querySelector('[data-k=heart]'));
+  await click(tray().querySelector('[data-act=ezsolid][data-f="1"]'));
+  ok('a shape or outline/filled tapped: the same tray, changed in place', tray() === tr0 && tray().querySelector('[data-k=heart]').classList.contains('on') && tray().querySelector('[data-act=ezsolid][data-f="1"]').classList.contains('on'));
+  await click(d.querySelector('.ez-tools [data-t=shape]'));
+  ok('Shapes tapped again: the tray closes, the shape put down, back to the tool before (the marker)', !tray() && !live().querySelector('[data-h]') && d.querySelector('.ez-tools [data-t=marker]').classList.contains('on') && !d.querySelector('.ez-tools [data-t=shape]').classList.contains('on'));
+  await click(d.querySelector('.ez-tools [data-t=shape]'));
+  ok('…and again: open', !!tray());
   ok('the page no wider than the screen', d.documentElement.scrollWidth <= w.innerWidth);
   ok('no errors', !errs.length, errs.join(' | '));
   done();

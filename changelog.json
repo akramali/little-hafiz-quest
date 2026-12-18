@@ -1,7 +1,10 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.17.14",
+ "latest": "2.17.15",
  "versions": [
+  { "v": "2.17.15", "notes": [
+   "Fixed: the shapes tray no longer flickers; tap Shapes again to close it"
+  ] },
   { "v": "2.17.14", "notes": [
    "Fixed: easel shapes follow your finger when moved, stretched or turned"
   ] },
