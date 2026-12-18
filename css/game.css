@@ -15406,3 +15406,11 @@ body.v-house #bg {
   align-self: stretch;
   background: #d9d0e6;
 }
+
+/* ===== v2.17.14 (2026-12-17): the easel's shapes follow a finger: no panning or zooming on the page's frame or the
+   shape's layer (touch-action is ignored on an SVG's own shapes, so the phone took a drag on a handle for a pan and
+   cancelled it after a few pixels) ===== */
+.ez-pad,
+.ez-live {
+  touch-action: none;
+}

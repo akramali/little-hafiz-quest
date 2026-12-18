@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.17.13';
+  const VERSION = '2.17.14';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -9523,8 +9523,9 @@
     if (!L) return void (svg.innerHTML = '');
     const u = 600 / (svg.getBoundingClientRect().width || 375), // (page units in one screen pixel: handles the same size on any screen)
       f = (v) => v.toFixed(1),
-      knob = (x, y, h, r) => `<circle data-h="${h}" cx="${f(x)}" cy="${f(y)}" r="${f((r || 13) * u)}" fill="#fff" stroke="#3d7be0" stroke-width="${f(4 * u)}"/>`,
-      badge = (x, y, h, bg, fg, t) => `<g data-h="${h}" transform="translate(${f(x)} ${f(y)})"><circle r="${f(17 * u)}" fill="${bg}" stroke="rgba(0,0,0,.2)" stroke-width="${f(2.4 * u)}"/><text y="${f(8 * u)}" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="${f(24 * u)}" fill="${fg}">${t}</text></g>`,
+      hit = (r) => `<circle r="${f(r * u)}" fill="transparent" stroke="none"/>`, // (v2.17.14: a finger-sized touch area round each handle)
+      knob = (x, y, h, r) => `<g data-h="${h}" transform="translate(${f(x)} ${f(y)})">${hit(26)}<circle r="${f((r || 13) * u)}" fill="#fff" stroke="#3d7be0" stroke-width="${f(4 * u)}"/></g>`,
+      badge = (x, y, h, bg, fg, t) => `<g data-h="${h}" transform="translate(${f(x)} ${f(y)})">${hit(26)}<circle r="${f(17 * u)}" fill="${bg}" stroke="rgba(0,0,0,.2)" stroke-width="${f(2.4 * u)}"/><text y="${f(8 * u)}" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="${f(24 * u)}" fill="${fg}">${t}</text></g>`,
       away = (p, c, d) => {
         const dx = p[0] - c[0],
           dy = p[1] - c[1],
@@ -9554,7 +9555,7 @@
         rot = away(top, c, 46 * u),
         xb = away(cs[0], c, 30 * u),
         ang = (a, b) => ((Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI).toFixed(1),
-        pill = (p, a, h) => `<g data-h="${h}" transform="translate(${f(p[0])} ${f(p[1])}) rotate(${a})"><rect x="${f(-19 * u)}" y="${f(-11 * u)}" width="${f(38 * u)}" height="${f(22 * u)}" rx="${f(11 * u)}" fill="#3d7be0" stroke="#fff" stroke-width="${f(3 * u)}"/><path d="M${f(-10 * u)} 0H${f(10 * u)}M${f(-5 * u)} ${f(-5 * u)}L${f(-10 * u)} 0L${f(-5 * u)} ${f(5 * u)}M${f(5 * u)} ${f(-5 * u)}L${f(10 * u)} 0L${f(5 * u)} ${f(5 * u)}" fill="none" stroke="#fff" stroke-width="${f(2.6 * u)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+        pill = (p, a, h) => `<g data-h="${h}" transform="translate(${f(p[0])} ${f(p[1])}) rotate(${a})">${hit(24)}<rect x="${f(-19 * u)}" y="${f(-11 * u)}" width="${f(38 * u)}" height="${f(22 * u)}" rx="${f(11 * u)}" fill="#3d7be0" stroke="#fff" stroke-width="${f(3 * u)}"/><path d="M${f(-10 * u)} 0H${f(10 * u)}M${f(-5 * u)} ${f(-5 * u)}L${f(-10 * u)} 0L${f(-5 * u)} ${f(5 * u)}M${f(5 * u)} ${f(-5 * u)}L${f(10 * u)} 0L${f(5 * u)} ${f(5 * u)}" fill="none" stroke="#fff" stroke-width="${f(2.6 * u)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
       o += `<path data-h="move" d="${EZ_SHAPES[L.k]}" transform="${mt}" fill="${L.fill ? L.col : 'transparent'}" stroke="${L.col}" stroke-width="12" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` +
         `<path d="${EZ_SHAPES.rect}" transform="${mt}" fill="none" stroke="#3d7be0" stroke-width="${f(2.4 * u)}" stroke-dasharray="${f(9 * u)} ${f(7 * u)}" vector-effect="non-scaling-stroke" pointer-events="none"/>` +
         `<path d="M${f(top[0])} ${f(top[1])}L${f(rot[0])} ${f(rot[1])}" stroke="#3d7be0" stroke-width="${f(3 * u)}" pointer-events="none"/>` +
@@ -9623,6 +9624,9 @@
         return ezLiveDraw();
       }
       ezGrab = { id: e.pointerId, h: h.dataset.h, p0: at(e), L0: JSON.parse(JSON.stringify(ezLive)) };
+      try {
+        svg.parentNode.setPointerCapture(e.pointerId); // (v2.17.14)
+      } catch (er) {}
       addEventListener('pointermove', move);
       addEventListener('pointerup', up);
       addEventListener('pointercancel', up);

@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.13 (2026-12-17) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.14 (2026-12-17) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -187,6 +187,12 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   in its own frame, the top/side pills skew it (±55°), ↻ turns it (snaps near right angles), ✕ drops it. `ezCommit`
   stamps it on the canvas (`Path2D.addPath` with the matrix, `ezSnap` first so Undo takes it back): on a tap on the
   page, another tool, another shape, Save, leaving (`easelSave`). Undo with one floating drops it. Test `v21713`.
+  **(v2.17.14) On a phone they barely moved:** `touch-action` is ignored on an SVG's own shapes, so a drag on a handle
+  was taken for a pan and cancelled after a few pixels; `.ez-pad` and `.ez-live` now have `touch-action: none`, the
+  finger is captured by the frame (`.ez-pad`, not the handle that's redrawn), and every handle has a finger-sized
+  invisible touch area. A PointerEvent sent by a test skips the browser's gesture handling, so `v21713` passed; the
+  real check is `tests/touch.mjs` (DevTools touch events in a Linux Chrome, case `tch`): old code 131→141 px for a
+  60 px corner pull, new 131→251.
 - **Days in a row across phones (v2.16.5):** `mergeInto` joins the two streaks (`joinStreaks`): each is the run of days
   up to its last day (`[last day, count]`); runs that meet or overlap become one (17 days up to yesterday on one phone +
   today's first day on the other = 18), apart the later run is kept; `best` follows. Before, only the phone with the
