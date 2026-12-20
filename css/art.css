@@ -1559,3 +1559,78 @@ svg.lhq-art {
     animation: none;
   }
 }
+
+/* ---------- 2026-12-19 · v2.17.18: the new buddies' own moves ----------
+   a robot and the earth wave now and then (the arm turns at the shoulder); the earth's lands go round; a blob, a jelly
+   and the cat cushion wobble (squashing on the ground); the rain cloud drips now and then */
+:is(.ex, .tbud) .pr-mv-wave {
+  animation: mv-wave 7s ease-in-out 1.4s infinite;
+}
+@keyframes mv-wave {
+  0%,
+  3%,
+  21%,
+  100% {
+    transform: rotate(0);
+  }
+  7%,
+  15% {
+    transform: rotate(-26deg);
+  }
+  11%,
+  18% {
+    transform: rotate(12deg);
+  }
+}
+:is(.ex, .tbud) .pr-mv-erth {
+  animation: mv-erth 10s linear infinite;
+}
+@keyframes mv-erth {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(40px);
+  }
+}
+:is(.ex, .tbud) .pr-mv-wob {
+  transform-origin: 50% 100%;
+  animation: mv-wob 2.8s ease-in-out infinite;
+}
+@keyframes mv-wob {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  30% {
+    transform: scale(1.07, 0.93);
+  }
+  62% {
+    transform: scale(0.96, 1.05);
+  }
+}
+.pr-mv-rain {
+  opacity: 0;
+}
+:is(.ex, .tbud) .pr-mv-rain {
+  animation: mv-rain 4.6s ease-in infinite;
+}
+@keyframes mv-rain {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  4% {
+    opacity: 1;
+  }
+  22%,
+  100% {
+    opacity: 0;
+    transform: translateY(11px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.ex, .tbud) :is(.pr-mv-wave, .pr-mv-erth, .pr-mv-wob, .pr-mv-rain) {
+    animation: none;
+  }
+}

@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.17.16';
+  const VERSION = '2.17.18';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -218,6 +218,7 @@
     pzrtl: false, // Picture Puzzle from right to left
     wordmean: false, // the meaning of each word (Word Steps, the muṣḥaf)
     asleep: [], // (v2.14.9) the explorers asleep in bed in My House (on this phone; reopening the game finds them there)
+    sleptAt: {}, // (v2.17.18) when each went to bed: after the next sunrise they're up
     house: {}, // (v2.17.5) each explorer's house as they left it (on this phone): { l: lights by room, c: blinds shut, p: projector }
   };
   const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5]; // (v2.8.4: 1.25× in, 0.25× out, too slow; v2.9.0: 2× out)
@@ -454,6 +455,8 @@
     else if (o.slow === true) out.speed = 0.75; // "slower recitation" (80%) before v2.5.2
     if (typeof o.reciter === 'string' && /^[a-z0-9-]{2,32}$/.test(o.reciter)) out.reciter = o.reciter;
     out.asleep = Array.isArray(o.asleep) ? o.asleep.filter((id) => typeof id === 'string' && id.length < 40).slice(0, MAX_EXPLORERS) : [];
+    out.sleptAt = {};
+    if (o.sleptAt && typeof o.sleptAt === 'object') out.asleep.forEach((id) => isFinite(o.sleptAt[id]) && (out.sleptAt[id] = +o.sleptAt[id]));
     out.house = {};
     if (o.house && typeof o.house === 'object')
       Object.keys(o.house)
@@ -465,6 +468,7 @@
           if (Array.isArray(h.l) && h.l.length <= 40) v.l = h.l.map((x) => x !== false);
           if (Array.isArray(h.c)) v.c = h.c.filter((w) => typeof w === 'string' && /^[a-z0-9.]{1,12}$/.test(w) && w !== 'shower').slice(0, 40);
           if ([1, 2, 3].includes(h.p)) v.p = h.p;
+          if (h.f === 1) v.f = 1;
           out.house[id] = v;
         });
     return out;
@@ -1596,8 +1600,35 @@
     m._closeT = setTimeout(() => m.classList.remove('closing'), 220);
   }
   // the list of worlds folds away the way it opened
+  /* (v2.17.18) the world list open: the explorer on the map takes out a folded map and looks at it (it unfolds in front
+     of them, under their own hands, so gloves and a watch stay on; the stick put away, eyes down); closed (or leaving
+     the map, which draws the explorer afresh), it folds away */
+  function mapRead(on) {
+    const mex = document.querySelector('.mex'),
+      svg = mex && mex.querySelector('svg.ex');
+    if (!svg) return;
+    let m = svg.querySelector('.ex-mapread');
+    if (on) {
+      mex.classList.add('reading');
+      if (m) return m.classList.remove('fold');
+      const hands = svg.querySelectorAll('.ex-arm-r, .ex-arm-l'),
+        late = hands[hands.length - 2]; // (the hands: the last two arm groups; the sleeves come first)
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      t.setAttribute('class', 'ex-mapread');
+      t.innerHTML = `<g stroke="#2b2340" stroke-width="2.2" stroke-linejoin="round">${ART.mapSheet()}</g>`;
+      if (late) late.parentNode.insertBefore(t, late);
+      else svg.appendChild(t);
+      sfx.rustle();
+    } else {
+      mex.classList.remove('reading');
+      if (!m || reduceMotion) return m && m.remove();
+      m.classList.add('fold');
+      setTimeout(() => m.classList.contains('fold') && m.remove(), 260);
+    }
+  }
   function closeRail(rl) {
     rl = rl || document.querySelector('.wrail.open');
+    if (rl) mapRead(false);
     if (!rl) return;
     const tg = rl.querySelector('.wr-toggle');
     if (tg) tg.setAttribute('aria-expanded', 'false');
@@ -5061,6 +5092,7 @@
           break;
         }
         // (v2.14.9) asleep in My House: the game goes on from there (in bed, to wake up)
+        houseMorning(); // (v2.17.18: a new day: up)
         const to = () => (houseAsleep() ? ((inGarden = true), go('house', { x: houseBedAt().side, fl: 1, face: 1 })) : go('map'));
         const sp = $app.querySelector('.splash');
         if (sp && !reduceMotion) {
@@ -5322,6 +5354,7 @@
           rl.classList.remove('closing');
           rl.classList.add('open');
           b.setAttribute('aria-expanded', 'true');
+          mapRead(true); // (v2.17.18: the explorer takes out a map)
         } else closeRail(rl);
         break;
       }
@@ -5492,7 +5525,7 @@
         st.x = houseBedAt().side;
         st.fl = 1;
         st.face = 1;
-        if (houseLights && isNight()) houseLights[3] = true;
+        if (houseLights) houseLights[3] = true; // (v2.17.18: day or night)
         houseKeep();
         render();
         break;
@@ -8453,7 +8486,28 @@
     const id = P().id;
     if (on === houseAsleep()) return;
     prefs.asleep = on ? [...prefs.asleep, id] : prefs.asleep.filter((x) => x !== id);
+    if (on) prefs.sleptAt[id] = Date.now();
+    else delete prefs.sleptAt[id];
     save();
+  }
+  /* (v2.17.18) asleep since before a sunrise (by the sun where the phone is, not the theme): up for the day, by the bed,
+     the lights on again (they were put out for the night). From the start, the house and every minute. True when woken. */
+  function houseMorning() {
+    if (!store || !houseAsleep()) return false;
+    const now = Date.now(),
+      at = prefs.sleptAt[P().id];
+    let rose = at == null ? !sunDown() : now - at > 36 * 3600e3;
+    // a sunrise in between: the sun down at some moment after going to bed, and up now
+    if (!rose && !sunDown()) for (let t = at; t < now; t += 15 * 60e3) if (sunDown(new Date(t))) (rose = true), (t = now);
+    if (!rose) return false;
+    houseSleep(false);
+    houseLoad();
+    houseLights = null; // (every room's light on again)
+    houseKeep();
+    st.x = houseBedAt().side;
+    st.fl = 1;
+    st.face = 1;
+    return true;
   }
   function sleepWear(prof) {
     const o = Object.assign({}, drawnOutfit(prof), pinned(prof));
@@ -8747,7 +8801,9 @@
      bath's own), the star projector; each explorer their own, kept on this phone (prefs.house, like asleep), through a
      redraw (going to bed) and a restart */
   let houseFor = null,
-    houseShut = new Set();
+    houseShut = new Set(),
+    houseFan = false; // (v2.17.18) the bedroom's tower fan on
+  const houseFanShow = () => $app.querySelectorAll('.hsvg [data-h=fan]').forEach((f) => f.classList.toggle('on', houseFan));
   function houseLoad() {
     if (!store || houseFor === P().id) return;
     houseFor = P().id;
@@ -8755,6 +8811,7 @@
     houseLights = h.l && h.l.length === ART.HOUSE.NAMES.length ? h.l.slice() : null;
     houseShut = new Set(h.c || []);
     houseProj = h.p || 0;
+    houseFan = !!h.f;
     patioShut = houseShut.has('patio');
   }
   function houseKeep() {
@@ -8764,6 +8821,7 @@
     if (houseLights) h.l = houseLights.slice();
     if (houseShut.size) h.c = [...houseShut];
     if (houseProj) h.p = houseProj;
+    if (houseFan) h.f = 1;
     prefs.house[P().id] = h;
     houseFor = P().id;
     save();
@@ -8810,6 +8868,18 @@
     o.stick = 'none'; // ('none': not even the default twig)
     return ART.explorer(prof.look, o, Object.assign({ view: 'front', mood: prof.lost.length || (prof.lostSt || []).length ? 'sad' : '' }, opts));
   }
+  // (v2.17.18) the study's world map: each world finished (every stop memorized), and how many of its stops are
+  function houseWorldMap(prof) {
+    const done = [],
+      pins = [];
+    for (let w = 0; w <= GARDEN_W; w++) {
+      const ss = S.filter((s) => worldOf(s) === w),
+        m = ss.filter((s) => surahDone(s, prof)).length;
+      done.push(ss.length > 0 && m === ss.length ? 1 : 0);
+      pins.push(m);
+    }
+    return { done, pins };
+  }
   function houseSvg(prof, night) {
     const t = treeArt(treeOpts(prof, treeSeen(prof), night)),
       newest = (slot) => [...prof.items].reverse().filter((id) => ITEM[id] && ITEM[id].slot === slot).slice(0, 4),
@@ -8818,8 +8888,9 @@
       bags = newest('bag'),
       yk = night + '|' + (treeKept ? treeKept.key : ''),
       pic = yardPic && yardPic[0] === yk ? yardPic[1] : '',
-      key = yk + '|' + sticks + '|' + bags + '|' + !!pic;
-    if (!houseKept || houseKept[0] !== key) houseKept = [key, ART.house({ night, tree: t, sticks, bags, yardPic: pic }), ART.houseParts().top || '', ART.houseParts().proj];
+      wm = houseWorldMap(prof), // (v2.17.18) the study's world map: worlds finished, sūrahs memorized
+      key = yk + '|' + sticks + '|' + bags + '|' + !!pic + '|' + wm.done + '|' + wm.pins;
+    if (!houseKept || houseKept[0] !== key) houseKept = [key, ART.house({ night, tree: t, sticks, bags, yardPic: pic, wmap: ART.worldMap(wm.done, wm.pins) }), ART.houseParts().top || '', ART.houseParts().proj];
     if (!pic) houseYardPic(yk, night, t);
     return houseKept[1];
   }
@@ -8856,6 +8927,7 @@
   const houseDots = (fl, z) => houseAreas(fl).map((a) => `<i class="${a.z === z ? 'on' : ''}" data-z="${a.z}">${a.icon}</i>`).join('');
   V.house = () => {
     houseLoad();
+    houseMorning(); // (v2.17.18)
     const prof = P(),
       night = isNight(),
       HS = ART.HOUSE;
@@ -8932,6 +9004,7 @@
     houseEasel();
     houseClock();
     houseBlinds(); // (v2.17.5: every blind as left, the glass door's too)
+    houseFanShow(); // (v2.17.18)
     ['touchstart', 'wheel', 'mousedown'].forEach((t) => v.addEventListener(t, () => houseFollow(false), { passive: true }));
     // (v2.15.13) pinch to zoom the house (out to both floors, in for a close look): the spot between the fingers stays put.
     // (v2.15.14: smooth: while the fingers move the drawn house is only scaled as one picture (the graphics card's
@@ -9307,6 +9380,12 @@
       houseLights[z] = !houseLights[z];
       sfx.tap();
       houseLightsShow();
+      houseKeep();
+    } else if (k === 'fan' || k === 'fanremote') {
+      // (v2.17.18) the tower fan (or its remote): blowing and turning side to side, or off (kept, like the lights)
+      houseFan = !houseFan;
+      (houseFan ? sfx.whoosh : sfx.tap)();
+      houseFanShow();
       houseKeep();
     } else if (k === 'proj') {
       // (v2.16.7) the star projector: nebula, stars, both, off (kept while the game is open)
@@ -11806,6 +11885,7 @@
   /* on "Auto", turn dim at sunset and light at sunrise (checked every minute) */
   let nightNow = isNight();
   setInterval(() => {
+    if (st.view === 'house' && houseAsleep() && houseMorning()) render(); // (v2.17.18: the sun up while watching: up too)
     if (isNight() === nightNow) return;
     nightNow = isNight();
     applyTheme();

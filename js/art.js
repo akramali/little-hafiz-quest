@@ -835,6 +835,11 @@
     ['bandana', 'neck', 'Spotty bandana'], ['bow-tie', 'neck', 'Bow tie'],
     ['snow-mittens', 'hands', 'Snowflake mittens'], ['paw-mittens', 'hands', 'Bear-paw mittens'], ['stripy-gloves', 'hands', 'Stripy gloves'],
     ['fur-boots', 'shoes', 'Fluffy snow boots'], ['ice-skates', 'shoes', 'Ice skates'],
+    // v2.17.17: more buddies (a robot, the earth, Saturn, the moon, a rocket pal, a tower crane, a corgi, a bike, and funny ones)
+    ['robot-buddy', 'pet', 'Robot buddy'], ['earth-buddy', 'pet', 'Earth buddy'], ['saturn-buddy', 'pet', 'Saturn buddy'], ['moon-buddy', 'pet', 'Sleepy moon'],
+    ['rocket-pal', 'pet', 'Rocket pal'], ['tower-crane', 'pet', 'Tower crane'], ['bike-buddy', 'pet', 'Bike buddy'],
+    ['blob-buddy', 'pet', 'Blob buddy'], ['cloud-buddy', 'pet', 'Rain cloud'], ['jelly-buddy', 'pet', 'Jelly buddy'],
+    ['melon-buddy', 'pet', 'Watermelon buddy'], ['blanket-bear', 'pet', 'Blanket bear'], ['cat-cushion', 'pet', 'Sleepy cat cushion'], ['sunflower-buddy', 'pet', 'Sunflower buddy'], ['bread-buddy', 'pet', 'Bread buddy'],
   ];
   const DROP_COLORS = [
     ['red', 'basic-shirt', 153], ['teal', 'basic-shirt', 330], ['olive', 'basic-pants', 199], ['purple', 'basic-shoes', 252], ['green', 'hoodie', 229],
@@ -3637,6 +3642,159 @@
         ball(0, -42, 15, 13, c) + S('M-14 -40Q-6 -40 0 -32Q6 -40 14 -40Q12 -30 0 -28Q-12 -30 -14 -40Z', '#fffaf0') + EF(0, -34, 2.6, 1.9, INK) + cuteEyes(-5.6, -45, 5.6, -45, 2.2, true) + shut([[-5.6, -45], [5.6, -45]], 2.2), 'bunhop', null);
     },
   };
+  /* (v2.17.17) more buddies: a robot (it waves), an earth ball (its lands go round), Saturn (its ring rocks), a sleepy
+     moon, a rocket pal (lift-off), a tower crane (its hook swings), a bike (its wheels turn),
+     and funny ones: a wobbly blob, a rain cloud, a jiggly jelly. bf: a cute face (eyes, cheeks, a smile) at y. */
+  const bf = (y, r, gap, ck) => cuteEyes(-(gap || 6), y, gap || 6, y, r || 2.4, true) + shut([[-(gap || 6), y], [gap || 6, y]], r || 2.4) + cheeks(-(gap || 6) - 5, y + 5.6, (gap || 6) + 5, y + 5.6, 2.6, ck) + L('M-3 ' + n(y + 5.6) + 'Q0 ' + n(y + 8.6) + ' 3 ' + n(y + 5.6), INK, 1.6);
+  PET['robot-buddy'] = {
+    box: [-34, -86, 36, 2],
+    d: () => {
+      const m = '#b8c4d6';
+      return shadow(22) + S(rr(-13, -14, 9, 14, 3), '#8d97b0') + S(rr(4, -14, 9, 14, 3), '#8d97b0') + S(limb(-18, -34, -26, -18, 4.4, 4.4), m) + ball(-26, -17, 4.6, 4.6, '#5c6680', { hl: false }) +
+        S(rr(-19, -42, 38, 30, 9), m, 'M10 -42Q19 -42 19 -33L19 -21Q19 -12 10 -12Z') + S(rr(-10, -36, 20, 12, 3), '#2b2340') + CF(-5, -30, 2.2, '#ff5d5d') + CF(0, -30, 2.2, '#ffd23f') + CF(5, -30, 2.2, '#3fd08a') +
+        mv(S(limb(18, -36, 28, -52, 4.4, 4.4), m) + ball(29, -55, 4.8, 4.8, '#5c6680', { hl: false }), 'wave', 18, -36, 24, OCC) +
+        L('M0 -68L0 -77', '#5c6680', 2.4) + glowAt(0, -80, 7, 7, '#ff5d5d') + ball(0, -80, 3.8, 3.8, '#ff5d5d', { hl: false }) +
+        CF(-17, -55, 3.4, '#8d97b0') + CF(17, -55, 3.4, '#8d97b0') + S(rr(-16, -68, 32, 26, 9), '#dfe5ee', 'M8 -68Q16 -68 16 -60L16 -50Q16 -42 8 -42Z') + S(rr(-12, -63, 24, 15, 6), '#2b2340') +
+        G(CF(-5.4, -56.6, 2.8, '#3fe0ff') + CF(5.4, -56.6, 2.8, '#3fe0ff'), cls('lhq-blink')) + shut([[-5.4, -56.6], [5.4, -56.6]], 2.6, '#3fe0ff') + L('M-3.4 -51.6Q0 -49.4 3.4 -51.6', '#3fe0ff', 1.6);
+    },
+  };
+  PET['earth-buddy'] = {
+    box: [-26, -46, 26, 3],
+    d: () => {
+      const id = uid('erth'),
+        land = F('M-19 -32Q-12 -40 -5 -35Q-1 -29 -8 -25Q-15 -26 -19 -30Z M3 -16Q10 -22 17 -14Q15 -5 7 -7Z M-15 -13Q-9 -16 -6 -10Q-10 -5 -15 -9Z M8 -38Q13 -40 16 -35Q12 -32 8 -34Z', '#5fc25a') + F('M-14 -39Q-6 -43 2 -41L0 -39Q-7 -40 -14 -37Z', '#ffffff', 0.9);
+      const limbs = S(limb(-6, -6, -7, -1, 3, 3), '#2b6cc0') + S(limb(6, -6, 7, -1, 3, 3), '#2b6cc0') + EF(-8, -1, 4.6, 2.4, '#2b6cc0') + EF(8, -1, 4.6, 2.4, '#2b6cc0') +
+        S(limb(-18, -20, -26, -14, 2.6, 2.6), '#2b6cc0') + ball(-26.6, -13.4, 3.2, 3.2, '#3d8de8', { hl: false }) + mv(S(limb(18, -24, 26, -32, 2.6, 2.6), '#2b6cc0') + ball(26.6, -32.6, 3.2, 3.2, '#3d8de8', { hl: false }), 'wave', 18, -24, 14, OCC);
+      return shadow(18) + limbs + '<clipPath id="' + id + '"><circle cx="0" cy="-23" r="20"/></clipPath>' + EF(0, -23, 20, 20, '#3d8de8') +
+        G(mv(land + G(land, ' transform="translate(40 0)"') + G(land, ' transform="translate(-40 0)"'), 'erth'), ' clip-path="url(#' + id + ')"') + F(crescent(0, -23, 20, 20, 5, 5), '#1f5fb0', 0.45) +
+        E(-8, -32, 4.6, 2.6, '#fff', ' stroke="none" opacity=".55" transform="rotate(-35 -8 -32)"') + E(0, -23, 20, 20, 'none') + bf(-24, 2.4, 6.4);
+    },
+  };
+  PET['saturn-buddy'] = {
+    box: [-38, -54, 38, 3],
+    d: () => {
+      const ring = (front) => G(P(front ? 'M-31 0A31 7.6 0 0 0 31 0' : 'M-31 0A31 7.6 0 0 1 31 0', 'none', ' stroke="' + INK + '" stroke-width="7.4"') + P(front ? 'M-31 0A31 7.6 0 0 0 31 0' : 'M-31 0A31 7.6 0 0 1 31 0', 'none', ' stroke="#c9a6ff" stroke-width="4.4"') + P(front ? 'M-25 0A25 5.6 0 0 0 25 0' : 'M-25 0A25 5.6 0 0 1 25 0', 'none', ' stroke="#f1e4ff" stroke-width="1.4"'), ' transform="translate(0 -30) rotate(-14)"');
+      const arms = S(limb(-14, -24, -21, -18, 2.4, 2.4), '#e08a3a') + ball(-21.6, -17.4, 3, 3, '#f2b56b', { hl: false }) + S(limb(14, -24, 21, -18, 2.4, 2.4), '#e08a3a') + ball(21.6, -17.4, 3, 3, '#f2b56b', { hl: false }),
+        legs = S(limb(-5, -15, -6, -6, 2.4, 2.4), '#e08a3a') + S(limb(5, -15, 6, -6, 2.4, 2.4), '#e08a3a') + EF(-7, -5, 3.8, 2.2, '#c9a6ff') + EF(7, -5, 3.8, 2.2, '#c9a6ff');
+      return shadow(16) + mv(legs + mv(ring(false), 'rock', 0, -30, 6) + arms + ball(0, -30, 17, 17, '#f2b56b') + F('M-16 -36Q0 -32 16 -36L16.6 -33Q0 -29 -16.6 -33Z M-15 -22Q0 -18 15 -22L14 -19Q0 -15 -14 -19Z', '#e08a3a', 0.6) + bf(-31, 2.3, 6) + mv(ring(true), 'rock', 0, -30, 6) + tw(-30, -48, 4.4, 0) + tw(30, -14, 3.6, 1.1), 'bloop', 0, -30, 40, OCC);
+    },
+  };
+  PET['moon-buddy'] = {
+    box: [-26, -62, 28, 3],
+    d: () => {
+      const c = '#ffe9a8';
+      return shadow(16) + mv(ball(0, -26, 18, 18, c, { shc: '#f0cf72' }) + EF(-9, -16, 3.4, 2.4, '#f0cf72') + EF(9, -34, 2.6, 2, '#f0cf72') + EF(11, -16, 2, 1.6, '#f0cf72') +
+        L('M-9 -28Q-6 -25.6 -3 -28M3 -28Q6 -25.6 9 -28', INK, 1.8) + cheeks(-11, -23, 11, -23, 2.6) + L('M-2.4 -21.6Q0 -19.6 2.4 -21.6', INK, 1.5) +
+        S('M-14 -38Q-4 -56 16 -50Q10 -45 8 -40Q-4 -44 -14 -38Z', '#3d5ab8', 'M8 -40Q10 -45 16 -50Q14 -44 12 -40Z') + ball(17, -50, 3.6, 3.6, '#ffffff', { hl: false }) + tw(-22, -44, 4, 0.4), 'bloop', 0, -28, 34, OCC) +
+        mv(L('M14 -60L19 -60L14 -54L19 -54', INK, 1.4), 'yawn', 16, -57, 5, HID + OCC);
+    },
+  };
+  PET['rocket-pal'] = {
+    box: [-26, -84, 26, 6],
+    d: () =>
+      EF(0, 0, 16, 3.4, INK, 0.14) + '<g class="pr-mv-lift" data-o="1"><g class="pr-bob"><g class="pr-flame">' + F('M-8 -18Q0 8 8 -18Z', '#ffb347') + F('M-4 -18Q0 -4 4 -18Z', '#fff3b0') + '</g>' +
+      S('M-13 -40L-22 -22L-12 -24Z', '#ef4b4b') + S('M13 -40L22 -22L12 -24Z', '#ef4b4b') +
+      S('M0 -80Q17 -64 17 -38Q17 -18 0 -18Q-17 -18 -17 -38Q-17 -64 0 -80Z', '#ffffff', 'M8 -72Q17 -60 17 -38Q17 -20 4 -18Q12 -40 8 -72Z') + S('M0 -80Q9 -73 12 -64Q0 -68 -12 -64Q-9 -73 0 -80Z', '#ef4b4b') +
+      S(rr(-15, -30, 30, 5, 2), '#3d7be0') + bf(-45, 2.6, 6.4) + C(0, -60, 4.4, '#7fd6ff', sw(1.8)) + CF(-1.4, -61.4, 1.4, '#fff', 0.8) + '</g></g>',
+  };
+  PET['tower-crane'] = {
+    box: [-40, -92, 42, 2],
+    d: () => {
+      const y = '#ffc23d';
+      return shadow(20) + S(rr(-14, -7, 28, 7, 2), '#5c6680') + S(rr(-4.6, -82, 9.2, 76, 1.6), y) + L('M-4.6 -74L4.6 -66L-4.6 -58L4.6 -50L-4.6 -42L4.6 -34L-4.6 -26L4.6 -18L-4.6 -10', dk(y, 0.35), 1.4) +
+        S(rr(-36, -88, 76, 6, 1.4), y) + L('M-30 -88L-26 -82L-22 -88L-18 -82L-14 -88M14 -88L18 -82L22 -88L26 -82L30 -88L34 -82', dk(y, 0.35), 1.2) + S(rr(-38, -84, 12, 11, 2), '#8d97b0') +
+        mv(L('M32 -82L32 -54', '#3a2f45', 1.6) + P('M29 -54Q29 -47 32 -47Q36 -47 36 -51', 'none', sw(2.4)) + S(rr(27, -47, 10, 7, 2), '#3fae6a'), 'hook', 32, -82, 34) +
+        S(rr(-11, -80, 22, 17, 5), y, rr(4, -80, 7, 17, 3)) + F(rr(-8, -77, 16, 10, 3), '#bfe8ff') + cuteEyes(-3.6, -72.6, 3.6, -72.6, 1.8, true) + shut([[-3.6, -72.6], [3.6, -72.6]], 1.8) + flash(0, -92, '#ff9f1c', 1.6);
+    },
+  };
+  PET['bike-buddy'] = {
+    box: [-36, -56, 38, 3],
+    d: () => {
+      const f = '#ef4b4b',
+        wheel = (x) => C(x, -12, 11, 'none', sw(4.4)) + C(x, -12, 11, 'none', ' stroke="#3a3f52" stroke-width="2.2"') + mv(L('M' + (x - 7.6) + ' -12L' + (x + 7.6) + ' -12M' + x + ' -19.6L' + x + ' -4.4', '#cfd2dc', 1.2) + CF(x, -12, 2, '#3a3f52'), 'wheel', x, -12, 9);
+      return shadow(30) + wheel(-20) + wheel(20) + DL('M-20 -12L-4 -13L8 -30L-12 -30L-20 -12M-4 -13L-12 -30M8 -30L20 -12', f, 3.4) + DL('M-12 -30L-14 -36M8 -30L10 -40L16 -42', f, 3) +
+        S('M-22 -39Q-14 -42 -6 -39L-8 -36Q-14 -37 -20 -36Z', '#3a2f45') + L('M13 -43L20 -44', '#3a2f45', 3.4) + CF(-4, -13, 2.6, GOLD) +
+        S('M14 -40L34 -40L32 -24L16 -24Z', '#c98d4e') + cuteEyes(19.6, -33.6, 28.4, -33.6, 2, true) + L('M21.6 -29Q24 -27 26.4 -29', INK, 1.4) + EF(17.6, -29, 2, 1.2, '#ff8fa3', 0.6) + EF(30.4, -29, 2, 1.2, '#ff8fa3', 0.6) +
+        mv(P(star4(12, -50, 5.4), '#ffffff', ' stroke="#f2b12a" stroke-width="1.2"'), 'ding', 12, -50, 6, HID + OCC);
+    },
+  };
+  PET['blob-buddy'] = {
+    box: [-28, -48, 28, 3],
+    d: () => {
+      const c = '#7ad36a';
+      return shadow(22) + mv(S('M-22 -2Q-26 -20 -15 -33Q-4 -46 9 -40Q24 -33 23 -15Q24 -3 15 -1Q12 3 8 -1L-6 -1Q-10 3 -13 -1Q-20 1 -22 -2Z', c, 'M9 -40Q24 -33 23 -15Q24 -3 15 -1Q12 3 9 0Q18 -18 9 -40Z', 'M-15 -28Q-12 -36 -4 -38Q-10 -32 -12 -24Z') +
+        cuteEyes(-7, -22, 7, -22, 3.4, true) + shut([[-7, -22], [7, -22]], 3.4) + S('M-5 -13Q0 -7 5 -13Z', '#3a2f45') + CF(-16, -16, 1.6, lt(c, 0.5)) + CF(17, -10, 1.2, lt(c, 0.5)), 'wob', 0, 0, 2);
+    },
+  };
+  PET['cloud-buddy'] = {
+    box: [-32, -62, 32, 3],
+    d: () => {
+      const drops = [-10, 0, 10].map((x, j) => '<g class="pr-mv-rain" data-o="1" style="animation-delay:' + j * 0.35 + 's">' + P('M' + x + ' -16Q' + (x - 3) + ' -11 ' + x + ' -9Q' + (x + 3) + ' -11 ' + x + ' -16Z', '#7fc8ff', sw(1.2)) + '</g>').join('');
+      return shadow(18) + drops + mv(S(cloudD(0, -26, 52, 26, 5), '#ffffff', null, null) + F('M-26 -26Q0 -18 26 -26L26 -22Q0 -14 -26 -22Z', '#e2e9f5') + bf(-36, 2.4, 7), 'bloop', 0, -36, 30, OCC);
+    },
+  };
+  PET['jelly-buddy'] = {
+    box: [-24, -40, 24, 3],
+    d: () => {
+      const c = '#ff8fc8';
+      return shadow(20) + S(rr(-21, -5, 42, 5, 2.4), '#ffffff') + mv(S('M-17 -2Q-19 -26 -14 -30Q0 -34 14 -30Q19 -26 17 -2Z', c, 'M8 -32Q14 -30 16 -26Q19 -16 17 -2L10 -2Q14 -18 8 -32Z', 'M-12 -24Q-11 -28 -6 -29Q-10 -24 -10 -16Z') +
+        F('M-14 -30Q0 -26 14 -30Q0 -34 -14 -30Z', lt(c, 0.35)) + bf(-15, 2.4, 6), 'wob', 0, 0, 2);
+    },
+  };
+  // (v2.17.17) from the family's own toys: a watermelon slice (big shiny eyes, seeds), a blanket bear (a little bear's
+  // head and arms on a soft blanket), a sleepy cat cushion (round, eyes shut, whiskers), a sunflower in a pot
+  PET['melon-buddy'] = {
+    box: [-30, -60, 30, 3],
+    d: () => {
+      const seed = (x, y, r) => P('M' + x + ' ' + (y - 3.4) + 'Q' + (x + 2.6) + ' ' + (y + 0.6) + ' ' + x + ' ' + (y + 2.4) + 'Q' + (x - 2.6) + ' ' + (y + 0.6) + ' ' + x + ' ' + (y - 3.4) + 'Z', '#2b2340', sw(0.8)).replace('<path', '<path transform="rotate(' + (r || 0) + ' ' + x + ' ' + y + ')"');
+      return shadow(24) + mv(S('M-26 -8Q-28 -4 -24 -3L24 -3Q28 -4 26 -8Z', '#7ccf5a', 'M10 -8L26 -8Q28 -4 24 -3L10 -3Z') + S('M0 -56Q4 -56 6 -52L26 -11Q27 -7 23 -7L-23 -7Q-27 -7 -26 -11L-6 -52Q-4 -56 0 -56Z', '#ff7d8f', 'M6 -52L26 -11Q27 -7 23 -7L14 -7Q22 -10 6 -52Z', 'M-4 -50Q-8 -40 -12 -30Q-10 -42 -6 -50Z') +
+        seed(-4, -44, -20) + seed(6, -46, 15) + seed(-14, -18, -10) + seed(-4, -14, 0) + seed(8, -16, 10) + seed(16, -22, 20) + seed(-10, -28, 0) + seed(14, -32, 0) +
+        C(-6.6, -29, 4.6, '#ffffff', sw(1.4)) + C(6.6, -30, 5, '#ffffff', sw(1.4)) + G(CF(-6.6, -29, 3.4, '#2b2340') + CF(6.6, -30, 3.8, '#2b2340') + CF(-5.4, -30.4, 1.3, '#ffffff') + CF(8, -31.6, 1.5, '#ffffff'), cls('lhq-blink')) + shut([[-6.6, -29], [6.6, -30]], 4) + L('M-2.6 -23Q0 -20.6 2.6 -23', INK, 1.6), 'bhop', 0, -30, 40, OCC);
+    },
+  };
+  PET['blanket-bear'] = {
+    box: [-34, -64, 34, 3],
+    d: () => {
+      const w = '#fbf7ee',
+        b = '#cfe0ee';
+      return shadow(26) + mv(S('M-20 -36Q-30 -20 -28 -4Q-24 0 -18 -3Q-12 1 -6 -3Q0 1 6 -3Q12 1 18 -3Q24 0 28 -4Q30 -20 20 -36Q0 -30 -20 -36Z', b, 'M14 -34Q22 -26 26 -6Q22 -2 18 -3Q20 -20 14 -34Z') + L('M-12 -28Q-16 -16 -14 -6M4 -26Q6 -14 2 -4M16 -26Q18 -16 14 -8', dk(b, 0.12), 1.6), 'rock', 0, -36, 6) +
+        S(limb(-12, -38, -26, -30, 5, 5), w, null, null) + S(limb(12, -38, 26, -30, 5, 5), w, null, null) +
+        ball(-11, -58, 5.4, 5.4, w, { hl: false }) + ball(11, -58, 5.4, 5.4, w, { hl: false }) + EF(-11, -58, 3, 3, b) + EF(11, -58, 3, 3, b) + ball(0, -46, 14, 13, w, { shc: '#ece4d4' }) +
+        G(CF(-5.6, -48, 1.8, '#5c6680') + CF(5.6, -48, 1.8, '#5c6680'), cls('lhq-blink')) + shut([[-5.6, -48], [5.6, -48]], 1.8, '#5c6680') + EF(0, -40.6, 2.6, 2, '#5c6680') + L('M0 -38.6L0 -37', '#5c6680', 1.2);
+    },
+  };
+  PET['cat-cushion'] = {
+    box: [-30, -60, 30, 3],
+    d: () => {
+      const c = '#e6dccb',
+        e = '#3a3f58';
+      return shadow(24) + mv(S('M-22 -38L-25 -56L-10 -48Z', e) + S('M22 -38L25 -56L10 -48Z', e) + ball(0, -26, 25, 24, c, { shc: '#d4c8b2', hl: false }) + E(0, -26, 22.6, 21.6, 'none', ' stroke="#d4c8b2" stroke-width="1.6"') +
+        L('M-14 -30Q-10 -32.4 -5 -30.6M14 -30Q10 -32.4 5 -30.6', e, 2.6) + S('M-3.4 -22.6L3.4 -22.6L0 -18.6Z', e) + L('M0 -18.6L0 -15.6', e, 1.6) +
+        L('M-20 -21L-10 -20.4M-20 -17L-9 -17.4M-18 -13.4L-10 -14.4M20 -21L10 -20.4M20 -17L9 -17.4M18 -13.4L10 -14.4', e, 1.6), 'wob', 0, 0, 2);
+    },
+  };
+  PET['bread-buddy'] = {
+    box: [-30, -56, 30, 3],
+    d: () => {
+      const crust = '#d99a4e',
+        soft = '#fbe7bd',
+        d = (k) => 'M' + -18 * k + ' ' + -2 * k + 'L' + -18 * k + ' ' + -30 * k + 'Q' + -26 * k + ' ' + -34 * k + ' ' + -24 * k + ' ' + -42 * k + 'Q' + -20 * k + ' ' + -54 * k + ' 0 ' + -54 * k + 'Q' + 20 * k + ' ' + -54 * k + ' ' + 24 * k + ' ' + -42 * k + 'Q' + 26 * k + ' ' + -34 * k + ' ' + 18 * k + ' ' + -30 * k + 'L' + 18 * k + ' ' + -2 * k + 'Z';
+      return shadow(22) + mv(S(limb(-18, -20, -25, -13, 2.6, 2.6), crust) + ball(-25.6, -12.4, 3, 3, soft, { hl: false }) + S(limb(18, -20, 25, -13, 2.6, 2.6), crust) + ball(25.6, -12.4, 3, 3, soft, { hl: false }) +
+        S(d(1), crust, null, null) + G(F(d(0.82), soft), ' transform="translate(0 -2.4)"') + CF(-9, -38, 0.9, '#e0b878') + CF(8, -14, 0.9, '#e0b878') + CF(11, -40, 0.9, '#e0b878') + CF(-11, -12, 0.9, '#e0b878') +
+        bf(-26, 2.6, 6.6), 'bhop', 0, -28, 40, OCC);
+    },
+  };
+  PET['sunflower-buddy'] = {
+    box: [-30, -76, 30, 3],
+    d: () => {
+      // (bright: plump petals with a thin line, a warm golden-brown middle)
+      const petals = [...Array(11).keys()].map((k) => G(P('M0 -7Q-6.4 -15 0 -23Q6.4 -15 0 -7Z', '#ffd23f', ' stroke-width="1.1"'), ' transform="translate(0 -52) rotate(' + n(k * (360 / 11)) + ')"')).join('') +
+        [...Array(11).keys()].map((k) => G(F('M0 -8Q-3 -13 0 -18Q3 -13 0 -8Z', '#ffe98a'), ' transform="translate(0 -52) rotate(' + n(k * (360 / 11)) + ')"')).join('');
+      return shadow(16) + S('M-12 -14L12 -14L9 0L-9 0Z', '#e07a4a', 'M4 -14L12 -14L9 0L5 0Z') + S(rr(-14, -18, 28, 6, 2), '#c8603a') +
+        mv(L('M0 -18L0 -40', '#5fae4a', 3.4) + S('M0 -26Q-12 -34 -16 -26Q-8 -22 0 -26Z', '#6cc45a') + S('M0 -32Q12 -40 16 -32Q8 -28 0 -32Z', '#6cc45a') + petals + ball(0, -52, 9.4, 9.4, '#c07a32', { hl: false, shc: '#a8662c' }) +
+          [[-4, -57], [4, -57], [-6, -50], [6, -50], [0, -46.6]].map(([x, y]) => CF(x, y, 0.9, '#ffd23f', 0.9)).join('') + cuteEyes(-3.6, -53.6, 3.6, -53.6, 1.8, true) + shut([[-3.6, -53.6], [3.6, -53.6]], 1.8) + L('M-2 -49.6Q0 -48 2 -49.6', '#2b2340', 1.3), 'rock', 0, -18, 4);
+    },
+  };
   Object.keys(PET).forEach((id) => (ART[id] = { pet: PET[id], box: PET[id].box, aura: PET[id].aura }));
 
   /* ---------- tier effects on the explorer ---------- */
@@ -4677,6 +4835,101 @@
     return '<svg class="lhq-art campfire" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + OUT(g, 2.2) + '</svg>';
   }
 
+  /* (v2.17.18) the world map on the study's wall (viewBox 0 0 360 240, in a wooden frame), drawn like an old adventure
+     map: a paper-toned sea (waves, a compass, a little ship) and every world a land of its own, shaped like what's in
+     it (a flower meadow, a pine-tree forest, a curved dune, a split mesa, a crescent moon with star islets, the clouds,
+     a mountain range, the Hidden Garden's heart island): an inked coast, the shallows round it, its own things drawn on
+     it; the Sky Kingdom floats over the sea, its shadow below. No trail: each world stands alone. done: [world]
+     finished (a green tick, else its number); pins: [world] its sūrahs memorized (a red pin each). */
+  function sBlob(cx, cy, rx, ry, seed, cnt, jit) {
+    let sd = seed;
+    const r = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280),
+      pts = [...Array(cnt).keys()].map((k) => {
+        const a = (k / cnt) * Math.PI * 2,
+          f = 1 + (r() - 0.5) * 2 * jit;
+        return [cx + Math.cos(a) * rx * f, cy + Math.sin(a) * ry * f];
+      }),
+      mid = (p, q) => n((p[0] + q[0]) / 2) + ' ' + n((p[1] + q[1]) / 2);
+    return 'M' + mid(pts[cnt - 1], pts[0]) + pts.map((p, k) => 'Q' + n(p[0]) + ' ' + n(p[1]) + ' ' + mid(p, pts[(k + 1) % cnt])).join('') + 'Z';
+  }
+  const MAPI = {
+    pine: (x, y, c) => S('M' + x + ' ' + (y - 12) + 'L' + (x + 5.6) + ' ' + y + 'L' + (x - 5.6) + ' ' + y + 'Z', c || '#2f7a3e') + L('M' + x + ' ' + y + 'V' + (y + 3), '#6a4a2a', 1.4),
+    tree: (x, y, c) => L('M' + x + ' ' + y + 'V' + (y + 4), '#6a4a2a', 1.6) + S(ellD(x, y - 4, 5.4, 5.4), c || '#5fae56'),
+    flower: (x, y, c) => [0, 72, 144, 216, 288].map((a) => CF(n(x + 2.2 * Math.cos((a * Math.PI) / 180)), n(y + 2.2 * Math.sin((a * Math.PI) / 180)), 1.6, c)).join('') + CF(x, y, 1.2, '#ffd23f'),
+    tuft: (x, y) => L('M' + (x - 3) + ' ' + y + 'L' + (x - 1) + ' ' + (y - 4) + 'M' + x + ' ' + y + 'L' + x + ' ' + (y - 5) + 'M' + (x + 3) + ' ' + y + 'L' + (x + 1) + ' ' + (y - 4), '#4f8a3a', 1.2),
+    dune: (x, y, w) => L('M' + (x - w) + ' ' + y + 'Q' + x + ' ' + (y - w * 0.6) + ' ' + (x + w) + ' ' + y, '#c08a34', 1.6),
+    palm: (x, y) => L('M' + x + ' ' + y + 'Q' + (x + 1) + ' ' + (y - 8) + ' ' + (x - 1) + ' ' + (y - 13), '#8a5a35', 1.8) + S('M' + (x - 1) + ' ' + (y - 13) + 'Q' + (x - 8) + ' ' + (y - 17) + ' ' + (x - 11) + ' ' + (y - 11) + 'Q' + (x - 6) + ' ' + (y - 14) + ' ' + (x - 1) + ' ' + (y - 12) + 'Q' + (x + 6) + ' ' + (y - 18) + ' ' + (x + 10) + ' ' + (y - 12) + 'Q' + (x + 5) + ' ' + (y - 14) + ' ' + (x - 1) + ' ' + (y - 13) + 'Z', '#3fae6a'),
+    mesa: (x, y, w, h) => S('M' + (x - w) + ' ' + y + 'L' + (x - w * 0.72) + ' ' + (y - h) + 'L' + (x + w * 0.72) + ' ' + (y - h) + 'L' + (x + w) + ' ' + y + 'Z', '#c4592c', 'M' + (x + w * 0.2) + ' ' + (y - h) + 'L' + (x + w * 0.72) + ' ' + (y - h) + 'L' + (x + w) + ' ' + y + 'L' + (x + w * 0.4) + ' ' + y + 'Z') + L('M' + (x - w * 0.8) + ' ' + (y - h * 0.4) + 'H' + (x + w * 0.85), '#9a4020', 1.2),
+    peak: (x, y, w, h) => S('M' + (x - w) + ' ' + y + 'L' + x + ' ' + (y - h) + 'L' + (x + w) + ' ' + y + 'Z', '#a8bcd8', 'M' + x + ' ' + (y - h) + 'L' + (x + w) + ' ' + y + 'L' + (x + w * 0.2) + ' ' + y + 'Z') + F('M' + (x - w * 0.34) + ' ' + (y - h * 0.66) + 'L' + x + ' ' + (y - h) + 'L' + (x + w * 0.34) + ' ' + (y - h * 0.66) + 'L' + (x + w * 0.1) + ' ' + (y - h * 0.58) + 'L' + (x - w * 0.12) + ' ' + (y - h * 0.68) + 'Z', '#ffffff'),
+    windmill: (x, y) => S('M' + (x - 3.6) + ' ' + y + 'L' + (x - 2.4) + ' ' + (y - 12) + 'L' + (x + 2.4) + ' ' + (y - 12) + 'L' + (x + 3.6) + ' ' + y + 'Z', '#f4ecdc') + L('M' + (x - 7) + ' ' + (y - 19) + 'L' + (x + 7) + ' ' + (y - 5) + 'M' + (x + 7) + ' ' + (y - 19) + 'L' + (x - 7) + ' ' + (y - 5), '#8a5a35', 1.8) + CF(x, y - 12, 1.4, '#8a5a35'),
+    castle: (x, y) => S('M' + (x - 9) + ' ' + y + 'V' + (y - 10) + 'H' + (x - 6) + 'V' + (y - 8) + 'H' + (x - 3) + 'V' + (y - 16) + 'L' + x + ' ' + (y - 21) + 'L' + (x + 3) + ' ' + (y - 16) + 'V' + (y - 8) + 'H' + (x + 6) + 'V' + (y - 10) + 'H' + (x + 9) + 'V' + y + 'Z', '#ffeaf6') + F(rr(x - 1.4, y - 6, 2.8, 6, 1.2), '#c98dbd'),
+    gate: (x, y) => S('M' + (x - 5) + ' ' + y + 'V' + (y - 7) + 'Q' + x + ' ' + (y - 13) + ' ' + (x + 5) + ' ' + (y - 7) + 'V' + y + 'H' + (x + 2.6) + 'V' + (y - 6) + 'Q' + x + ' ' + (y - 9) + ' ' + (x - 2.6) + ' ' + (y - 6) + 'V' + y + 'Z', '#e8d5b0'),
+  };
+  // the lands: [shape, colour, where its mark goes]
+  const WLANDS = [
+    [bumps(ellPts(74, 176, 34, 27, -90, 270, 6).slice(0, 6), true, 0.54), '#a6d97a', [74, 176]],
+    ['M92 46L116 78L106 78L128 106L117 106L138 138L46 138L67 106L56 106L78 78L68 78Z', '#6cb85e', [92, 112]],
+    ['M122 214Q152 164 204 172Q232 178 240 204Q208 188 180 194Q150 200 122 214Z', '#f2d27a', [180, 190]],
+    ['M180 100L196 96L198 86L216 86L220 96L240 100L244 118L234 120L238 142L218 144L214 132L204 132L200 148L184 146L186 128L178 124Z', '#ef9a5a', [210, 118]],
+    ['M174 24A34 34 0 1 0 174 92A58 58 0 0 1 174 24Z', '#b0a0e8', [154, 58]],
+    [cloudD(278, 54, 82, 34, 5), '#f4f8ff', [278, 42]],
+    ['M264 210L268 182L280 162L289 173L299 132L312 158L321 147L334 180L340 210Q302 220 264 210Z', '#e4eefb', [302, 190]],
+    ['M330 124C312 112 315 94 330 103C345 94 348 112 330 124Z', '#8fdc9a', [330, 109]],
+  ];
+  function mapMarks(at, done, pins) {
+    let g = '';
+    at.forEach(([cx, cy], w) => {
+      const k = Math.min(pins[w] || 0, 8);
+      for (let j = 0; j < k; j++) {
+        const a = (j / Math.max(k, 5)) * Math.PI * 2 - 1.3,
+          x = n(cx + Math.cos(a) * (w === 7 ? 11 : 18)), // (the Garden's island is small: its pins close round its middle)
+          y = n(cy + Math.sin(a) * (w === 7 ? 9 : 13));
+        g += S('M' + x + ' ' + y + 'L' + n(x - 3) + ' ' + n(y - 5.4) + 'A3.6 3.6 0 1 1 ' + n(x + 3) + ' ' + n(y - 5.4) + 'Z', '#ef4b4b') + CF(x, n(y - 7.6), 1.2, '#ffffff');
+      }
+      g += w === 7 ? G(C(0, 0, 7, '#2fb89a', sw(1.8)) + MAPI.flower(0, 0, '#ffffff'), ' transform="translate(' + cx + ' ' + cy + ')"') :
+        G(C(0, 0, 7, done[w] ? '#3fae6a' : '#fff6dc', sw(1.8)) + (done[w] ? L('M-3.4 0.4L-1 2.8L3.8 -2.4', '#ffffff', 2.2) : '<text y="3.6" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="10" fill="#6b4a2a" stroke="none">' + (w + 1) + '</text>'), ' transform="translate(' + cx + ' ' + cy + ')"');
+    });
+    return g;
+  }
+  function worldMap(done, pins) {
+    done = done || [];
+    pins = pins || [];
+    const I = MAPI,
+      vg = uid('wmv');
+    let g = '<defs><radialGradient id="' + vg + '"><stop offset=".6" stop-color="#c9a46a" stop-opacity="0"/><stop offset="1" stop-color="#a87a3a" stop-opacity=".45"/></radialGradient></defs>' +
+      '<rect x="0" y="0" width="360" height="240" fill="#e9d6a8"/><rect x="0" y="0" width="360" height="240" fill="#a9d6cc" opacity=".6"/>' +
+      L([[40, 28], [124, 22], [240, 96], [26, 104], [268, 226], [100, 226], [344, 100], [214, 30], [52, 64], [304, 120], [150, 150]].map(([x, y]) => 'M' + x + ' ' + y + 'q4 -4 8 0q4 4 8 0').join(''), '#5f9a94', 1.2, ' opacity=".85"');
+    // star islets by the moon, rocks off the coasts
+    g += [[200, 40, 5], [200, 66, 3.6], [116, 38, 3.2]].map(([x, y, r]) => P(star4(x, y, r), '#cdbff6', sw(1.2))).join('') + [[40, 150], [110, 222], [252, 84], [252, 168]].map(([x, y]) => P(sBlob(x, y, 4, 3, x + y, 6, 0.3), '#c9b896', sw(1.1))).join('');
+    // the Sky Kingdom's shadow on the sea, under it
+    g += EF(278, 92, 40, 6, '#3a5a5a', 0.16);
+    WLANDS.forEach(([d, c], w) => {
+      g += '<path d="' + d + '" fill="none" stroke="#d8efe9" stroke-width="10" stroke-linejoin="round"' + (w === 5 ? ' opacity="0"' : '') + '/>' + S(d, c, null, null);
+    });
+    // what's on each land
+    g += I.windmill(62, 172) + I.flower(84, 168, '#ff7aa8') + I.flower(90, 186, '#ffffff') + I.flower(68, 192, '#ffd23f') + I.tuft(54, 186) + I.tuft(96, 176);
+    g += I.pine(92, 72, '#2f7a3e') + I.pine(80, 96) + I.pine(104, 96) + I.tree(70, 124, '#4f9a52') + I.pine(92, 126) + I.tree(114, 124, '#4f9a52');
+    g += I.dune(146, 200, 9) + I.dune(204, 186, 10) + I.palm(222, 192) + F(ellD(232, 196, 4.4, 2), '#5fc0e0');
+    g += I.mesa(196, 108, 9, 10) + I.mesa(226, 134, 8, 11) + L('M204 126L208 140', '#9a4020', 1.8);
+    g += [[150, 44], [162, 78], [146, 64]].map(([x, y], k) => F(star4(x, y, k ? 2.2 : 3), '#fff6c8')).join('');
+    g += I.castle(278, 50) + CF(300, 44, 2.4, '#ffd23f');
+    g += I.peak(280, 200, 10, 16) + I.peak(320, 202, 10, 14) + L('M299 132V124', '#5c6680', 1.4) + F('M299 124L306 127L299 130Z', '#ef4b4b');
+    g += I.gate(330, 118);
+    // a compass, a little ship
+    g += G(C(0, 0, 13, '#f6e8c6', sw(1.6)) + F('M0 -16L3 0L0 16L-3 0Z', '#6b4a2a') + F('M-16 0L0 3L16 0L0 -3Z', '#a87a3a') + F('M0 -16L3 0L-3 0Z', '#ef4b4b') + '<text y="-18" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="8" fill="#6b4a2a" stroke="none">N</text>', ' transform="translate(34 210)"') +
+      S('M24 46L42 46L38 52L28 52Z', '#a87a3a') + L('M33 46V32', '#6b4a2a', 1.2) + F('M33 33L42 42L33 42Z', '#fff6dc');
+    g += mapMarks(WLANDS.map((l) => l[2]), done, pins) + '<rect x="0" y="0" width="360" height="240" fill="url(#' + vg + ')"/>' +
+      P(rr(3, 3, 354, 234, 10), 'none', ' stroke="#8a5a35" stroke-width="8"') + P(rr(3, 3, 354, 234, 10), 'none', ' stroke="#c98d4e" stroke-width="4"');
+    return '<svg class="lhq-art worldmap" viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + OUT(g, 1.6) + '</svg>';
+  }
+  // the folded map the explorer holds open in both hands (drawn over the body, the hands over its edges)
+  function mapSheet() {
+    const panel = (x0, x1, c) => S('M' + x0 + ' 184L' + x1 + ' 184L' + (x1 + (x1 > 92 ? 3 : -3) * 0) + ' 226L' + x0 + ' 226Z', c, null, null);
+    return panel(40, 75, '#f6e8c6') + panel(75, 109, '#efdcb2') + panel(109, 144, '#f6e8c6') +
+      F('M46 214Q56 200 68 208Q78 196 88 206L86 220L48 220Z', '#a6e07a') + F('M94 190Q106 188 112 196Q104 206 96 202Z', '#3f9a52') + F('M114 206Q126 198 138 206L138 220L114 220Z', '#f2d27a') + F('M118 188Q130 186 136 192Q128 198 120 196Z', '#cfe8ff') +
+      P('M50 212Q70 196 92 204T132 196', 'none', ' stroke="#8a5a35" stroke-width="1.8" stroke-dasharray="1 4" stroke-linecap="round"') + L('M128 192L134 198M134 192L128 198', '#ef4b4b', 2.2) +
+      L('M75 184L75 226M109 184L109 226', dk('#efdcb2', 0.2), 1.6) + P('M40 184L144 184L144 226L40 226Z', 'none');
+  }
   /* (v2.13.0) Bedtime by the campfire, in the Hidden Garden after sunset: a night sky (moon, stars, slow clouds, now
      and then birds flying home), trees and bushes in the firelight, soft grass; the explorer sitting on a mat on one
      side, the Teacher on his rug on the other, a gentle campfire between them, fireflies. viewBox 0 0 400 440.
@@ -6147,7 +6400,7 @@
       ${pendant(MM, 230)}`;
     sec(2);
     // 2 · the study: the desk under the window (drawers, books, the journal, pencils, a reading lamp), its chair; a
-    // majlis with the muṣḥaf open on its rehal; the "Iqraʾ" frame
+    // majlis with the muṣḥaf open on its rehal; (v2.17.18) the world map where the "Iqraʾ" frame was
     const X2 = ZW * 2,
       DK = FB - 172;
     const cushion = (x, y, wd, ht, c) => `${Pa(`M${x + 12} ${y} H${x + wd - 12} Q${x + wd} ${y} ${x + wd} ${y + 12} V${y + ht - 10} Q${x + wd} ${y + ht} ${x + wd - 12} ${y + ht} H${x + 12} Q${x} ${y + ht} ${x} ${y + ht - 10} V${y + 12} Q${x} ${y} ${x + 12} ${y}Z`, c)}<path d="M${x + 12} ${y} H${x + wd - 12} Q${x + wd} ${y} ${x + wd} ${y + 12} V${y + ht - 10} Q${x + wd} ${y + ht} ${x + wd - 12} ${y + ht} H${x + 12} Q${x} ${y + ht} ${x} ${y + ht - 10} V${y + 12} Q${x} ${y} ${x + 12} ${y}Z" fill="url(#hsheen)"/>${Ln(`M${x + 8} ${y + 7} H${x + wd - 8}`, '#e0b84a', 2.4)}${Ln(`M${x + 8} ${y + ht - 7} H${x + wd - 8}`, '#e0b84a', 2.4)}${[0.2, 0.4, 0.6, 0.8].map((f) => `<circle cx="${n(x + wd * f)}" cy="${y + ht / 2}" r="3.6" fill="#e0b84a" stroke="${dk(c, 0.3)}" stroke-width="1"/>${Ln(`M${n(x + wd * f - 10)} ${y + ht / 2 - 8} L${n(x + wd * f)} ${y + ht / 2} L${n(x + wd * f + 10)} ${y + ht / 2 - 8}`, dk(c, 0.18), 1.4)}`).join('')}`;
@@ -6179,7 +6432,7 @@
       const id = 'hdc' + drawerN++;
       return hx('drawer', `<g class="hdin"><clipPath id="${id}"><rect x="${x}" y="${y}" width="${wd}" height="${ht}" rx="3"/></clipPath><g clip-path="url(#${id})"><rect x="${x}" y="${y}" width="${wd}" height="${ht}" fill="#3a2418"/><rect x="${x}" y="${y}" width="${wd}" height="5" fill="#2a180f"/><g transform="translate(0 18)">${inside || ''}</g></g><rect x="${x}" y="${y}" width="${wd}" height="${ht}" rx="3" fill="none" stroke="${INK}" stroke-width="2.6"/></g><g class="hdfr">${R(x, y, wd, ht, c, 3, ' stroke-width="2.6"')}${inset(x + 7, y + 6, wd - 14, ht - 12, c)}${pull(x + wd / 2, y + ht / 2, Math.min(36, wd * 0.36))}${sheen(x, y, wd, ht, 3)}</g>`, 'slide');
     };
-    g += `${lswitch(X2 + 40, FB - 250)}${windowC(X2 + 112, 290, 200, 200, '#7fc8a0')}${frame('frame', X2 + 486, 300, 240, 130, Tx(X2 + 606, 382, '﴿ ٱقۡرَأۡ ﴾', 34, ' font-family="Amiri Quran, serif" fill="#2a7a4e"'))}
+    g += `${lswitch(X2 + 40, FB - 250)}${windowC(X2 + 112, 290, 200, 200, '#7fc8a0')}${o.wmap ? hx('worldmap', `${RF(X2 + 450, 290, 330, 222, '#3a2463', 0.12)}${Ln(`M${X2 + 520} 288 L${X2 + 608} 252 L${X2 + 696} 288`, '#8a7a5a', 1.6)}<circle cx="${X2 + 608}" cy="252" r="4" fill="#c9a24a" stroke="${INK}" stroke-width="1.6"/>${o.wmap.replace('<svg ', `<svg x="${X2 + 442}" y="282" width="330" height="220" `)}`, 'glow') : ''}
       ${shadow(X2 + 226, FB + 2, 180)}${RF(X2 + 180, DK + 22, 190, 70, '#a8703f')}${Ln(`M${X2 + 180} ${DK + 92} H${X2 + 370}`, INK, 2.4)}${R(X2 + 372, DK + 22, 20, FB - DK - 22, '#c98d4e', 3)}${RF(X2 + 386, DK + 26, 4, FB - DK - 30, dk('#c98d4e', 0.2))}
       ${R(X2 + 64, DK + 22, 116, FB - DK - 22, '#c98d4e', 3)}${[0, 1, 2].map((k) => drawer(X2 + 70, DK + 28 + k * 46, 104, 42, '#e0a96a', Tx(X2 + 100 + k * 20, DK + 22 + k * 46, ['✏️', '📏', '🖍️'][k], 18))).join('')}${R(X2 + 64, FB - 12, 116, 12, '#a8703f', 2, ' stroke-width="2"')}
       ${hx('desk', `${wood(X2 + 56, DK, 340, 22, '#c98d4e', 5)}${Ln(`M${X2 + 60} ${DK + 15} H${X2 + 392}`, dk('#c98d4e', 0.15), 2)}`, 'nudge')}
@@ -6224,6 +6477,17 @@
     const BX = X3 + 196,
       BL = 470,
       BT = FB - 128;
+    // (v2.17.18) a tower fan: a tall white column on a round base, a dark front (the fan's slats, the heater's mesh), a
+    // little display at the top; tapped (or its remote on the bedside table) it blows (breezes drifting out) and turns
+    // slowly side to side, the display lit; tapped again it stops
+    const FN = X3 + 750, // (by the bed's foot, the plant in front of it)
+      fan = hx('fan', `${shadow(FN, FB + 2, 42, 6)}${El(FN, FB - 6, 36, 10, '#eef1f5')}${RF(FN - 34, FB - 8, 68, 4, '#ffffff', 2, 0.7)}
+        <g class="hfan-air">${[FB - 270, FB - 236, FB - 202, FB - 168, FB - 134].map((y, k) => Ln(`M${FN - 16} ${y} q-36 -10 -72 0 t-72 0`, '#9fd8ff', 4.4, ` style="animation-delay:${k * 0.22}s"`)).join('')}</g>
+        ${R(FN - 22, FB - 314, 44, 300, '#f4f6f9', 20)}${RF(FN + 8, FB - 300, 10, 272, '#dfe3ea', 4)}${RF(FN - 18, FB - 300, 5, 272, '#ffffff', 2, 0.9)}
+        <g class="hfan-osc">${R(FN - 11, FB - 294, 22, 188, '#2b2b35', 6, ' stroke-width="2"')}${Ln([...Array(9).keys()].map((k) => `M${FN - 7} ${FB - 280 + k * 20} H${FN + 7}`).join(''), '#4a4a58', 2)}${RF(FN - 9, FB - 103, 18, 3, '#ef4b4b', 1.4)}
+          ${R(FN - 11, FB - 96, 22, 74, '#3a3a46', 5, ' stroke-width="2"')}${[...Array(24).keys()].map((k) => `<circle cx="${FN - 6 + (k % 4) * 4}" cy="${FB - 88 + Math.floor(k / 4) * 11}" r="1.2" fill="#5a5a6a"/>`).join('')}</g>
+        ${R(FN - 15, FB - 310, 30, 13, '#1f1f28', 4, ' stroke-width="2"')}<text class="hfan-num" x="${FN + 2}" y="${FB - 300}" font-size="10" font-weight="800" fill="#ff7a6a" text-anchor="middle">72</text><circle class="hfan-dot" cx="${FN - 9}" cy="${FB - 304}" r="1.6" fill="#3fd08a"/>`, 'fan'),
+      remote = hx('fanremote', `${RF(X3 + 92, FB - 134, 18, 3, '#3a2463', 0.15)}<g transform="rotate(-10 ${X3 + 100} ${FB - 134})">${R(X3 + 94, FB - 166, 13, 32, '#e6e9ee', 5, ' stroke-width="2"')}${RF(X3 + 96, FB - 162, 9, 12, '#2b2b35', 2)}${[0, 1, 2].map((k) => `<circle cx="${X3 + 98 + (k % 2) * 4}" cy="${FB - 158 + k * 3}" r="1" fill="${['#4a8cff', '#ef4b4b', '#3fd08a'][k]}"/>`).join('')}</g>`, 'fan');
     g += `${lclock(X3 + 132, 350, 62)}${lswitch(X3 + 60, FB - 300)}${windowC(X3 + 270, 290, 190, 180, '#b48cff')}${o.tree ? hx('tree', `${RF(X3 + 548, 470, 166, 8, '#3a2463', 0.1)}${R(X3 + 540, 290, 174, 174, '#c98d4e', 4)}${Ln(`M${X3 + 544} ${460} V${294} H${X3 + 710}`, '#ecc58e', 2.6)}${R(X3 + 550, 300, 154, 154, '#fffaf0', 2, ' stroke-width="2"')}<svg x="${X3 + 556}" y="306" width="142" height="142" viewBox="-40 -92 480 702" preserveAspectRatio="xMidYMax slice"><rect x="-40" y="-92" width="480" height="702" fill="${night ? '#33407a' : '#cfeaff'}"/><rect x="-40" y="520" width="480" height="100" fill="#7bcf6a"/>${o.tree.tree}${o.tree.front || ''}</svg>${Ln(`M${X3 + 609} 290 L${X3 + 627} 268 L${X3 + 645} 290`, '#6b6385', 1.8)}<circle cx="${X3 + 627}" cy="268" r="3.4" fill="#c9a24a" stroke="${INK}" stroke-width="1.6"/>`, 'swing') : ''}
       ${Ln(`M${X3 + 14} ${CE + 26} Q${X3 + ZW / 2} ${CE + 84} ${X3 + ZW - 14} ${CE + 26}`, '#8a7a5a', 1.6)}${bulbs.map(([x, y], k) => hx('bulb', `${R(x - 3, y - 10, 6, 6, '#c9bfa8', 1, ' stroke-width="1.2"')}<circle cx="${x}" cy="${y}" r="6.5" fill="${['#ffd23f', '#ff8fbf', '#7fd8ff'][k % 3]}" stroke="${INK}" stroke-width="1.6"/><circle cx="${x - 2}" cy="${y - 2}" r="2" fill="#fff" opacity=".7"/>`, 'glow')).join('')}
       ${rugR('rug', X3 + 230, FL + 16, 380, 34, '#ff8fbf', '#fff')}
@@ -6235,7 +6499,7 @@
       ${hx('bed', `${Pa(`M${BX + 146} ${BT - 12} Q${BX + 300} ${BT - 28} ${BX + BL - 14} ${BT - 10} V${BT + 74} Q${BX + 300} ${BT + 86} ${BX + 136} ${BT + 74}Z`, '#7c5cf0')}${[...Array(14).keys()].map((k) => RF(BX + 152 + (k % 7) * 44, BT - 4 + Math.floor(k / 7) * 38, 40, 34, ['#9b82ff', '#ff8fbf', '#ffd23f', '#7fd8ff', '#9b82ff'][(k + Math.floor(k / 7)) % 5], 4, 0.85)).join('')}${[...Array(14).keys()].map((k) => R(BX + 152 + (k % 7) * 44, BT - 4 + Math.floor(k / 7) * 38, 40, 34, 'none', 4, ' stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"')).join('')}<path d="M${BX + 146} ${BT - 12} Q${BX + 300} ${BT - 28} ${BX + BL - 14} ${BT - 10} V${BT + 74} Q${BX + 300} ${BT + 86} ${BX + 136} ${BT + 74}Z" fill="url(#hsheen)"/>${Pa(`M${BX + 136} ${BT - 12} H${BX + 176} V${BT + 74} H${BX + 136}Z`, '#fffaf0', ' stroke-width="2.4"')}${Ln(`M${BX + 146} ${BT - 4} V${BT + 66}`, '#e6dccb', 2)}`, 'glow')}
       ${emo('teddy', BX + 226, BT - 14, '🧸', 46, 'squish')}${duaMark('bed', BX + 74, BT - 178)}
       ${shadow(X3 + 88, FB + 2, 80, 7)}${wood(X3 + 10, FB - 132, 152, 114, '#c98d4e', 6)}${drawer(X3 + 18, FB - 124, 136, 46, '#c98d4e', Tx(X3 + 66, FB - 124, '📕', 18))}${drawer(X3 + 18, FB - 72, 136, 46, '#c98d4e', Tx(X3 + 100, FB - 72, '🔦', 18))}${tleg(X3 + 22, FB - 18, 18)}${tleg(X3 + 150, FB - 18, 18)}
-      ${astro(X3 + 132, FB - 132)}<g transform="translate(-50 0)">${hx('bedlamp', `${Pa(`M${X3 + 90} ${FB - 132} Q${X3 + 78} ${FB - 150} ${X3 + 92} ${FB - 168} H${X3 + 114} Q${X3 + 128} ${FB - 150} ${X3 + 116} ${FB - 132}Z`, '#7fc8ff', ' stroke-width="2.4"')}<path d="M${X3 + 90} ${FB - 132} Q${X3 + 78} ${FB - 150} ${X3 + 92} ${FB - 168} H${X3 + 114} Q${X3 + 128} ${FB - 150} ${X3 + 116} ${FB - 132}Z" fill="url(#hsheenx)"/>${Ln(`M${X3 + 103} ${FB - 168} V${FB - 180}`, INK, 3)}${Pa(`M${X3 + 72} ${FB - 178} L${X3 + 84} ${FB - 228} H${X3 + 122} L${X3 + 134} ${FB - 178}Z`, '#ffd6a0')}${Ln([0, 1, 2, 3, 4].map((k) => `M${X3 + 80 + k * 12} ${FB - 180} L${X3 + 88 + k * 7.5} ${FB - 226}`).join(' '), dk('#ffd6a0', 0.15), 1.4)}<path d="M${X3 + 72} ${FB - 178} L${X3 + 84} ${FB - 228} H${X3 + 122} L${X3 + 134} ${FB - 178}Z" fill="url(#hsheenx)"/><ellipse class="hbulb" cx="${X3 + 103}" cy="${FB - 176}" rx="16" ry="9" fill="#fffbe0" opacity=".9"/>`, 'glow', ' data-z="3"')}</g>`;
+      ${astro(X3 + 132, FB - 132)}${remote}${fan}<g transform="translate(-50 0)">${hx('bedlamp', `${Pa(`M${X3 + 90} ${FB - 132} Q${X3 + 78} ${FB - 150} ${X3 + 92} ${FB - 168} H${X3 + 114} Q${X3 + 128} ${FB - 150} ${X3 + 116} ${FB - 132}Z`, '#7fc8ff', ' stroke-width="2.4"')}<path d="M${X3 + 90} ${FB - 132} Q${X3 + 78} ${FB - 150} ${X3 + 92} ${FB - 168} H${X3 + 114} Q${X3 + 128} ${FB - 150} ${X3 + 116} ${FB - 132}Z" fill="url(#hsheenx)"/>${Ln(`M${X3 + 103} ${FB - 168} V${FB - 180}`, INK, 3)}${Pa(`M${X3 + 72} ${FB - 178} L${X3 + 84} ${FB - 228} H${X3 + 122} L${X3 + 134} ${FB - 178}Z`, '#ffd6a0')}${Ln([0, 1, 2, 3, 4].map((k) => `M${X3 + 80 + k * 12} ${FB - 180} L${X3 + 88 + k * 7.5} ${FB - 226}`).join(' '), dk('#ffd6a0', 0.15), 1.4)}<path d="M${X3 + 72} ${FB - 178} L${X3 + 84} ${FB - 228} H${X3 + 122} L${X3 + 134} ${FB - 178}Z" fill="url(#hsheenx)"/><ellipse class="hbulb" cx="${X3 + 103}" cy="${FB - 176}" rx="16" ry="9" fill="#fffbe0" opacity=".9"/>`, 'glow', ' data-z="3"')}</g>`;
     LIGHTS.push([X3 + 53, FB - 200, 44], ...bulbs.map(([x, y]) => [x, y, 14]));
     sec(4);
     // 4 · the bathroom: a pedestal sink (it drips) under a mirror and a shelf (a cup, soap); a claw-foot tub of bubbles
@@ -6956,6 +7220,8 @@
     bedtime,
     stranger,
     campfire,
+    worldMap,
+    mapSheet,
     garland,
     festSky,
     tree,

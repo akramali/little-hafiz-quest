@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.16 (2026-12-17) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.18 (2026-12-19) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -186,6 +186,27 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   that way (up to 14px a frame, faster nearer the edge), the place under it lit again as the page moves (`pzRoll`,
   `pzOver`). The loop checks every frame that this drag is still on, on the puzzle, its ghost still there, and
   `endDrag` cancels it (the v2.16.17 rule). Test `v21712` (puzzle).
+- **v2.17.18 (one release):**
+  - *15 buddies* (`PET`, in `DROP_NEW`): robot (waves: `.pr-mv-wave`), earth ball (its lands go round: `.pr-mv-erth`; tiny
+    arms and feet), Saturn (ring rocks; arms, legs), sleepy moon, rocket pal (lift-off), tower crane (hook swings), bike,
+    blob / jelly / cat cushion (`.pr-mv-wob`), rain cloud (`.pr-mv-rain`), and from the family's toys a watermelon slice,
+    a blanket bear, a sleepy cat cushion, a sunflower; a bread slice. New moves in css/art.css (only on the explorer and
+    at My Tree). Buddies with eyes have `shut()` eyes for the night (`v2104`; the moon and the cushion always shut).
+    No corgi (the puppy is one). "of 541 things" for a boy.
+  - *Tower fan* in the bedroom (by the bed's foot, the plant in front) and its remote on the bedside table: a tap (either)
+    blows (breezes sweep) and turns side to side, the display lit; kept with the house (`prefs.house[id].f`).
+  - *World map* on the study's wall where the "Iqraʾ" poster was (the user's choice): `ART.worldMap(done, pins)`, an old
+    adventure map: a paper-toned sea, every world its own land shaped like it (flower meadow, pine forest, curved dune,
+    split mesa, crescent moon with star islets, the clouds floating with a shadow, a mountain range, the Garden's heart
+    island), no trail; a tick on each world finished, a pin per stop memorized (`houseWorldMap`; the house's cache key
+    has them). The user rejected ovals inside one land, a dark sea, and a trail between worlds.
+  - *Reading a map:* the world list open (`case 'worlds'`), `mapRead(true)` puts `ART.mapSheet()` into the map explorer's
+    SVG under its own hands (the last two `.ex-arm-*` groups: gloves and watch stay on), `.mex.reading` hides the stick
+    and nudges head and eyes down (CSS `translate`, so the blink and tilt go on); `closeRail` folds it away.
+  - *Up after sunrise:* `prefs.sleptAt[id]` (bedtime, cleaned with `asleep`); `houseMorning()` (from Continue, `V.house`
+    and the minute timer) wakes an explorer asleep since before a sunrise (`sunDown`, the sun where the phone is, not the
+    theme): by the bed, every light on again. Waking by hand turns the bedroom light on day or night.
+  - Tests `v21718` (fan, buddies), `v217182` (map, reading, waking); `v2150` knows the Shapes tool; allgifts has 300 s.
 - **Shapes on the easel (v2.17.13):** a Shapes tool (last in the row, `EZ_TOOLS`) pops up a tray over the page's
   foot (`.ez-tray`, shown by `.ez-box.shapes`): line, rectangle, circle, triangle, star, heart, arrow; outline or
   filled (`ezSolid`). The shape floats in `.ez-live` (an SVG over the canvas in the page's 600×780 units) as `ezLive`:
