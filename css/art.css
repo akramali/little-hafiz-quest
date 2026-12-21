@@ -1734,3 +1734,36 @@ svg.lhq-art {
     animation: none;
   }
 }
+
+/* v2.17.19: a bubble wand's bubbles float up and fade (each its own way, --dx) */
+.pr-mv-bub {
+  opacity: 0;
+}
+:is(.ex, .tbud) .pr-mv-bub {
+  animation: mv-bub 11s ease-out 3s infinite;
+}
+@keyframes mv-bub {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  3% {
+    opacity: 1;
+  }
+  16% {
+    opacity: 0.95;
+  }
+  24% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), -40px) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), -46px) scale(1.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.ex, .tbud) .pr-mv-bub {
+    animation: none;
+  }
+}

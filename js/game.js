@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.17.19';
+  const VERSION = '2.17.20';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -311,7 +311,7 @@
     return out;
   }
   // v2.2's Rainbow wings became the Hafiz crown in v2.3
-  const RENAMED = { 'rainbow-wings': 'hafiz-crown' };
+  const RENAMED = { 'rainbow-wings': 'hafiz-crown', 'star-wand': 'bubble-wand', 'disco-shield': 'tile-shield' }; // (v2.17.19: a star wand and a disco shield gave way to a bubble wand and a star-pattern shield)
   function renameOld(o) {
     const ren = (id) => RENAMED[id] || id;
     const key = (k) => (typeof k === 'string' && k[0] === 'i' ? 'i:' + ren(k.slice(2)) : k);
@@ -322,6 +322,8 @@
       o.outfit = Object.assign({}, o.outfit);
       delete o.outfit.bag;
     }
+    // (v2.17.19) worn or put aside: the new one in its place (same slot)
+    [o.outfit, o.stash && o.stash.outfit].forEach((ou) => ou && typeof ou === 'object' && Object.keys(ou).forEach((k) => RENAMED[ou[k]] && (ou[k] = RENAMED[ou[k]])));
   }
   function cleanProfile(o) {
     if (!o || typeof o !== 'object') return null;
@@ -6581,11 +6583,11 @@
   }
   const n1 = (v) => Math.round(v * 100) / 100;
   // (v2.17.19) the explorer tapped: the toys they wear (a spinner watch, a pinwheel, party shades, a twinkle crown, a
-  // disco shield…) light up and spin now; a buddy keeps its own (tapped itself)
+  // star-pattern shield, a bubble wand…) light up, spin or blow bubbles now; a buddy keeps its own (tapped itself)
   function toysGo(el) {
     const svg = el && el.querySelector('svg.ex');
     if (!svg) return false;
-    const toys = [...svg.querySelectorAll('.pr-mv-spinw, .pr-mv-rgb, .pr-mv-bulb, .pr-mv-tstripe')].filter((p) => !p.closest('.ex-pet'));
+    const toys = [...svg.querySelectorAll('.pr-mv-spinw, .pr-mv-rgb, .pr-mv-bulb, .pr-mv-tstripe, .pr-mv-bub')].filter((p) => !p.closest('.ex-pet'));
     if (!toys.length || reduceMotion) return false;
     const dl = toys.map((p) => parseFloat(getComputedStyle(p).animationDelay) || 0),
       m = Math.min(...dl);

@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.19 (2026-12-20) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.20 (2026-12-20) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -198,6 +198,11 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
     `fresh`; half the thing-gifts pick only from fresh ones still to win (about 2/3 of things given, 1/3 of all there
     is). Nothing is held back by sūrah: surprises are only paced by stars (`surpriseRoom`); sūrah treasures are their own.
   - Tests `v21719` (art); `v2123` "of 548 things", its girls' sample 150 surprises.
+  - *(v2.17.20)* the star wand and the disco shield went (magic and discos aren't this game's): a **bubble wand**
+    (`bubble-wand`: bubbles float up and fade, `.pr-mv-bub`, each its own drift) and a **star-pattern shield**
+    (`tile-shield`: an eight-pointed star on teal, its ring of tiles lighting in turn) take their places in `DROP_NEW`
+    (same positions: family links carry over) and in `RENAMED` (owned, worn or put aside: the new one instead;
+    `renameOld` now maps worn and stashed outfits too). Keep toys everyday: no wands of magic, no party lights.
 - **v2.17.18 (one release):**
   - *15 buddies* (`PET`, in `DROP_NEW`): robot (waves: `.pr-mv-wave`), earth ball (its lands go round: `.pr-mv-erth`; tiny
     arms and feet), Saturn (ring rocks; arms, legs), sleepy moon, rocket pal (lift-off), tower crane (hook swings), bike,

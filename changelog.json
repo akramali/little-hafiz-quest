@@ -1,7 +1,10 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.17.19",
+ "latest": "2.17.20",
  "versions": [
+  { "v": "2.17.20", "notes": [
+   "New toys: a bubble wand and a star-pattern shield"
+  ] },
   { "v": "2.17.19", "notes": [
    "New light-up toys to win: tap your explorer to play",
    "Newer gifts turn up more often"

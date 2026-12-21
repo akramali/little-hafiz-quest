@@ -1,14 +1,18 @@
-// v2.17.19: toys that light up and spin (a spinner watch, a pinwheel, a star wand, a spinning top, party shades, a
-// twinkle crown, a disco shield): tapping the explorer sets them off at once; and new arrivals turn up among surprises
+// v2.17.19: toys that light up and spin (a spinner watch, a pinwheel, a bubble wand, a spinning top, party shades, a
+// twinkle crown, a star-pattern shield): tapping the explorer sets them off at once; and new arrivals turn up among surprises
 (async () => {
   fixture();
   const { w, d, L } = await openGame();
   const errs = watchErrors(w);
   w.__month = 5;
   const A = w.LHQ_ART, plain = A.explorer({}, {}, { view: 'front' });
-  const T = [['spinner-watch', 'watch'], ['pinwheel-stick', 'stick'], ['star-wand', 'stick'], ['top-buddy', 'pet'], ['party-shades', 'glasses'], ['twinkle-crown', 'hat'], ['disco-shield', 'shield']];
-  const bad = T.filter(([id, slot]) => { const it = A.ITEMS.find((x) => x.id === id); return !it || !it.drop || it.slot !== slot || !it.fresh || A.explorer({}, { [slot]: id }, { view: 'front' }) === plain || !/<path/.test(A.item(id)) || !/pr-mv-(spinw|rgb|bulb|tstripe)/.test(A.explorer({}, { [slot]: id }, { view: 'front' })); });
+  const T = [['spinner-watch', 'watch'], ['pinwheel-stick', 'stick'], ['bubble-wand', 'stick'], ['top-buddy', 'pet'], ['party-shades', 'glasses'], ['twinkle-crown', 'hat'], ['tile-shield', 'shield']];
+  const bad = T.filter(([id, slot]) => { const it = A.ITEMS.find((x) => x.id === id); return !it || !it.drop || it.slot !== slot || !it.fresh || A.explorer({}, { [slot]: id }, { view: 'front' }) === plain || !/<path/.test(A.item(id)) || !/pr-mv-(spinw|rgb|bulb|tstripe|bub)/.test(A.explorer({}, { [slot]: id }, { view: 'front' })); });
   ok('7 toys among the surprises, each drawn and able to light up or spin', !bad.length, bad.map((x) => x[0]).join());
+  // a star wand or a disco shield won before (they gave way): the new ones in their place, worn as they were
+  const X = w.__lhq, old = Object.assign(JSON.parse(JSON.stringify(L.store().profiles[0])), { items: ['star-wand', 'disco-shield'], got: ['i:star-wand'], outfit: { stick: 'star-wand', shield: 'disco-shield' } });
+  const cp = X.cleanProfile(old);
+  ok('a star wand and a disco shield won before: a bubble wand and a star-pattern shield now, still worn', cp.items.includes('bubble-wand') && cp.items.includes('tile-shield') && cp.outfit.stick === 'bubble-wand' && cp.outfit.shield === 'tile-shield' && cp.got.includes('i:bubble-wand'), JSON.stringify([cp.items, cp.outfit]));
   // wearing the spinner watch, tapped in My Explorer: it spins and glows now (its show started over)
   const p = L.store().profiles[0];
   p.items.push('spinner-watch');

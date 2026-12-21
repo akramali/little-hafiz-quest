@@ -840,9 +840,9 @@
     ['rocket-pal', 'pet', 'Rocket pal'], ['tower-crane', 'pet', 'Tower crane'], ['bike-buddy', 'pet', 'Bike buddy'],
     ['blob-buddy', 'pet', 'Blob buddy'], ['cloud-buddy', 'pet', 'Rain cloud'], ['jelly-buddy', 'pet', 'Jelly buddy'],
     ['melon-buddy', 'pet', 'Watermelon buddy'], ['blanket-bear', 'pet', 'Blanket bear'], ['cat-cushion', 'pet', 'Sleepy cat cushion'], ['sunflower-buddy', 'pet', 'Sunflower buddy'], ['bread-buddy', 'pet', 'Bread buddy'],
-    // v2.17.19: toys that light up and spin (tap the explorer)
-    ['spinner-watch', 'watch', 'Spinner watch'], ['pinwheel-stick', 'stick', 'Pinwheel stick'], ['star-wand', 'stick', 'Star wand'], ['top-buddy', 'pet', 'Spinning top'],
-    ['party-shades', 'glasses', 'Party shades'], ['twinkle-crown', 'hat', 'Twinkle crown'], ['disco-shield', 'shield', 'Disco shield'],
+    // v2.17.19: toys that light up and spin (tap the explorer); (in place of a star wand and a disco shield: not this game's)
+    ['spinner-watch', 'watch', 'Spinner watch'], ['pinwheel-stick', 'stick', 'Pinwheel stick'], ['bubble-wand', 'stick', 'Bubble wand'], ['top-buddy', 'pet', 'Spinning top'],
+    ['party-shades', 'glasses', 'Party shades'], ['twinkle-crown', 'hat', 'Twinkle crown'], ['tile-shield', 'shield', 'Star-pattern shield'],
   ];
   const DROP_COLORS = [
     ['red', 'basic-shirt', 153], ['teal', 'basic-shirt', 330], ['olive', 'basic-pants', 199], ['purple', 'basic-shoes', 252], ['green', 'hoodie', 229],
@@ -2113,13 +2113,15 @@
       return toyShaft('#f4ecdc', '#ff8fbf') + G(toyGlow([[0, 0, 22]], 0.4) + mv(blade(0, '#ef4b4b') + blade(90, '#ffd23f') + blade(180, '#4a8cff') + blade(270, '#3fae6a') + ball(0, 0, 3, 3, '#ffffff', { hl: false }), 'spinw', 0, 0, 18, OCC), ' transform="translate(46 140)"');
     },
   };
-  ART['star-wand'] = {
-    box: [26, 116, 66, 292],
+  ART['bubble-wand'] = {
+    box: [24, 104, 70, 292],
     rot: 42,
     fs: 108,
     ex() {
-      return toyShaft('#ffffff', '#b48cff') + G(toyGlow([[0, 0, 20], [0, 0, 11]], 0.45) + mv(P(star5(0, 0, 14, 6.4), '#ffd23f', sw(2.2)) + F(star5(0, 0, 7, 3.2), '#fff6b0') + CF(-4, -4, 1.6, '#ffffff'), 'spinw', 0, 0, 15, OCC) +
-        G(tw(-16, -12, 4, 0) + tw(14, -16, 3.4, 0.6) + tw(12, 14, 3, 1.1), cls('pr-mv-rgb') + OCC), ' transform="translate(46 136)"');
+      const bubbles = [[-2, -6, 7.4, 6], [8, -12, 5.4, -10], [-8, -14, 4.6, 14], [4, -4, 6, -4], [-4, -10, 3.8, 10], [10, -6, 4.2, -14]]
+        .map(([x, y, r, dx], k) => '<g class="pr-mv-bub" data-o="1" style="animation-delay:' + (3 + k * 0.3).toFixed(2) + 's;--dx:' + dx + 'px">' + C(x, y, r, 'rgba(232,246,255,.55)', ' stroke="#4aa8e8" stroke-width="1.8"') +
+          P('M' + n(x - r * 0.7) + ' ' + n(y + r * 0.2) + 'A' + n(r * 0.75) + ' ' + n(r * 0.75) + ' 0 0 1 ' + n(x + r * 0.2) + ' ' + n(y - r * 0.7), 'none', ' stroke="#ff8fbf" stroke-width="1.2" opacity=".8"') + CF(n(x - r * 0.35), n(y - r * 0.4), n(r * 0.26), '#ffffff', 0.95) + '</g>').join('');
+      return toyShaft('#3fb8b0', '#ffffff') + G(C(0, 0, 11, 'none', sw(4.8)) + C(0, 0, 11, 'none', ' stroke="#ff8fbf" stroke-width="2.6"') + toyGlow([[0, 0, 9]], 0.25) + CF(0, 0, 9, '#e8f6ff', 0.35) + CF(-3.6, -3.6, 1.8, '#ffffff', 0.9) + bubbles, ' transform="translate(46 138)"');
     },
   };
   // a wooden practice sword, held by its grip (the hand is at 47, 211): the blade points up from the guard
@@ -3027,19 +3029,23 @@
       return S(KITE, '#3fae6a', KITE_SH) + L(sc, dk('#3fae6a', 0.3), 1.8) + P('M0 -6L-5 2L0 10L5 2Z', '#ffd23f', sw(1.6)) + F('M-14 -14Q-12 -17 -8 -17Q-12 -10 -13 -2Z', '#fff', 0.45);
     },
   };
-  // (v2.17.19) a disco shield: a mirror ball, its tiles flashing through the colours
-  ART['disco-shield'] = {
+  // (v2.17.19) a star-pattern shield: an eight-pointed star (two squares crossed, as marks the quarters in a muṣḥaf)
+  // on a teal field, ringed by little tiles that light up in turn
+  ART['tile-shield'] = {
     box: [-22, -22, 22, 22],
-    bk: () => shieldBack('M0 -20A20 20 0 1 0 0.01 -20Z', '#c9d2e3', 0.74),
+    bk: () => shieldBack('M0 -20A20 20 0 1 0 0.01 -20Z', '#1f8a8a', 0.74),
     sh() {
       const R = 'M0 -20A20 20 0 1 0 0.01 -20Z',
-        id = uid('disco'),
-        tiles = [];
-      for (let y = -16; y <= 12; y += 7) for (let x = -16; x <= 12; x += 7) if (x * x + y * y < 330) tiles.push([x, y]);
-      return S(R, '#c9d2e3', 'M7 -18.6A20 20 0 0 1 0.01 20Q12 4 7 -18.6Z') + '<clipPath id="' + id + '"><path d="' + R + '"/></clipPath>' +
-        G(L('M-20 -10H20M-20 -3H20M-20 4H20M-20 11H20M-12 -20V20M-5 -20V20M2 -20V20M9 -20V20M16 -20V20', '#8d97b0', 1.1) +
-          tiles.map(([x, y], j) => '<rect x="' + (x + 0.6) + '" y="' + (y + 0.6) + '" width="5.8" height="5.8" fill="' + ['#ff5d9e', '#3fe0ff', '#ffd23f', '#3fd08a', '#b48cff'][(j + 2) % 5] + '" opacity=".35" stroke="none"/><rect class="pr-mv-bulb" data-o="1" style="animation-delay:' + (3 + (j % 5) * 0.12).toFixed(2) + 's" x="' + (x + 0.6) + '" y="' + (y + 0.6) + '" width="5.8" height="5.8" fill="' + ['#ff5d9e', '#3fe0ff', '#ffd23f', '#3fd08a', '#b48cff'][j % 5] + '" stroke="none"/>').join(''), ' clip-path="url(#' + id + ')"') +
-        P(R, 'none') + F('M-12 -8Q-10 -13 -5 -14Q-9 -8 -10 -2Z', '#fff', 0.7) + G(tw(-14, -14, 4, 0) + tw(12, 10, 3.4, 0.5), cls('pr-mv-rgb') + OCC);
+        star8 = (R) => 'M' + [...Array(16).keys()].map((i) => { const a = ((i * 22.5 - 90) * Math.PI) / 180, q = i % 2 ? R * 0.766 : R; return n(q * Math.cos(a)) + ' ' + n(q * Math.sin(a)); }).join('L') + 'Z',
+        cs = ['#ff5d9e', '#3fe0ff', '#ffd23f', '#3fd08a', '#b48cff', '#ff9f1c', '#7fd8ff', '#ff8fbf'],
+        tiles = [...Array(8).keys()].map((k) => {
+          const a = ((k * 45 + 22.5) * Math.PI) / 180,
+            x = n(16.2 * Math.cos(a)),
+            y = n(16.2 * Math.sin(a));
+          return CF(x, y, 2.6, mix(cs[k], '#1f8a8a', 0.5)) + '<g class="pr-mv-bulb" data-o="1" style="animation-delay:' + (3 + k * 0.14).toFixed(2) + 's"><circle cx="' + x + '" cy="' + y + '" r="5" fill="' + cs[k] + '" opacity=".4" stroke="none"/><circle cx="' + x + '" cy="' + y + '" r="2.6" fill="' + cs[k] + '" stroke="none"/></g>';
+        }).join('');
+      return S(R, '#1f8a8a', 'M7 -18.6A20 20 0 0 1 0.01 20Q12 4 7 -18.6Z') + C(0, 0, 18.6, 'none', ' stroke="#ffd23f" stroke-width="1.4"') + tiles + P(star8(13.4), '#ffd23f', sw(1.8)) + P(star8(7.4), '#1f8a8a', sw(1.2)) + P(star8oct(0, 0, 3.2), '#fff6c8', sw(1)) +
+        F('M-12 -8Q-10 -13 -5 -14Q-9 -8 -10 -2Z', '#fff', 0.45) + toyGlow([[0, 0, 12]], 0.3);
     },
   };
   const SHIELDS = () => Object.keys(ART).filter((id) => ART[id].sh);
