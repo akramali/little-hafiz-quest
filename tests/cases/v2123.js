@@ -46,13 +46,13 @@
   const runFor = (kid) => {
     prof.look = Object.assign({}, prof.look, kid === 'girl' ? girlLook : { hair: 'short', kid: 'boy' });
     prof.pending = []; prof.items = []; prof.stickers = []; prof.got = [];
-    for (let t = 0; t < 60; t++) L.surprise(prof, false, true);
+    for (let t = 0; t < 150; t++) L.surprise(prof, false, true); // (v2.17.19: 150, new arrivals now lean the mix)
     return prof.pending.filter((g) => g.k === 'i').map((g) => IT(g.id));
   };
   w.__month = 5; // (v2.17.8: out of winter, so scarves and gloves aren't weighted up)
   const boyGot = runFor('boy'), girlGot = runFor('girl');
   w.__month = null;
-  log('60 surprises: a boy got', boyGot.filter((it) => it.for === 'girl').length, 'girls’ things; a girl got', girlGot.filter((it) => it.slot === 'hijab').length, 'hijabs and', girlGot.filter((it) => it.for === 'girl' && it.slot !== 'hijab').length, 'other girls’ things');
+  log('150 surprises: a boy got', boyGot.filter((it) => it.for === 'girl').length, 'girls’ things; a girl got', girlGot.filter((it) => it.slot === 'hijab').length, 'hijabs and', girlGot.filter((it) => it.for === 'girl' && it.slot !== 'hijab').length, 'other girls’ things');
   ok('a boy never gets the girls’ things; a girl gets hijabs and flowery things among her surprises', !boyGot.some((it) => it.for === 'girl') && girlGot.filter((it) => it.slot === 'hijab').length >= 3 && girlGot.some((it) => it.for === 'girl' && it.slot !== 'hijab'));
   // (v2.12.4) a sticker and a badge are drawn over a hijab's drape, not under it
   const hj = A.explorer({ skin: 3, hair: 'hijab', hairColor: 0, hijabColor: 2, kid: 'girl' }, { sticker: 'moon', medal: 'stars100' }, { view: 'front' });
@@ -97,7 +97,7 @@
   L.go('show'); await wait(300);
   const grid = d.querySelector('.achgrid').textContent;
   log('achievements', grid.replace(/\s+/g, ' '));
-  ok('My Achievements: sūrahs “of 37 … learned”, badges “of 15” (v2.13.0: + two streak badges), things “of 541” for a boy (v2.13.8: + 12 new things; v2.14.0: + the 3 picture detective things; v2.14.3: + 6 watches; v2.16.18: + 52 winter things; v2.17.9: + 15 helmets; v2.17.11: + 17 more; v2.17.18: + 15 buddies)', /of 37 sūrahs learned/.test(grid) && /of 15 badges/.test(grid) && /of 541 things won/.test(grid) && /of 564 āyāt learned/.test(grid));
+  ok('My Achievements: sūrahs “of 37 … learned”, badges “of 15” (v2.13.0: + two streak badges), things “of 548” for a boy (v2.13.8: + 12 new things; v2.14.0: + the 3 picture detective things; v2.14.3: + 6 watches; v2.16.18: + 52 winter things; v2.17.9: + 15 helmets; v2.17.11: + 17 more; v2.17.18: + 15 buddies; v2.17.19: + 7 toys)', /of 37 sūrahs learned/.test(grid) && /of 15 badges/.test(grid) && /of 548 things won/.test(grid) && /of 564 āyāt learned/.test(grid));
   ok('…a whole percentage without “.0”', !/\.0%/.test(grid) && /\d%/.test(grid));
   // (v2.12.9) How to play: the campfire burns up from out to roaring and back down, its word under it
   L.go('settings'); await wait(300);

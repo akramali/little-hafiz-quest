@@ -840,6 +840,9 @@
     ['rocket-pal', 'pet', 'Rocket pal'], ['tower-crane', 'pet', 'Tower crane'], ['bike-buddy', 'pet', 'Bike buddy'],
     ['blob-buddy', 'pet', 'Blob buddy'], ['cloud-buddy', 'pet', 'Rain cloud'], ['jelly-buddy', 'pet', 'Jelly buddy'],
     ['melon-buddy', 'pet', 'Watermelon buddy'], ['blanket-bear', 'pet', 'Blanket bear'], ['cat-cushion', 'pet', 'Sleepy cat cushion'], ['sunflower-buddy', 'pet', 'Sunflower buddy'], ['bread-buddy', 'pet', 'Bread buddy'],
+    // v2.17.19: toys that light up and spin (tap the explorer)
+    ['spinner-watch', 'watch', 'Spinner watch'], ['pinwheel-stick', 'stick', 'Pinwheel stick'], ['star-wand', 'stick', 'Star wand'], ['top-buddy', 'pet', 'Spinning top'],
+    ['party-shades', 'glasses', 'Party shades'], ['twinkle-crown', 'hat', 'Twinkle crown'], ['disco-shield', 'shield', 'Disco shield'],
   ];
   const DROP_COLORS = [
     ['red', 'basic-shirt', 153], ['teal', 'basic-shirt', 330], ['olive', 'basic-pants', 199], ['purple', 'basic-shoes', 252], ['green', 'hoodie', 229],
@@ -884,7 +887,10 @@
   const PATS = ['dots', 'stripes', 'stars', 'stitch', 'checks', 'zigzag']; // (the everyday surprises' six: the Garden's own patterns never change their ids)
   const DROP_PATTERNS = [];
   PAT_BASES.forEach((base, j) => [0, 1].forEach((k) => DROP_PATTERNS.push([PATS[(j * 2 + k * 3) % PATS.length], base, ((j * 97 + k * 151) % 300) + 30])));
-  DROP_NEW.forEach((r) => ITEMS.push({ id: r[0], slot: r[1], name: r[2], tier: r[3] || 1, from: null, drop: true })); // (glowing things: tier 2, shiny)
+  // (v2.17.19) new arrivals: the things added since the winter update (v2.16.18), and their colour and pattern versions,
+  // are `fresh`: surprises lean to them (js/game.js giveSurprise), so they turn up among the hundreds there are
+  const FRESH_FROM = DROP_NEW.findIndex((r) => r[0] === 'wool-scarf');
+  DROP_NEW.forEach((r, j) => ITEMS.push(Object.assign({ id: r[0], slot: r[1], name: r[2], tier: r[3] || 1, from: null, drop: true }, j >= FRESH_FROM ? { fresh: true } : {}))); // (glowing things: tier 2, shiny)
   // (v2.12.5) for girls: hijab styles, cute and cool, and flowery, pastel things (surprises for girls only)
   [['hijab-blossom', 'hijab', 'Cherry blossom hijab'], ['hijab-daisy', 'hijab', 'Lavender daisy hijab'], ['hijab-leaves', 'hijab', 'Mint leaf hijab'], ['hijab-hearts', 'hijab', 'Peach hearts hijab'],
     ['hijab-clouds', 'hijab', 'Sky clouds hijab'], ['hijab-gingham', 'hijab', 'Butter gingham hijab'], ['hijab-strawberry', 'hijab', 'Strawberry hijab'], ['hijab-pastel-rainbow', 'hijab', 'Pastel rainbow hijab'],
@@ -904,12 +910,12 @@
   ].forEach((r) => ITEMS.push({ id: r[0], slot: r[1], name: r[2], tier: r[3] || 1, from: null, drop: true, for: 'girl' }));
   DROP_COLORS.forEach(([c, base, deg]) => {
     const b = ITEMS.find((i) => i.id === base);
-    ITEMS.push(Object.assign({ id: c + '-' + base, slot: b.slot, name: colorName(c, base), tier: (b.drop && b.tier) || 1, from: null, drop: true, vof: base, deg }, b.for ? { for: b.for } : {}));
+    ITEMS.push(Object.assign({ id: c + '-' + base, slot: b.slot, name: colorName(c, base), tier: (b.drop && b.tier) || 1, from: null, drop: true, vof: base, deg }, b.for ? { for: b.for } : {}, b.fresh ? { fresh: true } : {}));
   });
   DROP_PATTERNS.forEach(([pat, base, deg]) => {
     const b = ITEMS.find((i) => i.id === base) || { slot: (TRACK_NEW.find((x) => x[0] === base) || [])[1] };
     const nm = baseName(base);
-    ITEMS.push({ id: pat + '-' + base, slot: b.slot, name: PAT_NAME[pat] + ' ' + nm.charAt(0).toLowerCase() + nm.slice(1), tier: 1, from: null, drop: true, vof: base, deg, pat });
+    ITEMS.push(Object.assign({ id: pat + '-' + base, slot: b.slot, name: PAT_NAME[pat] + ' ' + nm.charAt(0).toLowerCase() + nm.slice(1), tier: 1, from: null, drop: true, vof: base, deg, pat }, b.fresh ? { fresh: true } : {}));
   });
   const BYID = Object.create(null);
   /* ---------- THE HIDDEN GARDEN (World 8, v2.12.0): its treasures (one for each sūrah memorized, a golden edition for
@@ -1033,6 +1039,17 @@
     },
   };
 
+  // (v2.17.19) a twinkle crown: silver, five little bulbs that light up one after another
+  ART['twinkle-crown'] = {
+    box: [44, 34, 140, 94],
+    ex(v) {
+      const bulbs = [[52, 53], [76, 45], [92, 39], [108, 45], [132, 53]],
+        cs = ['#ff5d9e', '#ffd23f', '#3fe0ff', '#3fd08a', '#b48cff'];
+      return S('M58 85L52 54L68 66L76 46L86 62L92 40L98 62L108 46L116 66L132 54L126 85Q92 93 58 85Z', '#dfe5ee', 'M108 46L116 66L132 54L126 85Q116 88 108 89Q112 70 108 46Z', 'M58 80L55 62L62 68Z') + S('M57 76Q92 84 127 76L126 86Q92 94 58 86Z', '#b9c4d6') +
+        bulbs.map(([x, y], j) => ball(x, y, 4.6, 4.6, mix(cs[j], '#ffffff', 0.55), { sh: false, hlo: 0.9 }) + '<g class="pr-mv-bulb" data-o="1" style="animation-delay:' + (3 + j * 0.18).toFixed(2) + 's"><circle cx="' + x + '" cy="' + y + '" r="9" fill="' + cs[j] + '" opacity=".45" stroke="none"/><circle cx="' + x + '" cy="' + y + '" r="4.6" fill="' + cs[j] + '" stroke="#2b2340" stroke-width="1.8"/></g>').join('') +
+        (v === 'back' ? '' : ball(92, 80.5, 5, 5, '#7fd8ff', { sh: false, hlo: 0.9 }));
+    },
+  };
   /* ---------- glasses (front view only) ---------- */
   const ring = (cx, cy, r, c) => C(cx, cy, r, 'none', sw(7.2)) + C(cx, cy, r, 'none', ' stroke="' + c + '" stroke-width="3.8"');
   function glassesBase(c, lens, lensOp, shape) {
@@ -1043,6 +1060,11 @@
       L('M67 113Q69 109.5 73 108.5', '#fff', 2.2, ' opacity=".8"') + L('M101 113Q103 109.5 107 108.5', '#fff', 2.2, ' opacity=".8"')
     );
   }
+  // (v2.17.19) party shades: star-cornered frames, the lenses lighting up through the colours
+  ART['party-shades'] = {
+    box: [44, 96, 140, 136],
+    ex: (v) => (v === 'back' ? '' : glassesBase('#ff5d9e', '#7fd8ff', 0.4) + toyGlow([[75, 118, 11], [109, 118, 11]], 0.6) + P(star5(60, 106, 6, 2.6), '#ffd23f', sw(1.6)) + P(star5(124, 106, 6, 2.6), '#ffd23f', sw(1.6))),
+  };
   ART['sunrise-shades'] = { box: [44, 102, 140, 134], ex: (v) => (v === 'back' ? '' : glassesBase('#ff8a2a', '#ffb347', 0.35)) };
   ART['sea-shades'] = {
     box: [44, 102, 140, 134],
@@ -2080,6 +2102,26 @@
         S('M43 154Q42 150 46 149Q50 150 49.5 154L49.6 287Q47 290 43.6 287Z', w, 'M47 152Q50 150 49.5 154L49.6 287Q48.4 288.4 47 288.6Z') + L('M43.6 184Q47 186 49 183M43.6 238Q46 240 49.4 237', dk(w, 0.4), 1.8);
     },
   };
+  // (v2.17.19) toy sticks: a pinwheel on a stick (it whirls), a star wand (its star turns and glows)
+  const toyShaft = (c, c2) => S('M43 154Q42 150 46 149Q50 150 49.5 154L49.6 287Q47 290 43.6 287Z', c, 'M47 152Q50 150 49.5 154L49.6 287Q48.4 288.4 47 288.6Z') + (c2 ? L('M43.6 170L49.4 176M43.6 194L49.4 200M43.6 218L49.4 224M43.6 242L49.4 248M43.6 266L49.4 272', c2, 2.4) : '');
+  ART['pinwheel-stick'] = {
+    box: [22, 112, 70, 292],
+    rot: 42,
+    fs: 108,
+    ex() {
+      const blade = (a, c) => G(S('M0 0L0 -17Q11 -15 13 -4Z', c, null, null), ' transform="rotate(' + a + ')"');
+      return toyShaft('#f4ecdc', '#ff8fbf') + G(toyGlow([[0, 0, 22]], 0.4) + mv(blade(0, '#ef4b4b') + blade(90, '#ffd23f') + blade(180, '#4a8cff') + blade(270, '#3fae6a') + ball(0, 0, 3, 3, '#ffffff', { hl: false }), 'spinw', 0, 0, 18, OCC), ' transform="translate(46 140)"');
+    },
+  };
+  ART['star-wand'] = {
+    box: [26, 116, 66, 292],
+    rot: 42,
+    fs: 108,
+    ex() {
+      return toyShaft('#ffffff', '#b48cff') + G(toyGlow([[0, 0, 20], [0, 0, 11]], 0.45) + mv(P(star5(0, 0, 14, 6.4), '#ffd23f', sw(2.2)) + F(star5(0, 0, 7, 3.2), '#fff6b0') + CF(-4, -4, 1.6, '#ffffff'), 'spinw', 0, 0, 15, OCC) +
+        G(tw(-16, -12, 4, 0) + tw(14, -16, 3.4, 0.6) + tw(12, 14, 3, 1.1), cls('pr-mv-rgb') + OCC), ' transform="translate(46 136)"');
+    },
+  };
   // a wooden practice sword, held by its grip (the hand is at 47, 211): the blade points up from the guard
   ART['hero-sword'] = {
     box: [26, 98, 64, 240],
@@ -2985,6 +3027,21 @@
       return S(KITE, '#3fae6a', KITE_SH) + L(sc, dk('#3fae6a', 0.3), 1.8) + P('M0 -6L-5 2L0 10L5 2Z', '#ffd23f', sw(1.6)) + F('M-14 -14Q-12 -17 -8 -17Q-12 -10 -13 -2Z', '#fff', 0.45);
     },
   };
+  // (v2.17.19) a disco shield: a mirror ball, its tiles flashing through the colours
+  ART['disco-shield'] = {
+    box: [-22, -22, 22, 22],
+    bk: () => shieldBack('M0 -20A20 20 0 1 0 0.01 -20Z', '#c9d2e3', 0.74),
+    sh() {
+      const R = 'M0 -20A20 20 0 1 0 0.01 -20Z',
+        id = uid('disco'),
+        tiles = [];
+      for (let y = -16; y <= 12; y += 7) for (let x = -16; x <= 12; x += 7) if (x * x + y * y < 330) tiles.push([x, y]);
+      return S(R, '#c9d2e3', 'M7 -18.6A20 20 0 0 1 0.01 20Q12 4 7 -18.6Z') + '<clipPath id="' + id + '"><path d="' + R + '"/></clipPath>' +
+        G(L('M-20 -10H20M-20 -3H20M-20 4H20M-20 11H20M-12 -20V20M-5 -20V20M2 -20V20M9 -20V20M16 -20V20', '#8d97b0', 1.1) +
+          tiles.map(([x, y], j) => '<rect x="' + (x + 0.6) + '" y="' + (y + 0.6) + '" width="5.8" height="5.8" fill="' + ['#ff5d9e', '#3fe0ff', '#ffd23f', '#3fd08a', '#b48cff'][(j + 2) % 5] + '" opacity=".35" stroke="none"/><rect class="pr-mv-bulb" data-o="1" style="animation-delay:' + (3 + (j % 5) * 0.12).toFixed(2) + 's" x="' + (x + 0.6) + '" y="' + (y + 0.6) + '" width="5.8" height="5.8" fill="' + ['#ff5d9e', '#3fe0ff', '#ffd23f', '#3fd08a', '#b48cff'][j % 5] + '" stroke="none"/>').join(''), ' clip-path="url(#' + id + ')"') +
+        P(R, 'none') + F('M-12 -8Q-10 -13 -5 -14Q-9 -8 -10 -2Z', '#fff', 0.7) + G(tw(-14, -14, 4, 0) + tw(12, 10, 3.4, 0.5), cls('pr-mv-rgb') + OCC);
+    },
+  };
   const SHIELDS = () => Object.keys(ART).filter((id) => ART[id].sh);
   SHIELDS().forEach((id) => (ART[id].ex = () => G(OUT(ART[id].sh(), SW / 0.85), tf(SHIELD_AT[0], SHIELD_AT[1], 0.85))));
   // its back, where the shield sits seen from behind (mirrored by the explorer's back view)
@@ -3239,6 +3296,18 @@
     box: [-37, -46, 37, 46],
     w: (big) => watch('#ff8fbf', { rim: '#ffffff', c: '#fff6dc' }, L('M0 0L2 16', '#a8703f', 2.2) +
       mv(['#ff5d6c', '#ffd23f', '#3fae6a', '#4a8cff'].map((c, j) => G(P('M0 0L0 -12Q8 -12 8 -4Z', c, sw(1.2)), ' transform="rotate(' + j * 90 + ')"')).join(''), 'wspin', 0, 0, 13) + CF(0, 0, 1.8, '#fff') + C(0, 0, 1.8, 'none', sw(1)), big),
+  };
+  // (v2.17.19) a toy's glow: circles in currentColor (the animation turns them through the colours), hidden at rest
+  const toyGlow = (pts, k) => '<g class="pr-mv-rgb" data-o="1">' + pts.map(([x, y, r]) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="currentColor" stroke="none" opacity="' + (k || 0.55) + '"/>').join('') + '</g>';
+  // (v2.17.19) a spinner watch (like the family's own): a see-through green spinner of three curled arms, a gem on each
+  // and a purple one in the middle; tapped (the explorer), it spins fast, slows down and glows through the colours
+  const spinner = (k) => {
+    const arm = (a) => G(S('M0 -2Q' + -5 * k + ' ' + -3 * k + ' ' + -4 * k + ' ' + -8.4 * k + 'Q' + -1 * k + ' ' + -12.6 * k + ' ' + 3.6 * k + ' ' + -10.4 * k + 'Q' + 6.4 * k + ' ' + -8.6 * k + ' ' + 4.4 * k + ' ' + -6 * k + 'Q' + 2.4 * k + ' ' + -3.6 * k + ' 0 -2Z', '#7be07a', null, null).replace('fill="#7be07a"', 'fill="#7be07a" fill-opacity=".9"') + ball(0.4 * k, -8.6 * k, 2 * k, 2 * k, ['#ef4b4b', '#ffd23f', '#ff8fbf'][a / 120], { hl: false, sh: false }) + CF(-0.2 * k, -9.4 * k, 0.6 * k, '#ffffff', 0.8), ' transform="rotate(' + a + ')"');
+    return toyGlow([[0, 0, 13 * k]], 0.5) + mv([0, 120, 240].map(arm).join('') + ball(0, 0, 3.4 * k, 3.4 * k, '#7c4dd8', { hl: false }) + CF(-0.8 * k, -0.9 * k, 0.9 * k, '#ffffff', 0.9), 'spinw', 0, 0, 13 * k, OCC);
+  };
+  ART['spinner-watch'] = {
+    box: [-27, -30, 27, 30],
+    w: (big) => (big === 'back' ? P(rr(-11.6, -4.4, 23.2, 8.8, 3.4), '#5fd07a') : big ? S(rr(-12, -30, 24, 60, 10), '#5fd07a', rr(4, -30, 8, 60, 4)) + spinner(2.2) : P(rr(-11.6, -4.4, 23.2, 8.8, 3.4), '#5fd07a') + G(spinner(1), ' transform="scale(.82)"')),
   };
   const WATCHES = () => Object.keys(ART).filter((id) => ART[id].w);
   WATCHES().forEach((id) => {
@@ -3793,6 +3862,17 @@
       return shadow(16) + S('M-12 -14L12 -14L9 0L-9 0Z', '#e07a4a', 'M4 -14L12 -14L9 0L5 0Z') + S(rr(-14, -18, 28, 6, 2), '#c8603a') +
         mv(L('M0 -18L0 -40', '#5fae4a', 3.4) + S('M0 -26Q-12 -34 -16 -26Q-8 -22 0 -26Z', '#6cc45a') + S('M0 -32Q12 -40 16 -32Q8 -28 0 -32Z', '#6cc45a') + petals + ball(0, -52, 9.4, 9.4, '#c07a32', { hl: false, shc: '#a8662c' }) +
           [[-4, -57], [4, -57], [-6, -50], [6, -50], [0, -46.6]].map(([x, y]) => CF(x, y, 0.9, '#ffd23f', 0.9)).join('') + cuteEyes(-3.6, -53.6, 3.6, -53.6, 1.8, true) + shut([[-3.6, -53.6], [3.6, -53.6]], 1.8) + L('M-2 -49.6Q0 -48 2 -49.6', '#2b2340', 1.3), 'rock', 0, -18, 4);
+    },
+  };
+  PET['top-buddy'] = {
+    box: [-30, -64, 30, 3],
+    d: () => {
+      const id = uid('top'),
+        body = 'M0 -2L-22 -30Q-24 -40 -14 -44L14 -44Q24 -40 22 -30Z',
+        // (a long band of stripes, 7 colours to a 56-wide repeat: it whirls 10 repeats along and ends looking the same)
+        stripes = [...Array(84).keys()].map((k) => F(rr(-30 + k * 8, -46, 4.6, 46, 1), ['#ef4b4b', '#ffd23f', '#3fae6a', '#4a8cff', '#b48cff', '#ff8fbf', '#ff9f1c'][k % 7])).join('');
+      return shadow(16) + mv(toyGlow([[0, -26, 26]], 0.4) + F(body, '#ffffff') + '<clipPath id="' + id + '"><path d="' + body + '"/></clipPath>' + G('<g class="pr-mv-tstripe" data-o="1">' + stripes + '</g>', ' clip-path="url(#' + id + ')"') +
+        F(crescent(0, -24, 22, 24, 6, 6), '#000', 0.12) + P(body, 'none') + S(rr(-3, -56, 6, 12, 2), '#8a5a35') + ball(0, -57, 4, 4, '#ef4b4b', { hl: false }) + bf(-30, 2.2, 6.4), 'rock', 0, -2, 4);
     },
   };
   Object.keys(PET).forEach((id) => (ART[id] = { pet: PET[id], box: PET[id].box, aura: PET[id].aura }));

@@ -1634,3 +1634,103 @@ svg.lhq-art {
     animation: none;
   }
 }
+
+/* ---------- 2026-12-20 · v2.17.19: toys that light up and spin ----------
+   every so often, and at once when the explorer is tapped (js/game.js toysGo restarts them): a spinner, a pinwheel or
+   a star whirls fast and slows down; glows (currentColor) go through the colours; bulbs and tiles flash one by one;
+   a spinning top's stripes whirl round */
+.pr-mv-rgb {
+  opacity: 0;
+}
+:is(.ex, .tbud) .pr-mv-spinw {
+  animation: mv-spinw 11s cubic-bezier(0.15, 0.6, 0.3, 1) 3s infinite;
+}
+@keyframes mv-spinw {
+  0% {
+    transform: rotate(0);
+  }
+  24%,
+  100% {
+    transform: rotate(1800deg);
+  }
+}
+:is(.ex, .tbud) .pr-mv-rgb {
+  animation: mv-rgb 11s linear 3s infinite;
+}
+@keyframes mv-rgb {
+  0% {
+    opacity: 0;
+    color: #ff3b5c;
+  }
+  2% {
+    opacity: 1;
+  }
+  6% {
+    color: #3fff6a;
+  }
+  10% {
+    color: #3fe0ff;
+  }
+  14% {
+    color: #4a6cff;
+  }
+  18% {
+    color: #ff3bd0;
+    opacity: 1;
+  }
+  24%,
+  100% {
+    opacity: 0;
+    color: #ff3b5c;
+  }
+}
+.pr-mv-bulb {
+  opacity: 0;
+}
+:is(.ex, .tbud) .pr-mv-bulb {
+  animation: mv-bulb 11s steps(1, end) 3s infinite;
+}
+@keyframes mv-bulb {
+  0% {
+    opacity: 1;
+  }
+  3% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  9% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  15% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  22%,
+  100% {
+    opacity: 0;
+  }
+}
+:is(.ex, .tbud) .pr-mv-tstripe {
+  animation: mv-tstripe 11s cubic-bezier(0.15, 0.6, 0.3, 1) 3s infinite;
+}
+@keyframes mv-tstripe {
+  0% {
+    transform: translateX(0);
+  }
+  24%,
+  100% {
+    transform: translateX(-560px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.ex, .tbud) :is(.pr-mv-spinw, .pr-mv-rgb, .pr-mv-bulb, .pr-mv-tstripe) {
+    animation: none;
+  }
+}

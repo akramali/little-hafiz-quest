@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.17.18';
+  const VERSION = '2.17.19';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -758,7 +758,12 @@
       share = lately.length ? lately.filter((k) => k.startsWith('i:')).length / lately.length : 1,
       wantItem = things.length && (!stickers.length || last === 's' || share < 0.6 || Math.random() < 0.5);
     if (wantItem) {
-      const list = other.length ? other : things,
+      // (v2.17.19) new arrivals first, half the time (while there are some still to win): new things were a sliver of
+      // the hundreds there are, so they hardly turned up
+      const fresh = things.filter((it) => it.fresh),
+        pool = fresh.length && Math.random() < 0.5 ? fresh : things,
+        pOther = pool.filter((it) => !recent.includes(it.slot)),
+        list = pOther.length ? pOther : pool,
         kinds = [...new Set(list.map((it) => it.slot))],
         slot = pick([...kinds, ...['hijab', ...(winterNow() ? ['neck', 'hands', 'neck', 'hands'] : [])].filter((k) => kinds.includes(k))]), // (v2.12.5: hijabs twice as likely, so girls can style theirs; v2.17.8: in winter, scarves and gloves three times as likely)
         kind = list.filter((it) => it.slot === slot),
@@ -5473,6 +5478,7 @@
           sfx.pop();
           break;
         }
+        if (b.dataset.k === 'explorer') toysGo(b); // (v2.17.19: toys light up and spin)
         poke(b);
         break;
       case 'pal': {
@@ -5806,6 +5812,7 @@
           sfx.pop();
           break;
         }
+        toysGo(b); // (v2.17.19)
         explorerMove(b.querySelector('svg.ex'));
         break;
       case 'summitok': {
@@ -6573,6 +6580,24 @@
     return true;
   }
   const n1 = (v) => Math.round(v * 100) / 100;
+  // (v2.17.19) the explorer tapped: the toys they wear (a spinner watch, a pinwheel, party shades, a twinkle crown, a
+  // disco shield…) light up and spin now; a buddy keeps its own (tapped itself)
+  function toysGo(el) {
+    const svg = el && el.querySelector('svg.ex');
+    if (!svg) return false;
+    const toys = [...svg.querySelectorAll('.pr-mv-spinw, .pr-mv-rgb, .pr-mv-bulb, .pr-mv-tstripe')].filter((p) => !p.closest('.ex-pet'));
+    if (!toys.length || reduceMotion) return false;
+    const dl = toys.map((p) => parseFloat(getComputedStyle(p).animationDelay) || 0),
+      m = Math.min(...dl);
+    toys.forEach((p) => (p.style.animation = 'none'));
+    void svg.getBoundingClientRect();
+    toys.forEach((p, j) => {
+      p.style.animation = '';
+      p.style.animationDelay = n1(dl[j] - m) + 's';
+    });
+    sfx.chime();
+    return true;
+  }
   function explorerMove(svg, prof, quiet) {
     if (!svg || reduceMotion) return;
     const back = svg.classList.contains('ex-back'),

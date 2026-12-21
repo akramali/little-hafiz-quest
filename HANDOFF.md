@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.18 (2026-12-19) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.19 (2026-12-20) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -186,6 +186,18 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   that way (up to 14px a frame, faster nearer the edge), the place under it lit again as the page moves (`pzRoll`,
   `pzOver`). The loop checks every frame that this drag is still on, on the puzzle, its ghost still there, and
   `endDrag` cancels it (the v2.16.17 rule). Test `v21712` (puzzle).
+- **Toys and new arrivals (v2.17.19):**
+  - *7 toys* (surprises): a spinner watch (the family's own: a see-through green three-armed spinner with gems), a
+    pinwheel stick, a star wand, a spinning top (buddy), party shades, a twinkle crown, a disco shield. Their show runs
+    every so often (an 11 s cycle, the show in its first quarter, css/art.css "toys": `.pr-mv-spinw` spins fast and
+    slows, `.pr-mv-rgb` glows through the colours in `currentColor`, `.pr-mv-bulb` flashes, `.pr-mv-tstripe` whirls a
+    top's stripes) and at once when the explorer is tapped (`toysGo`: map/start `poke`, My Explorer `exmove`; restarts
+    those parts, keeping their delays apart, not a buddy's). Glows are hidden at rest and on gift tiles.
+  - *New arrivals:* surprises were random over ~850 things and stickers, so new ones hardly turned up. Everything from
+    the winter things (`FRESH_FROM`, `wool-scarf` in `DROP_NEW`) on, and their colour and pattern versions, is
+    `fresh`; half the thing-gifts pick only from fresh ones still to win (about 2/3 of things given, 1/3 of all there
+    is). Nothing is held back by sūrah: surprises are only paced by stars (`surpriseRoom`); sūrah treasures are their own.
+  - Tests `v21719` (art); `v2123` "of 548 things", its girls' sample 150 surprises.
 - **v2.17.18 (one release):**
   - *15 buddies* (`PET`, in `DROP_NEW`): robot (waves: `.pr-mv-wave`), earth ball (its lands go round: `.pr-mv-erth`; tiny
     arms and feet), Saturn (ring rocks; arms, legs), sleepy moon, rocket pal (lift-off), tower crane (hook swings), bike,
