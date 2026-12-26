@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.17.20 (2026-12-20) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.17.21 (2026-12-26) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -186,6 +186,11 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   that way (up to 14px a frame, faster nearer the edge), the place under it lit again as the page moves (`pzRoll`,
   `pzOver`). The loop checks every frame that this drag is still on, on the puzzle, its ghost still there, and
   `endDrag` cancels it (the v2.16.17 rule). Test `v21712` (puzzle).
+- **5 more buddies (v2.17.21):** a phone (rings: `.pr-mv-ring` wiggle, its screen lit with a heart and ring lines:
+  `.pr-mv-glow`), a puzzle (Rubik's) cube (its top row twists: `.pr-mv-twist`, a clipped repeating strip), a light
+  bulb (`.pr-mv-glow`: lit a while, rays), a water bottle (bubbles rise: `.pr-mv-bub`), a toy jet plane (floats,
+  exhaust flickers; no weapons). All `fresh`. The rain cloud, sleepy moon and cat cushion already existed (v2.17.18).
+  "of 553 things" for a boy; `v21718` checks all 20 new buddies.
 - **Toys and new arrivals (v2.17.19):**
   - *7 toys* (surprises): a spinner watch (the family's own: a see-through green three-armed spinner with gems), a
     pinwheel stick, a star wand, a spinning top (buddy), party shades, a twinkle crown, a disco shield. Their show runs

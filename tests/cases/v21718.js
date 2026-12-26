@@ -21,10 +21,10 @@
   await click(d.querySelector('[data-act=begin]'), 1600);
   if (L.st().view !== 'house') { L.garden(true); L.go('house', { x: Math.round(HS.at(3, 3 * HS.ZW + 560, 0)[0]), fl: a.fl, face: 1 }); await wait(1200); }
   ok('the game opened again: still on', !!fan() && fan().classList.contains('on'));
-  const B = ['robot-buddy', 'earth-buddy', 'saturn-buddy', 'moon-buddy', 'rocket-pal', 'tower-crane', 'bike-buddy', 'blob-buddy', 'cloud-buddy', 'jelly-buddy', 'melon-buddy', 'blanket-bear', 'cat-cushion', 'sunflower-buddy', 'bread-buddy'];
+  const B = ['robot-buddy', 'earth-buddy', 'saturn-buddy', 'moon-buddy', 'rocket-pal', 'tower-crane', 'bike-buddy', 'blob-buddy', 'cloud-buddy', 'jelly-buddy', 'melon-buddy', 'blanket-bear', 'cat-cushion', 'sunflower-buddy', 'bread-buddy', 'phone-buddy', 'cube-buddy', 'bulb-buddy', 'bottle-buddy', 'jet-plane']; // (v2.17.21: + 5)
   const A2 = w.LHQ_ART, plain = A2.explorer({}, {}, { view: 'front' });
   const bad = B.filter((id) => { const it = A2.ITEMS.find((x) => x.id === id); return !it || !it.drop || it.slot !== 'pet' || A2.explorer({}, { pet: id }, { view: 'front' }) === plain || !/<path/.test(A2.item(id)); });
-  ok('15 new buddies among the surprises, each drawn and walking beside the explorer (no corgi: the puppy is one)', !bad.length && !A2.ITEMS.some((x) => x.id === 'corgi-buddy'), bad.join());
+  ok('20 new buddies among the surprises (v2.17.21: + a phone, a cube, a bulb, a bottle, a jet), each drawn and walking beside the explorer (no corgi: the puppy is one)', !bad.length && !A2.ITEMS.some((x) => x.id === 'corgi-buddy'), bad.join());
   ok('no errors', !errs.length, errs.join(' | '));
   done();
 })();

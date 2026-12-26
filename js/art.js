@@ -843,6 +843,8 @@
     // v2.17.19: toys that light up and spin (tap the explorer); (in place of a star wand and a disco shield: not this game's)
     ['spinner-watch', 'watch', 'Spinner watch'], ['pinwheel-stick', 'stick', 'Pinwheel stick'], ['bubble-wand', 'stick', 'Bubble wand'], ['top-buddy', 'pet', 'Spinning top'],
     ['party-shades', 'glasses', 'Party shades'], ['twinkle-crown', 'hat', 'Twinkle crown'], ['tile-shield', 'shield', 'Star-pattern shield'],
+    // v2.17.21: more buddies (a phone, a Rubik's cube, a light bulb, a water bottle, a toy jet plane)
+    ['phone-buddy', 'pet', 'Phone buddy'], ['cube-buddy', 'pet', 'Puzzle cube buddy'], ['bulb-buddy', 'pet', 'Light bulb buddy'], ['bottle-buddy', 'pet', 'Water bottle buddy'], ['jet-plane', 'pet', 'Jet plane'],
   ];
   const DROP_COLORS = [
     ['red', 'basic-shirt', 153], ['teal', 'basic-shirt', 330], ['olive', 'basic-pants', 199], ['purple', 'basic-shoes', 252], ['green', 'hoodie', 229],
@@ -3880,6 +3882,54 @@
       return shadow(16) + mv(toyGlow([[0, -26, 26]], 0.4) + F(body, '#ffffff') + '<clipPath id="' + id + '"><path d="' + body + '"/></clipPath>' + G('<g class="pr-mv-tstripe" data-o="1">' + stripes + '</g>', ' clip-path="url(#' + id + ')"') +
         F(crescent(0, -24, 22, 24, 6, 6), '#000', 0.12) + P(body, 'none') + S(rr(-3, -56, 6, 12, 2), '#8a5a35') + ball(0, -57, 4, 4, '#ef4b4b', { hl: false }) + bf(-30, 2.2, 6.4), 'rock', 0, -2, 4);
     },
+  };
+  // (v2.17.21) a phone (it rings: a buzz and a wiggle, its screen lit with a heart), a Rubik's cube (its top row twists),
+  // a light bulb (it lights up), a water bottle (bubbles rise in it), a toy jet plane (it floats, its exhaust flickers)
+  PET['phone-buddy'] = {
+    box: [-30, -64, 30, 3],
+    d: () =>
+      shadow(18) + EF(-7, -1, 4.6, 2.4, '#3a3f58') + EF(7, -1, 4.6, 2.4, '#3a3f58') +
+      '<g class="pr-mv-ring" data-o="1">' + S(rr(-15, -60, 30, 58, 8), '#3a3f58', rr(8, -60, 7, 58, 4)) + F(rr(-12, -55, 24, 46, 4), '#bfe8ff') + F(rr(-4, -58, 8, 2, 1), '#2b2340') + F(rr(-5, -6.6, 10, 1.6, 0.8), '#8d97b0') +
+      '<g class="pr-mv-glow" data-o="1">' + F(rr(-12, -55, 24, 46, 4), '#fff6b0', 0.85) + P('M0 -15C-8 -21 -7 -28 0 -24.4C7 -28 8 -21 0 -15Z', '#ff5d7a', sw(1.2)) + L('M-20 -46Q-24 -40 -20 -34M-25 -50Q-31 -40 -25 -30M20 -46Q24 -40 20 -34M25 -50Q31 -40 25 -30', '#4a8cff', 1.8) + '</g>' +
+      bf(-40, 2.4, 5.6) + '</g>',
+  };
+  PET['cube-buddy'] = {
+    box: [-30, -56, 30, 3],
+    d: () => {
+      const id = uid('cube'),
+        C6 = ['#ef4b4b', '#ffd23f', '#3fae6a', '#4a8cff', '#ff9f1c', '#ffffff'],
+        tile = (x, y, c) => F(rr(x + 0.8, y + 0.8, 10.4, 10.4, 2), c),
+        front = [[0, 1, 2], [3, 4, 5], [1, 3, 0]],
+        topRow = [3, 0, 4, 2, 5, 1, 3, 0, 4, 2, 5, 1].map((c, k) => tile(-18 + k * 12, -40, C6[c])).join('');
+      return shadow(22) + mv(S('M-18 -40L-10 -48H26L18 -40Z', '#2b2340') + [0, 1, 2].map((k) => F('M' + (-16 + k * 12) + ' -41L' + (-11 + k * 12) + ' -46H' + (-2 + k * 12) + 'L' + (-7 + k * 12) + ' -41Z', C6[(k + 2) % 6])).join('') +
+        S('M18 -40L26 -48V-12L18 -4Z', '#2b2340') + [0, 1, 2].map((k) => F('M19.4 ' + (-38 + k * 12) + 'L24.6 ' + (-44 + k * 12) + 'V' + (-35 + k * 12) + 'L19.4 ' + (-29 + k * 12) + 'Z', C6[(k + 4) % 6])).join('') +
+        S(rr(-18, -40, 36, 36, 3), '#2b2340') + '<clipPath id="' + id + '"><rect x="-18" y="-40" width="36" height="12"/></clipPath><g clip-path="url(#' + id + ')"><g class="pr-mv-twist" data-o="1">' + topRow + '</g></g>' +
+        front.slice(1).map((row, r) => row.map((c, k) => tile(-18 + k * 12, -28 + r * 12, C6[c])).join('')).join('') + bf(-18, 2.2, 6.4), 'bhop', 0, -22, 30, OCC);
+    },
+  };
+  PET['bulb-buddy'] = {
+    box: [-30, -64, 30, 3],
+    d: () =>
+      shadow(14) + '<g class="pr-mv-glow" data-o="1">' + CF(0, -36, 26, '#ffe26a', 0.45) + L('M0 -66V-72M-20 -56L-25 -61M20 -56L25 -61M-26 -36H-32M26 -36H32', '#ffc93a', 2.6) + '</g>' +
+      S(rr(-7, -18, 14, 12, 3), '#b8c4d6', rr(2, -18, 5, 12, 2)) + L('M-7 -14H7M-7 -10H7', '#8d97b0', 1.2) + S(rr(-4, -7, 8, 4, 2), '#5c6680') +
+      P('M-10 -20Q-16 -28 -15 -38Q-14 -52 0 -52Q14 -52 15 -38Q16 -28 10 -20Z', 'rgba(255,248,214,.9)', sw(2.2)) + '<g class="pr-mv-glow" data-o="1">' + F('M-10 -20Q-16 -28 -15 -38Q-14 -52 0 -52Q14 -52 15 -38Q16 -28 10 -20Z', '#ffe26a', 0.85) + '</g>' +
+      L('M-4 -20L-4 -27Q0 -30 4 -27L4 -20', '#c9a24a', 1.4) + E(-7, -44, 3, 5, '#fff', ' stroke="none" opacity=".7" transform="rotate(-25 -7 -44)"') + bf(-36, 2.2, 5.4),
+  };
+  PET['bottle-buddy'] = {
+    box: [-26, -66, 26, 3],
+    d: () => {
+      const bubbles = [[-3, -12, 1.8, 0], [3, -16, 1.4, 0], [0, -10, 1.2, 0]].map(([x, y, r], k) => '<g class="pr-mv-bub" data-o="1" style="animation-delay:' + (3 + k * 0.5).toFixed(2) + 's">' + C(x, y, r, 'rgba(255,255,255,.7)', ' stroke="#ffffff" stroke-width="0.8"') + '</g>').join('');
+      return shadow(14) + mv(S(rr(-7, -62, 14, 9, 3), '#2fb89a') + S(rr(-12, -54, 24, 52, 9), '#e8f6ff', rr(5, -54, 7, 52, 4)) + F('M-10 -34Q-5 -37 0 -34Q5 -31 10 -34V-11Q10 -4 3 -4H-3Q-10 -4 -10 -11Z', '#5fc0f0', 0.85) + bubbles +
+        F(rr(-9, -50, 4, 30, 2), '#ffffff', 0.6) + S(rr(-12, -30, 24, 9, 1), '#ffffff', null, null) + bf(-42, 2.2, 5), 'rock', 0, -2, 4);
+    },
+  };
+  PET['jet-plane'] = {
+    box: [-40, -60, 42, 3],
+    d: () =>
+      EF(0, 0, 22, 3.4, INK, 0.12) +
+      mv('<g class="pr-flame">' + F('M-30 -31Q-40 -28 -30 -25Z', '#ffb347') + F('M-30 -30Q-35 -28 -30 -26Z', '#fff3b0') + '</g>' + S('M-30 -34L-38 -50L-28 -50L-18 -36Z', '#3d7be0') +
+        S('M-30 -34Q-30 -22 -14 -22L22 -22Q36 -24 38 -30Q34 -36 20 -38L-14 -38Q-30 -38 -30 -34Z', '#7fc8ff', 'M-30 -30Q-28 -22 -14 -22L22 -22Q36 -24 38 -30Q20 -27 -30 -30Z') + L('M-24 -31H30', '#ffffff', 2.2) +
+        S('M-4 -28L-16 -10L-6 -10L10 -28Z', '#3d7be0') + S('M-6 -36L4 -44L10 -36Z', '#3d7be0') + S('M8 -38Q12 -46 22 -42Q26 -39 24 -37Z', '#d8f1ff') + cuteEyes(15, -39.4, 20.6, -40, 1.5, true) + F('M30 -29Q34 -30 37 -30', '#ef4b4b'), 'bloop', 0, -30, 40, OCC),
   };
   Object.keys(PET).forEach((id) => (ART[id] = { pet: PET[id], box: PET[id].box, aura: PET[id].aura }));
 
