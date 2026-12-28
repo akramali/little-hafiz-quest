@@ -1,9 +1,14 @@
 {
  "about": "What changed in each version, for families: short, only what affects play. The game shows the newest entry only (js/game.js).",
- "latest": "2.18.0",
+ "latest": "2.18.1",
  "versions": [
+  { "v": "2.18.1", "notes": [
+   "Car mode is now Listen mode: each sūrah plays with its Bismillah",
+   "Pull up the playlist, drag sūrahs into your order",
+   "Small visual tweaks"
+  ] },
   { "v": "2.18.0", "notes": [
-   "New Car mode 🔊 on the map: whole sūrahs, read without stopping",
+   "New Listen mode 🔊 on the map: whole sūrahs, recited without stopping",
    "Tick sūrahs to play, save up to 3 playlists, shuffle, repeat"
   ] },
   { "v": "2.17.21", "notes": [

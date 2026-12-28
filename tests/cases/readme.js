@@ -6,7 +6,7 @@
   const stime = { 114: 1520, 113: 1310, 112: 840, 111: 1460, 110: 980, 109: 1700, 108: 760, 107: 1210, 106: 690, 99: 1830 };
   const p = { id: 'pyusuf1', name: 'Yusuf', look: { skin: 2, hair: 'curly', hairColor: 0, hijabColor: 0, kid: 'boy' },
     outfit: { hat: 'kufi', top: 'green-vest', shoes: 'trail-boots', bag: 'little-backpack', pet: 'ladybug-buddy', glasses: 'everyday-glasses' },
-    prog, items: ['kufi', 'green-vest', 'trail-boots', 'little-backpack', 'ladybug-buddy', 'explorer-cap', 'rain-boots', 'leaf-cape'], stickers: ['star', 'moon', 'rainbow'], badge: 'star', pending: [], lost: [], made: true, at: 8, daily: '2099-01-01', time: 12310, stime };
+    prog, items: ['kufi', 'green-vest', 'trail-boots', 'little-backpack', 'ladybug-buddy', 'explorer-cap', 'rain-boots', 'leaf-cape'], stickers: ['star', 'moon', 'rainbow'], badge: 'star', pending: [], lost: [], made: true, at: 8, daily: '2099-01-01', wind: ['2099-01-01', ''], time: 12310, stime };
   localStorage.setItem('lhq2', JSON.stringify({ v: 2, cur: p.id, profiles: [p], prefs: { theme: 'light', sfx: false } }));
   const { w, d, L, idx } = await openGame();
   w.__bedtime = false; // (daytime pictures, whatever the clock says)
@@ -108,6 +108,31 @@
     svg.querySelectorAll('.ywl').forEach((e) => e.style.setProperty('--l', '.7'));
     svg.querySelector('.yfx').innerHTML = `<g>${[0, 1, 2, 3, 4, 5].map((j) => `<path d="M${cx + 82 + (j % 3) * 7} ${634 + j * 8} q-4 9 0 12 q4 -3 0 -12z" fill="#7fd8ff" stroke="#3d7be0" stroke-width="1.4"/>`).join('')}</g><text x="${cx + 120}" y="590" font-size="40" text-anchor="middle">✨</text>`;
     svg.querySelector('.ywet').innerHTML = `<path d="M${cx + 70} 650 q20 -9 46 -6 q22 2 18 8 q-6 7 -34 7 q-30 0 -30 -9z" fill="#6b4426" opacity=".34"/><path d="M${cx + 84} 650 q14 -4 26 -2 q8 3 -4 6 q-18 2 -22 -4z" fill="#4a2e1a" opacity=".3"/>`;
+  }
+  else if (shot === 'listen' || shot === 'playlist') {
+    // (v2.18.1) Listen mode: Al-Falaq playing, its third āyah's picture on the cover; playlist: the sheet pulled up
+    L.go('car', {});
+    await wait(400);
+    const C = L.car, A = C.audio;
+    await C.tim('listen-alafasy');
+    C.st().on = true;
+    C.st().i = C.st().order.indexOf(113);
+    if (shot === 'listen') {
+      A.src = 'audio/listen-alafasy/113.mp3';
+      for (let t = 0; t < 80 && !(A.duration > 0); t++) await wait(100);
+    }
+    A.currentTime = (w.__lhq.car.st().order.length, 17);
+    L.go('car', {});
+    await wait(600);
+    if (shot === 'playlist') {
+      d.querySelector('.car-plb').click(); await wait(600);
+      d.querySelector('.car-chk[data-n="109"]').click();
+    }
+  } else if (shot === 'study') {
+    // (v2.17.18) the study: the world map on the wall, a tick on each world done, pins on its sūrahs
+    L.garden(true);
+    L.go('house', { x: Math.round(w.LHQ_ART.HOUSE.at(2, 2255, 0)[0]), fl: 0 });
+    await wait(1200);
   }
   await wait(shot === 'summit' ? 9000 : 1500);
   done();

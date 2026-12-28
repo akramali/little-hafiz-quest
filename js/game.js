@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.18.0';
+  const VERSION = '2.18.1';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -219,7 +219,7 @@
     wordmean: false, // the meaning of each word (Word Steps, the muṣḥaf)
     asleep: [], // (v2.14.9) the explorers asleep in bed in My House (on this phone; reopening the game finds them there)
     sleptAt: {}, // (v2.17.18) when each went to bed: after the next sunrise they're up
-    car: { list: 'mem', repeat: 'all', shuffle: false, pics: true, light: null }, // (v2.18.0) Car mode: the playlist, repeat (all, one, off), shuffle
+    car: { list: 'mem', repeat: 'all', shuffle: false, pics: true }, // (v2.18.0) Listen mode: the playlist, repeat (all, one, off), shuffle, pictures per āyah
     house: {}, // (v2.17.5) each explorer's house as they left it (on this phone): { l: lights by room, c: blinds shut, p: projector }
   };
   const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5]; // (v2.8.4: 1.25× in, 0.25× out, too slow; v2.9.0: 2× out)
@@ -240,7 +240,7 @@
     const pool = best.length ? best : fresh.length ? fresh : all;
     return pool[(Math.random() * pool.length) | 0];
   }
-  // (v2.18.0) Car mode's playlists: three places, each a name, its sūrahs (Juz ʿAmma) and when it was saved
+  // (v2.18.0) Listen mode's playlists: three places, each a name, its sūrahs (Juz ʿAmma) and when it was saved
   const CAR_EMPTY = () => [0, 1, 2].map(() => ({ name: '', s: [], t: 0 }));
   function carSlot(c) {
     if (!c || typeof c !== 'object') return null;
@@ -281,7 +281,7 @@
       griddle: ['', 0, 0, 0, 0], // (v2.12.0) the Hidden Garden's own riddles, the same way
       gat: 0, // (v2.12.0) where the explorer stands in the Hidden Garden (its stop, from 0)
       buddy: ['', 0, 0], // the buddies at my tree: [day, fed that day, feeds in all] (v2.9.1)
-      carLists: CAR_EMPTY(), // (v2.18.0) Car mode's own playlists, three places: {name, s: sūrah numbers in order, t: when saved} (synced: the newer wins each place)
+      carLists: CAR_EMPTY(), // (v2.18.0) Listen mode's own playlists, three places: {name, s: sūrah numbers in order, t: when saved} (synced: the newer wins each place)
       wind: ['', ''], // (v2.16.0) the windmill: [the day it last blew the map's signs off by itself (once a week), the day its sticker was won (one a day)]
       grow: [0, '', []], // my tree: [growth from practice, day, sūrahs practised that day (a sūrah grows it once a day)]
       at: 0,
@@ -467,7 +467,7 @@
     else if (o.slow === true) out.speed = 0.75; // "slower recitation" (80%) before v2.5.2
     if (typeof o.reciter === 'string' && /^[a-z0-9-]{2,32}$/.test(o.reciter)) out.reciter = o.reciter;
     out.asleep = Array.isArray(o.asleep) ? o.asleep.filter((id) => typeof id === 'string' && id.length < 40).slice(0, MAX_EXPLORERS) : [];
-    out.car = { list: ['mem', 'now', 'all', 'c0', 'c1', 'c2'].includes(o.car && o.car.list) ? o.car.list : 'mem', repeat: ['all', 'one', 'off'].includes(o.car && o.car.repeat) ? o.car.repeat : 'all', shuffle: !!(o.car && o.car.shuffle), pics: !(o.car && o.car.pics === false), light: o.car && typeof o.car.light === 'boolean' ? o.car.light : null };
+    out.car = { list: ['mem', 'now', 'all', 'c0', 'c1', 'c2'].includes(o.car && o.car.list) ? o.car.list : 'mem', repeat: ['all', 'one', 'off'].includes(o.car && o.car.repeat) ? o.car.repeat : 'all', shuffle: !!(o.car && o.car.shuffle), pics: !(o.car && o.car.pics === false) };
     out.sleptAt = {};
     if (o.sleptAt && typeof o.sleptAt === 'object') out.asleep.forEach((id) => isFinite(o.sleptAt[id]) && (out.sleptAt[id] = +o.sleptAt[id]));
     out.house = {};
@@ -1017,7 +1017,7 @@
       toast('The reciter is switched off in the Grown-up Corner');
       return;
     }
-    carHalt(); // (v2.18.0: Car mode's recitation stops for this one)
+    carHalt(); // (v2.18.0: Listen mode's recitation stops for this one)
     unlockAudio();
     const id = opts.reciter || reciter().id;
     playRec = id;
@@ -2399,7 +2399,7 @@
       <button class="icon-btn hud-bag hud-me" data-act="bag" aria-label="My explorer: dress up, collection and achievements"><span class="phead">${explorer({ cls: 'mini' })}</span>${prof.fresh.length ? NEWDOT : ''}</button>
     </div>
     <button class="wr-toggle jbtn" data-act="journal" aria-label="My journal: ${prof.found.length} of ${JKEYS.size} found">${BOOK_IC}<span class="wr-cur">Journal</span>${riddleOpen(prof) ? NEWDOT : ''}</button>
-    ${inGarden ? '' : `<button class="wr-toggle cbtn" data-act="car" aria-label="Car mode: listen to whole sūrahs">${WHEEL_IC}<span class="wr-cur">Car</span></button>`}
+    ${inGarden ? '' : `<button class="wr-toggle cbtn" data-act="car" aria-label="Listen mode: whole sūrahs, one after another">${WHEEL_IC}<span class="wr-cur">Listen</span></button>`}
     <button class="wr-toggle tbtn" data-act="tree" aria-label="My tree"><span class="tbtn-ic">${ART.props['meadow-tree'] || '🌳'}</span><span class="wr-cur">My Tree</span></button>
     ${bedtimeOpen() ? `<button class="mmoon" data-act="bedtime" aria-label="Bedtime by the campfire"><span class="mm-moon">${MOON_IC}</span><i class="mz">z</i><i class="mz">z</i><i class="mz">z</i></button>` : ''}
     ${heroReady(prof) && prefs.teacher ? `<div class="mapfoot"><button class="btn small eldtest" data-act="challenge" aria-label="Take your Teacher’s test"><span class="eldtest-ic">${elderArt('')}</span>Test</button></div>` : ''}
@@ -5093,6 +5093,7 @@
     if (!b) return;
     const act = b.dataset.act,
       s = S[st.i];
+    if (st.view === 'car' && b.closest('.carscr,.carpick')) carPop(b); // (v2.18.0: Listen mode's buttons bounce)
     // (v2.14.0) a picture riddle on the map: any other button ends it (its stops answer it, they don't open)
     if (riddleOn && riddleOn.pic && st.view === 'map' && !['rhint', 'riddleoff', 'surah'].includes(act)) {
       riddleOn = null;
@@ -5779,7 +5780,7 @@
         }
         break;
       }
-      // (v2.18.0) Car mode
+      // (v2.18.0) Listen mode
       case 'car':
         sfx.tap();
         go('car', {});
@@ -5795,12 +5796,12 @@
         break;
       case 'carat': {
         // a sūrah's name: play it (an unticked one is ticked first)
+        if (car.dragged) break;
         sfx.tap();
         const i = +b.dataset.i;
         car.off.delete(car.order[i]);
-        car.pl = false;
         carStart(i);
-        render();
+        carSheet(false);
         break;
       }
       case 'carsel': {
@@ -5813,11 +5814,21 @@
         break;
       }
       case 'carall':
-        // all ticked, or none
         sfx.tap();
         if (car.off.size) car.off.clear();
         else car.order.forEach((nn) => car.off.add(nn));
         carPaint();
+        break;
+      case 'carpick':
+        carPickAsk();
+        break;
+      case 'carlist':
+        sfx.tap();
+        prefs.car.list = b.dataset.l;
+        save();
+        hideModal();
+        carOrder(true);
+        carList();
         break;
       case 'carkeep':
         carKeepAsk();
@@ -5837,7 +5848,7 @@
         hideModal();
         carOrder(true);
         toast(`Deleted “${esc(name)}”`);
-        render();
+        carList();
         break;
       }
       case 'carrep':
@@ -5845,13 +5856,15 @@
         prefs.car.repeat = { all: 'one', one: 'off', off: 'all' }[prefs.car.repeat];
         save();
         carPaint();
+        carPill({ all: 'Repeat all', one: 'Repeat this sūrah', off: 'Play once, in order' }[prefs.car.repeat]);
         break;
       case 'carmix':
         sfx.tap();
         prefs.car.shuffle = !prefs.car.shuffle;
         save();
-        carOrder(true);
-        render(); // (the list in its new order)
+        carOrder(true, true);
+        carList();
+        carPill(prefs.car.shuffle ? 'Shuffle on' : 'Shuffle off');
         break;
       case 'cardim':
         sfx.tap();
@@ -5862,21 +5875,12 @@
         sfx.tap();
         prefs.car.pics = !prefs.car.pics;
         save();
-        b.classList.toggle('on', prefs.car.pics);
-        b.setAttribute('aria-pressed', prefs.car.pics);
         carPaint();
-        break;
-      case 'carlook':
-        sfx.tap();
-        prefs.car.light = !carLight();
-        save();
-        render();
+        carPill(prefs.car.pics ? 'Pictures follow each āyah' : 'Pictures off');
         break;
       case 'carpl':
-        // ☰ the playlist: it opens over the cover, between the title and the controls
         sfx.tap();
-        car.pl = !car.pl;
-        render();
+        carSheet(!car.pl);
         break;
       case 'carsave':
         carSaveAll();
@@ -10332,31 +10336,32 @@
     sbDrawer(false);
     sbPaint();
   }
-  /* ================= CAR MODE (v2.18.0) =================
-     For listening on the way (revision): each sūrah as one continuous recording, the reciter flowing from āyah to āyah
-     (Quran.com's, re-encoded small: audio/qdc-<reciter>/, tools/build_car_audio.py; the live California recording is
-     continuous already), its reciter's own Basmalah first (their EveryAyah 001). The rest of the game keeps the
-     EveryAyah recordings. Playlists: memorized, in progress, all of Juz ʿAmma, the explorer's own list. Repeat all /
-     one / off, shuffle; dim (a near-black screen, kept on). Its own player plays whole files one after another (no
-     timer: a phone keeps playing with the screen off or the app in the background), and the phone's media controls
-     (lock screen, notification, car and headphone buttons) play, pause, skip. A sūrah not saved yet downloads first
-     (asked when big); the next one downloads quietly while this one plays. Leaving the screen pauses it. */
-  // (a speaker: it's a listening mode; the user's choice over a steering wheel)
+  /* ================= LISTEN MODE (v2.18.0, first called Car mode) =================
+     A music player for revision on the way (the speaker on the map; the view is still called 'car'). Each sūrah is ONE
+     continuous recording, its reciter's own Basmalah joined on the front (Quran.com's whole-sūrah recordings:
+     audio/listen-<reciter>/; the live California one from its own files; built by
+     tools/build_car_audio.py). The rest of the game keeps the EveryAyah recordings. Its own player plays whole files
+     one after another (no timer: a phone keeps playing with the screen off or the app in the background), and the
+     phone's media controls (lock screen, notification, car and headphone buttons) play, pause, skip, seek.
+     The playlist is a sheet pulled up over the cover (it follows the finger, like a phone's notification shade);
+     its picker is a card like Who's playing; ticks choose what plays this time; rows drag into a new order (this
+     time only, until saved as one of three playlists, synced with the explorer). Repeat all / one / off, shuffle,
+     pictures that follow each āyah (and the seek bar while dragged), dim. The look follows the game's theme. */
   const WHEEL_IC = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15H13L22 8V32L13 25H7Z" fill="#ffd23f" stroke="#2b2340" stroke-width="2.6" stroke-linejoin="round"/><path d="M27 14Q31 20 27 26M31 10Q38 20 31 30" fill="none" stroke="#2b2340" stroke-width="5" stroke-linecap="round"/><path d="M27 14Q31 20 27 26M31 10Q38 20 31 30" fill="none" stroke="#4a8cff" stroke-width="2.4" stroke-linecap="round"/></svg>';
-  const CAR_OF = { alafasy: 'qdc-alafasy', minshawi: 'qdc-minshawi', abdulbasit: 'qdc-abdulbasit', 'husary-muallim': 'qdc-husary-muallim', 'alafasy-california': 'alafasy-california' };
-  const carRec = () => CAR_OF[reciter().id] || 'qdc-alafasy';
+  const LISTEN_OF = ['alafasy', 'alafasy-california', 'husary-muallim', 'minshawi', 'abdulbasit']; // (each has audio/listen-<id>/)
+  const carRec = () => 'listen-' + (LISTEN_OF.includes(reciter().id) ? reciter().id : 'alafasy');
   const carAudio = new Audio();
   carAudio.preload = 'auto';
-  const car = { on: false, order: [], off: new Set(), i: 0, part: 0, dim: false, pl: false, seeking: false, tickFor: -1, tok: 0, url: '' };
+  const car = { on: false, order: [], off: new Set(), i: 0, dim: false, pl: false, seeking: false, seekT: 0, tickFor: -1, tok: 0, url: '', dragged: false };
   // the sūrahs of the playlist chosen (Juz ʿAmma, the journey's order: An-Nās first; a saved one, its own order)
-  function carPool() {
-    const prof = P(),
-      l = prefs.car.list;
+  function carPool(l) {
+    const prof = P();
+    l = l || prefs.car.list;
     if (/^c[0-2]$/.test(l)) return ((prof.carLists || [])[+l[1]] || { s: [] }).s.map((n) => BYN[n]).filter((s) => s && !s.garden);
     return J.filter((s) => (l === 'all' ? true : l === 'mem' ? surahDone(s, prof) : !!prof.prog[s.n] && !surahDone(s, prof)));
   }
-  // the playlist in playing order (shuffled if asked). The ticks only choose which of it play this time: they start all
-  // ticked, and a new playlist ticks all again (again: the one playing keeps its place, or stops when it left the list)
+  // the playlist in playing order (shuffled if asked). Ticks choose which play this time: all ticked to start, and a
+  // new playlist ticks all again. Again: the one playing keeps its place, or stops when it left the list
   function carOrder(again, keepTicks) {
     const cur = car.on ? car.order[car.i] : null;
     let o = carPool().map((s) => s.n);
@@ -10380,56 +10385,494 @@
     }
     return -1;
   }
-  const carFirst = () => car.order.findIndex((nn) => !car.off.has(nn));
+  const carFirst = () => Math.max(0, car.order.findIndex((nn) => !car.off.has(nn)));
   const carPlaying = () => car.order.filter((nn) => !car.off.has(nn));
   const carSaved = () => (P().carLists || CAR_EMPTY()).map((c, k) => [k, c]).filter(([, c]) => c.s.length);
-  const CAR_LISTS = [['mem', 'Memorized'], ['now', 'In progress'], ['all', 'All Juz ʿAmma']];
+  const CAR_LISTS = [['mem', 'Memorized', '🌿'], ['now', 'In progress', '📖'], ['all', 'All Juz ʿAmma', '📚']];
+  const carListName = (l) => (CAR_LISTS.find((x) => x[0] === l) || [, (/^c/.test(l) && ((P().carLists || [])[+l[1]] || {}).name) || 'My list'])[1];
+  const carLight = () => !isNight();
+  const carTime = (t) => (isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00');
   const ln = (d, w) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w || 2}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const LOOP = 'M4 11V9Q4 7 6 7H19M16 4L19 7L16 10M20 13V15Q20 17 18 17H5M8 20L5 17L8 14';
   const CAR_IC = {
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 5.2L19 12L8.4 18.8Z" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>',
     pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.4" y="5" width="3.8" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="3.8" height="14" rx="1.4" fill="currentColor"/></svg>',
     prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="6" width="2.6" height="12" rx="1.1" fill="currentColor"/><path d="M13 12L19.4 6.6V17.4Z M7.6 12L13.8 6.6V17.4Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
     next: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="16.8" y="6" width="2.6" height="12" rx="1.1" fill="currentColor"/><path d="M11 12L4.6 6.6V17.4Z M16.4 12L10.2 6.6V17.4Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
     shuffle: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M3 7H7Q10 7 12 12T17 17H21M3 17H7Q9 17 10 15.4M14 8.6Q15 7 17 7H21M18 4L21 7L18 10M18 14L21 17L18 20') + '</svg>',
-    repeat: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M4 11V9Q4 7 6 7H19M16 4L19 7L16 10M20 13V15Q20 17 18 17H5M8 20L5 17L8 14') + '</svg>',
+    noshuffle: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M3 7H7Q10 7 12 12T17 17H21M3 17H7Q9 17 10 15.4M14 8.6Q15 7 17 7H21') + '</svg>',
+    rep_all: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln(LOOP) + '</svg>',
+    rep_one: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln(LOOP) + '<text x="12" y="14.6" text-anchor="middle" font-size="7.6" font-weight="900" font-family="Baloo 2, sans-serif" fill="currentColor">1</text></svg>',
+    rep_off: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M3 12H19M15 8L19 12L15 16') + ln('M3 6.5H11M3 17.5H11', 1.6) + '</svg>',
     list: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M3 6H16M3 11H12M3 16H9M17 9V17') + '<circle cx="15" cy="17.4" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/>' + ln('M17 9L21 8') + '</svg>',
-    star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6L14.5 9L20.4 9.6L16 13.6L17.3 19.4L12 16.4L6.7 19.4L8 13.6L3.6 9.6L9.5 9Z" fill="var(--fill, none)" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
-    down: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M5 9L12 16L19 9', 2.4) + '</svg>',
-    moon: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M19 14.6A7.6 7.6 0 1 1 9.4 5A6 6 0 0 0 19 14.6Z') + '</svg>',
-    sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/>' + ln('M12 2.6V4.6M12 19.4V21.4M2.6 12H4.6M19.4 12H21.4M5.4 5.4L6.8 6.8M17.2 17.2L18.6 18.6M5.4 18.6L6.8 17.2M17.2 6.8L18.6 5.4') + '</svg>',
     dim: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.6" width="12" height="18.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="11" r="2.6" fill="currentColor" opacity=".55"/>' + ln('M10 18H14') + '</svg>',
+    save: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M12 4V15M7 10.6L12 15.6L17 10.6M5 20H19') + '</svg>',
+    pics: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.6" width="18" height="14.8" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.6" cy="9.6" r="1.8" fill="currentColor"/>' + ln('M4 17L9.6 12.4L13 15.2L16 12.6L20.4 16.4') + '</svg>',
     all: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>' + ln('M7.6 12.2L10.8 15.4L16.6 8.8', 2.4) + '</svg>',
     keep: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M3 6H14M3 11H14M3 16H10M18 12V20M14 16H22') + '</svg>',
     bin: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M4 7H20M9.5 7V4.6H14.5V7M6.4 7L7.4 20H16.6L17.6 7M10.2 11V16M13.8 11V16') + '</svg>',
-    pics: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.6" width="18" height="14.8" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.6" cy="9.6" r="1.8" fill="currentColor"/>' + ln('M4 17L9.6 12.4L13 15.2L16 12.6L20.4 16.4') + '</svg>',
-    save: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M12 4V15M7 10.6L12 15.6L17 10.6M5 20H19') + '</svg>',
+    grip: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M5 9H19M5 15H19', 2.2) + '</svg>',
+    tick: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M6.5 12.5L10.5 16.5L17.5 8.5', 2.8) + '</svg>',
   };
-  const carLight = () => (prefs.car.light == null ? !isNight() : prefs.car.light);
-  const carTime = (t) => (isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00');
+  function carRows() {
+    if (!car.order.length) return `<p class="car-none">${prefs.car.list === 'mem' ? 'No sūrahs memorized yet: try All Juz ʿAmma.' : 'Nothing in progress right now.'}</p>`;
+    return car.order
+      .map((nn, i) => {
+        const s = BYN[nn];
+        return `<div class="car-row" data-n="${nn}"><button class="car-go" data-act="carat" data-i="${i}"><span class="car-th" style="--sc:${s.color}">${s.icon}</span><span class="car-tx"><b>${s.name}</b><small>Sūrah ${s.n} · ${s.ayat.length} āyāt</small></span></button><button class="car-chk" data-act="carsel" data-n="${nn}" aria-label="Play ${s.name} this time">${CAR_IC.tick}</button><span class="car-grip" aria-label="Drag to move">${CAR_IC.grip}</span></div>`;
+      })
+      .join('');
+  }
   V.car = () => {
     if (!car.on || !car.order.length) carOrder(false, true);
-    const l = prefs.car.list,
-      mine = /^c[0-2]$/.test(l);
-    const rows = car.order.map((nn, i) => {
-      const s = BYN[nn];
-      return `<div class="car-row${car.on && i === car.i ? ' now' : ''}"><button class="car-go" data-act="carat" data-i="${i}"><span class="car-th" style="--sc:${s.color}">${s.icon}</span><span class="car-tx"><b>${s.name}</b><small>Sūrah ${s.n} · ${s.ayat.length} āyāt</small></span></button><button class="car-chk" data-act="carsel" data-n="${nn}" aria-label="Play ${s.name} this time"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5L10.5 16.5L17.5 8.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
-    });
-    const opts = [...CAR_LISTS, ...carSaved().map(([k, c]) => ['c' + k, c.name || `My list ${k + 1}`])];
+    const rn = (RECITERS.find((r) => r.id === reciter().id) || {}).name || '';
     return `<div class="screen carscr${car.dim ? ' dim' : ''}${car.pl ? ' pl' : ''}${carLight() ? ' light' : ''}">
-    <div class="car-top"><button class="car-i" data-act="${car.pl ? 'carpl' : 'back'}" data-to="map" aria-label="${car.pl ? 'Close the playlist' : 'Close Car mode'}">${CAR_IC.down}</button><span class="car-hd">${WHEEL_IC}<b>Car mode</b></span><button class="car-i car-look" data-act="carlook" aria-label="${carLight() ? 'Dark look' : 'Light look'}">${carLight() ? CAR_IC.moon : CAR_IC.sun}</button><button class="car-i" data-act="cardim" aria-label="Dim the screen">${CAR_IC.dim}</button><button class="car-i" data-act="carsave" aria-label="Save these recitations for offline">${CAR_IC.save}</button></div>
+    <div class="car-top"><button class="icon-btn" data-act="back" data-to="map" aria-label="Back">${ICON.back}</button><div class="car-hd"><b>Listen</b><small>${esc(rn)}</small></div><div class="car-tools"><button class="car-i" data-act="carkeep" aria-label="Save as a playlist">${CAR_IC.keep}</button><button class="car-i" data-act="cardim" aria-label="Dim the screen">${CAR_IC.dim}</button><button class="car-i" data-act="carsave" aria-label="Save for offline">${CAR_IC.save}</button></div></div>
     <div class="car-main">
-      <div class="car-art"></div>
-      <div class="car-title"></div>
-      <div class="car-pl" aria-hidden="${!car.pl}"><div class="car-count"><label class="car-dd">${CAR_IC.list}<select class="car-sel" aria-label="Playlist">${opts.map(([k, t]) => `<option value="${k}"${k === l ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select><span class="car-caret">▾</span></label><b class="car-cnt"></b>${car.order.length ? `<button class="car-i car-all" data-act="carall" aria-label="Tick all or none">${CAR_IC.all}</button><button class="car-i" data-act="carkeep" aria-label="Save as a playlist">${CAR_IC.keep}</button>` : ''}${mine ? `<button class="car-i" data-act="carcut" aria-label="Delete this playlist">${CAR_IC.bin}</button>` : ''}</div>
-        <div class="car-list">${rows.join('') || `<p class="car-none">${l === 'mem' ? 'No sūrahs memorized yet: try All Juz ʿAmma.' : 'Nothing in progress right now.'}</p>`}</div></div>
+      <div class="car-face"><div class="car-art"></div><div class="car-title"></div></div>
+      <div class="car-sheet" aria-hidden="${!car.pl}"><div class="car-shead"><i class="car-handle"></i><div class="car-count"><button class="car-pickb" data-act="carpick" aria-label="Choose a playlist">${CAR_IC.list}<b>${esc(carListName(prefs.car.list))}</b><span class="car-caret">▾</span></button><b class="car-cnt"></b><button class="car-i car-all" data-act="carall" aria-label="Tick all or none">${CAR_IC.all}</button>${/^c[0-2]$/.test(prefs.car.list) ? `<button class="car-i" data-act="carcut" aria-label="Delete this playlist">${CAR_IC.bin}</button>` : ''}</div></div>
+        <div class="car-list">${carRows()}</div></div>
     </div>
-    <div class="car-mid"><button class="car-i${car.pl ? ' on' : ''}" data-act="carpl" aria-label="Playlist" aria-expanded="${!!car.pl}">${CAR_IC.list}</button><button class="car-i car-pics${prefs.car.pics ? ' on' : ''}" data-act="carpics" aria-pressed="${prefs.car.pics}" aria-label="Pictures follow each āyah">${CAR_IC.pics}</button><span class="car-ay"></span></div>
-    <div class="car-seek"><b class="car-big"></b><div class="car-track"><i class="car-ticks"></i><input class="car-seek-in" type="range" min="0" max="1000" value="0" aria-label="Seek"></div><div class="car-times"><span class="car-t0">0:00</span><span class="car-t1">0:00</span></div></div>
-    <div class="car-ctl"><button class="car-i car-mix" data-act="carmix" aria-label="Shuffle">${CAR_IC.shuffle}</button><button class="car-i car-sk" data-act="carprev" aria-label="Back">${CAR_IC.prev}</button><button class="car-pp" data-act="carplay" aria-label="Play or pause"></button><button class="car-i car-sk" data-act="carnext" aria-label="Next">${CAR_IC.next}</button><button class="car-i car-rep" data-act="carrep" aria-label="Repeat">${CAR_IC.repeat}<i class="car-one">1</i></button></div>
-    <div class="car-dim" data-act="cardim" aria-hidden="${!car.dim}"><div class="car-dim-t"></div><button class="car-pp" data-act="carplay" aria-label="Play or pause"></button><small>Tap to brighten</small></div>
+    <div class="car-mid"><button class="car-i car-plb" data-act="carpl" aria-label="Playlist">${CAR_IC.list}</button><button class="car-i car-pics" data-act="carpics" aria-label="Pictures follow each āyah">${CAR_IC.pics}</button><span class="car-ay"></span></div>
+    <div class="car-seek"><b class="car-big"></b><b class="car-skay"></b><div class="car-track"><i class="car-ticks"></i><input class="car-seek-in" type="range" min="0" max="1000" value="0" aria-label="Seek"></div><div class="car-times"><span class="car-t0">0:00</span><span class="car-t1">0:00</span></div></div>
+    <div class="car-ctl"><span class="car-pill" aria-live="polite"></span><button class="car-i car-mix" data-act="carmix" aria-label="Shuffle"></button><button class="car-i car-sk" data-act="carprev" aria-label="Back">${CAR_IC.prev}</button><button class="car-pp" data-act="carplay" aria-label="Play or pause"></button><button class="car-i car-sk" data-act="carnext" aria-label="Next">${CAR_IC.next}</button><button class="car-i car-rep" data-act="carrep" aria-label="Repeat"></button></div>
+    <div class="car-dim" data-act="cardim"><div class="car-dim-t"></div><button class="car-pp" data-act="carplay" aria-label="Play or pause"></button><small>Tap to brighten</small></div>
   </div>`;
   };
-  // 💾 the ticked sūrahs saved as one of three playlists (a name; a place, replacing what's there)
+  const carEl = (q) => $app.querySelector(q);
+  function carPop(b) {
+    b.classList.remove('pop');
+    void b.offsetWidth;
+    b.classList.add('pop');
+  }
+  let pillT = 0;
+  function carPill(t) {
+    const p = carEl('.car-pill');
+    if (!p) return;
+    p.textContent = t;
+    p.classList.add('on');
+    clearTimeout(pillT);
+    pillT = setTimeout(() => p.classList.remove('on'), 1400);
+  }
+  // the playlist sheet: up or down (with its slide), the list kept as it is
+  function carSheet(open) {
+    car.pl = !!open;
+    const scr = carEl('.carscr'),
+      sh = carEl('.car-sheet');
+    if (!scr) return;
+    sh.style.transition = '';
+    sh.style.transform = '';
+    carEl('.car-face').style.opacity = '';
+    scr.classList.toggle('pl', car.pl);
+    sh.setAttribute('aria-hidden', !car.pl);
+    if (car.pl) {
+      const now = sh.querySelector('.car-row.now');
+      if (now) now.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  // the list drawn again in place (a new playlist, shuffle, a move): the sheet stays where it is
+  function carList() {
+    const sh = carEl('.car-sheet');
+    if (!sh) return;
+    sh.querySelector('.car-list').innerHTML = carRows();
+    sh.querySelector('.car-pickb b').textContent = carListName(prefs.car.list);
+    const cut = sh.querySelector('[data-act=carcut]'),
+      mine = /^c[0-2]$/.test(prefs.car.list);
+    if (mine && !cut) sh.querySelector('.car-count').insertAdjacentHTML('beforeend', `<button class="car-i" data-act="carcut" aria-label="Delete this playlist">${CAR_IC.bin}</button>`);
+    if (!mine && cut) cut.remove();
+    carPaint();
+  }
+  // the sheet following a finger: from the cover (up, to open) or its top or a list scrolled to its top (down, to close)
+  function carShade(y0) {
+    const sh = carEl('.car-sheet'),
+      face = carEl('.car-face'),
+      H = sh.offsetHeight + 24,
+      base = car.pl ? 0 : H;
+    let off = base,
+      last = y0,
+      lt = performance.now(),
+      v = 0;
+    sh.style.transition = 'none';
+    return {
+      move(y) {
+        const now = performance.now();
+        v = (y - last) / Math.max(1, now - lt);
+        last = y;
+        lt = now;
+        off = Math.max(0, Math.min(H, base + (y - y0)));
+        sh.style.transform = `translateY(${off}px)`;
+        face.style.opacity = (0.25 + 0.75 * (off / H)).toFixed(2);
+        carEl('.carscr').classList.add('shading');
+      },
+      end() {
+        carEl('.carscr').classList.remove('shading');
+        carSheet(v < -0.35 ? true : v > 0.35 ? false : off < H / 2);
+      },
+    };
+  }
+  function carMount() {
+    const scr = carEl('.carscr');
+    if (!scr) return;
+    const inp = carEl('.car-seek-in'),
+      sk = carEl('.car-seek'),
+      main = carEl('.car-main'),
+      list = carEl('.car-list'),
+      sh = carEl('.car-sheet');
+    // dragging the seek bar: it thickens, the time shows big and the āyah over its right end; with pictures on, the
+    // cover shows that āyah; the recording moves when let go
+    const drag = () => {
+      car.seeking = true;
+      sk.classList.add('scrub');
+      car.seekT = carAudio.duration ? (inp.value / 1000) * carAudio.duration : 0;
+      const big = sk.querySelector('.car-big');
+      big.textContent = carTime(car.seekT);
+      big.style.left = (inp.value / 10).toFixed(1) + '%';
+      carPaint();
+    };
+    car.tickFor = -1;
+    carPaint();
+    if (main._car) return; // (drawn again in place, morphKids keeps the elements: their listeners are there already)
+    main._car = 1;
+    inp.addEventListener('pointerdown', drag);
+    inp.addEventListener('input', drag);
+    inp.addEventListener('change', () => {
+      if (carAudio.duration) carAudio.currentTime = (inp.value / 1000) * carAudio.duration;
+      car.seeking = false;
+      sk.classList.remove('scrub');
+      carPaint();
+    });
+    // the shade: a pointer on the cover or the sheet's top; touches on the list when it's at its top
+    let sd = null,
+      sy = 0,
+      sid = null;
+    main.addEventListener('pointerdown', (e) => {
+      if (e.button || e.target.closest('.car-list,.car-grip')) return;
+      if (!car.pl && e.target.closest('.car-sheet')) return;
+      sy = e.clientY;
+      sid = e.pointerId;
+      sd = null;
+    });
+    main.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== sid) return;
+      if (!sd && Math.abs(e.clientY - sy) > 8) {
+        sd = carShade(sy);
+        try {
+          main.setPointerCapture(e.pointerId);
+        } catch (er) {}
+      }
+      if (sd) sd.move(e.clientY);
+    });
+    const up = (e) => {
+      if (e.pointerId !== sid) return;
+      sid = null;
+      if (sd) {
+        sd.end();
+        sd = null;
+        car.dragged = true;
+        setTimeout(() => (car.dragged = false), 60);
+      }
+    };
+    main.addEventListener('pointerup', up);
+    main.addEventListener('pointercancel', up);
+    main.addEventListener('click', (e) => car.dragged && (e.stopPropagation(), e.preventDefault()), true);
+    let ty = 0,
+      td = null;
+    list.addEventListener('touchstart', (e) => ((ty = e.touches[0].clientY), (td = null)), { passive: true });
+    list.addEventListener(
+      'touchmove',
+      (e) => {
+        if (car.moving) return;
+        const y = e.touches[0].clientY;
+        if (!td && list.scrollTop <= 0 && y - ty > 8) td = carShade(ty);
+        if (td) {
+          e.preventDefault();
+          td.move(y);
+        }
+      },
+      { passive: false },
+    );
+    list.addEventListener('touchend', () => td && (td.end(), (td = null)));
+    // a row dragged by its grip into a new place (this time only; saved only by Save as a playlist)
+    sh.addEventListener('pointerdown', (e) => {
+      const gr = e.target.closest('.car-grip');
+      if (!gr) return;
+      e.preventDefault();
+      carMove(gr.parentNode, e);
+    });
+  }
+  function carMove(row, e) {
+    const list = carEl('.car-list'),
+      rows = [...list.querySelectorAll('.car-row')],
+      from = rows.indexOf(row),
+      h = row.offsetHeight,
+      y0 = e.clientY,
+      s0 = list.scrollTop,
+      id = e.pointerId;
+    let to = from,
+      py = y0,
+      raf = 0;
+    car.moving = true;
+    row.classList.add('moving');
+    try {
+      row.setPointerCapture(id);
+    } catch (er) {}
+    const place = () => {
+      const dy = py - y0 + (list.scrollTop - s0);
+      row.style.transform = `translateY(${dy}px)`;
+      to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / h)));
+      rows.forEach((r, k) => {
+        if (r === row) return;
+        r.style.transform = k > from && k <= to ? `translateY(${-h}px)` : k < from && k >= to ? `translateY(${h}px)` : '';
+      });
+    };
+    const roll = () => {
+      const r = list.getBoundingClientRect(),
+        sp = py < r.top + 44 ? -8 : py > r.bottom - 44 ? 8 : 0;
+      if (sp) {
+        list.scrollTop += sp;
+        place();
+      }
+      raf = requestAnimationFrame(roll);
+    };
+    raf = requestAnimationFrame(roll);
+    const mv = (ev) => ev.pointerId === id && ((py = ev.clientY), place());
+    const end = (ev) => {
+      if (ev.pointerId !== id) return;
+      cancelAnimationFrame(raf);
+      row.removeEventListener('pointermove', mv);
+      row.removeEventListener('pointerup', end);
+      row.removeEventListener('pointercancel', end);
+      car.moving = false;
+      if (to !== from) {
+        const cur = car.order[car.i],
+          [nn] = car.order.splice(from, 1);
+        car.order.splice(to, 0, nn);
+        car.i = Math.max(0, car.order.indexOf(cur));
+        sfx.tap();
+      }
+      const st0 = list.scrollTop;
+      carList();
+      list.scrollTop = st0;
+    };
+    row.addEventListener('pointermove', mv);
+    row.addEventListener('pointerup', end);
+    row.addEventListener('pointercancel', end);
+  }
+  // what's playing, the seek bar (its minute marks), the buttons' state (in place: the screen isn't drawn again)
+  function carPaint() {
+    const scr = carEl('.carscr');
+    if (!scr) return;
+    const nn = car.order[car.i],
+      s = car.on && BYN[nn],
+      show = s || BYN[car.order[carFirst()]],
+      playing = car.on && !carAudio.paused,
+      T = show && TIM[carRec()] && TIM[carRec()][show.n],
+      t = car.seeking ? car.seekT : carAudio.currentTime || 0,
+      dur = car.on ? carAudio.duration || 0 : 0,
+      k = s && T ? (t < T[0][0] - 0.05 ? -1 : Math.max(0, T.findIndex((a) => t < a[1]))) : -2,
+      kk = k >= 0 && T ? (T.findIndex((a) => t < a[1]) < 0 ? T.length - 1 : k) : k,
+      rn = (RECITERS.find((r) => r.id === reciter().id) || {}).name || '';
+    scr.classList.toggle('dim', car.dim);
+    // the cover: the sūrah's icon and name on its colour; pictures on, this āyah's picture (the seek bar's, dragging)
+    const art = scr.querySelector('.car-art'),
+      pk = prefs.car.pics && kk >= 0 && show.ayat[kk] ? kk : -1,
+      key = show ? `${show.n}:${pk}` : '-';
+    if (art._k !== key || !art.firstElementChild) {
+      art._k = key;
+      art.style.setProperty('--sc', show ? show.color : '#4a2fa8');
+      art.classList.toggle('ayp', pk >= 0);
+      art.innerHTML = !show ? `<div class="car-cover">${WHEEL_IC}</div>` : pk >= 0 ? `<div class="car-in">${sceneHTML(show.ayat[pk], 'car-sc')}<small class="car-hook">${show.ayat[pk].hook}</small></div>` : `<div class="car-in"><div class="car-ic">${show.icon}</div><div class="car-ar big" dir="rtl" lang="ar">${show.ar}</div></div>`;
+    }
+    const ttl = scr.querySelector('.car-title');
+    ttl.innerHTML = show ? `<b>${show.name}</b><small>${esc(rn)}</small>` : `<b>Nothing to play</b><small>Pull up the playlist to choose</small>`;
+    const ayl = kk === -1 ? 'Bismillah' : kk >= 0 && T ? `Āyah ${kk + 1}/${T.length}` : '';
+    scr.querySelector('.car-ay').textContent = ayl;
+    scr.querySelector('.car-skay').textContent = ayl;
+    scr.querySelector('.car-pics').classList.toggle('on', prefs.car.pics);
+    scr.querySelector('.car-pics').setAttribute('aria-pressed', prefs.car.pics);
+    scr.querySelector('.car-plb').classList.toggle('on', car.pl);
+    const cnt = scr.querySelector('.car-cnt');
+    cnt.textContent = car.order.length ? `${carPlaying().length}/${car.order.length}` : '';
+    scr.querySelector('.car-all').classList.toggle('on', !car.off.size && car.order.length > 0);
+    scr.querySelectorAll('.car-row').forEach((r, i) => {
+      const on = !car.off.has(+r.dataset.n);
+      r.classList.toggle('off', !on);
+      r.classList.toggle('now', car.on && i === car.i);
+      const c = r.querySelector('.car-chk');
+      c.classList.toggle('on', on);
+      c.setAttribute('aria-pressed', on);
+    });
+    // the seek bar: where it is, the times, a little mark at each minute
+    const inp = scr.querySelector('.car-seek-in');
+    if (!car.seeking) inp.value = dur ? Math.round((t / dur) * 1000) : 0;
+    inp.style.setProperty('--p', (dur ? (t / dur) * 100 : 0).toFixed(2) + '%');
+    scr.querySelector('.car-t0').textContent = carTime(t);
+    scr.querySelector('.car-t1').textContent = carTime(dur);
+    const ticks = scr.querySelector('.car-ticks');
+    if (car.tickFor !== Math.round(dur)) {
+      car.tickFor = Math.round(dur);
+      let o = '';
+      for (let m = 60; m < dur - 1; m += 60) o += `<b style="left:${((m / dur) * 100).toFixed(2)}%"></b>`;
+      ticks.innerHTML = o;
+    }
+    scr.querySelectorAll('[data-act=carplay]').forEach((b) => {
+      const ic = playing ? 'pause' : 'play';
+      if (b._ic !== ic || !b.firstElementChild) (b._ic = ic), (b.innerHTML = CAR_IC[ic]);
+    });
+    const rp = scr.querySelector('.car-rep'),
+      rk = 'rep_' + prefs.car.repeat;
+    if (rp._ic !== rk || !rp.firstElementChild) (rp._ic = rk), (rp.innerHTML = CAR_IC[rk]);
+    rp.setAttribute('aria-label', { all: 'Repeat all', one: 'Repeat this sūrah', off: 'Play once, in order' }[prefs.car.repeat]);
+    const mx = scr.querySelector('.car-mix'),
+      mk = prefs.car.shuffle ? 'shuffle' : 'noshuffle';
+    if (mx._ic !== mk || !mx.firstElementChild) (mx._ic = mk), (mx.innerHTML = CAR_IC[mk]);
+    mx.classList.toggle('on', prefs.car.shuffle);
+    mx.setAttribute('aria-pressed', prefs.car.shuffle);
+    const dt = scr.querySelector('.car-dim-t');
+    dt.innerHTML = s ? `<div class="car-ic">${s.icon}</div><b>${s.name}</b><small>${ayl}</small>` : '';
+  }
+  // a file ready to play: from the phone's store, else downloaded (asked first when big), as a blob URL
+  async function carFile(id, nn, tok) {
+    if (!FETCH_OK) return audioHref(id, nn);
+    const href = audioHref(id, nn);
+    let blob = await storedAudio(href);
+    if (!blob) blob = await downloadAudio(id, nn, href, tok);
+    return URL.createObjectURL(new Blob([blob], { type: 'audio/mpeg' }));
+  }
+  // the next sūrah fetched quietly into the phone's store while this one plays (no question, no wait later)
+  function carPrefetch() {
+    if (!OFFLINE_OK || !car.order.length || navigator.onLine === false) return;
+    const j = carStep(1, true),
+      href = audioHref(carRec(), car.order[j >= 0 ? j : car.i]);
+    storedAudio(href)
+      .then((b) => b || fetch(href, { cache: 'no-cache' }).then((r) => r.ok && r.status === 200 && caches.open(AUDIO_CACHE).then((c) => c.put(href, r))))
+      .catch(() => {});
+  }
+  async function carStart(i, resume) {
+    if (!car.order.length) return toast('Nothing in this playlist yet');
+    if (!carPlaying().length) return toast('Tick a sūrah to play');
+    if (!prefs.audio) return toast('The reciter is switched off in the Grown-up Corner');
+    if (resume && car.on && carAudio.src) {
+      carAudio.play().catch(() => {});
+      return carNow();
+    }
+    stopAudio(); // (the game's own player quiet)
+    car.on = true;
+    car.i = Math.max(0, Math.min(car.order.length - 1, i | 0));
+    carLoad();
+  }
+  async function carLoad() {
+    const tok = ++car.tok,
+      nn = car.order[car.i],
+      rid = carRec();
+    carPaint();
+    try {
+      await loadTimings(rid).catch(() => {});
+      const url = await carFile(rid, nn, playTok);
+      if (tok !== car.tok || !car.on) return URL.revokeObjectURL(url);
+      if (car.url) URL.revokeObjectURL(car.url);
+      car.url = url;
+      carAudio.src = url;
+      carAudio.playbackRate = 1;
+      await carAudio.play().catch(() => {});
+      keepAwake(true);
+      carNow();
+      carPrefetch();
+    } catch (e) {
+      if (tok !== car.tok) return;
+      if (e && e.message === 'cancel') return carPause();
+      toast((e && e.message) || 'The recitation could not play. Try again in a moment.');
+      carPause();
+    }
+  }
+  // the end of a sūrah: the next ticked one (repeat all / one / off)
+  carAudio.addEventListener('ended', () => {
+    if (!car.on) return;
+    if (prefs.car.repeat === 'one') return carLoad();
+    const j = carStep(1, false);
+    if (j >= 0) return (car.i = j), carLoad();
+    if (prefs.car.repeat === 'all' && carPlaying().length) {
+      if (prefs.car.shuffle) carOrder(false, true), carList();
+      car.i = carFirst();
+      return carLoad();
+    }
+    carPause();
+    car.on = false;
+    carPaint();
+  });
+  carAudio.addEventListener('timeupdate', () => {
+    if (st.view === 'car' && !document.hidden) carPaint();
+    if ('mediaSession' in navigator && carAudio.duration && navigator.mediaSession.setPositionState)
+      try {
+        navigator.mediaSession.setPositionState({ duration: carAudio.duration, position: Math.min(carAudio.currentTime, carAudio.duration), playbackRate: 1 });
+      } catch (e) {}
+  });
+  ['play', 'pause'].forEach((t) =>
+    carAudio.addEventListener(t, () => {
+      carPaint();
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = t === 'play' ? 'playing' : 'paused';
+    }),
+  );
+  function carSkip(d) {
+    if (!car.order.length) return;
+    sfx.tap();
+    if (d < 0 && car.on && carAudio.currentTime > 4) return (carAudio.currentTime = 0), carAudio.play().catch(() => {}); // (back: the start first, like any player)
+    if (!car.on) return carStart(carFirst());
+    const j = carStep(d, prefs.car.repeat !== 'off');
+    carStart(j >= 0 ? j : car.i);
+  }
+  function carPause() {
+    try {
+      carAudio.pause();
+    } catch (e) {}
+    keepAwake(false);
+    carPaint();
+  }
+  // the game's own player starting: Listen mode's stops (one recitation at a time)
+  function carHalt() {
+    if (!car.on) return;
+    car.tok++;
+    car.on = false;
+    try {
+      carAudio.pause();
+    } catch (e) {}
+    carPaint();
+  }
+  // the phone's media controls: the sūrah and reciter on the lock screen and the notification; play, pause, next, back
+  function carNow() {
+    carPaint();
+    if (!('mediaSession' in navigator)) return;
+    const s = BYN[car.order[car.i]],
+      rn = (RECITERS.find((r) => r.id === reciter().id) || {}).name || '';
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: s ? s.name : 'Little Hafiz Quest', artist: rn, album: 'Little Hafiz Quest · Listen', artwork: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
+      const on = (a, f) => {
+        try {
+          navigator.mediaSession.setActionHandler(a, f);
+        } catch (e) {}
+      };
+      on('play', () => carStart(car.i, true));
+      on('pause', () => carPause());
+      on('nexttrack', () => carSkip(1));
+      on('previoustrack', () => carSkip(-1));
+      on('stop', () => carPause());
+      on('seekto', (e) => e && isFinite(e.seekTime) && (carAudio.currentTime = e.seekTime));
+    } catch (e) {}
+  }
+  // the playlist picker: a card like Who's playing (the three kinds, then the saved ones)
+  function carPickAsk() {
+    sfx.tap();
+    const m = document.getElementById('modal'),
+      rows = [...CAR_LISTS.map(([k, t, ic]) => [k, t, ic]), ...carSaved().map(([k, c]) => ['c' + k, c.name || `My list ${k + 1}`, '⭐'])];
+    m.innerHTML = `<div class="card whocard carpick"><button class="cardx" data-act="cno" aria-label="Close">✕</button><h3>Playlists</h3><div class="wholist">${rows
+      .map(([k, t, ic]) => {
+        const n = carPool(k).length;
+        return `<div class="exrow ${k === prefs.car.list ? 'on' : ''}"><button class="exsel" data-act="carlist" data-l="${k}" aria-pressed="${k === prefs.car.list}"><span class="car-pth">${ic}</span><span><b>${esc(t)}</b><small>${n} sūrah${n === 1 ? '' : 's'}</small></span></button></div>`;
+      })
+      .join('')}</div></div>`;
+    m.classList.add('show');
+  }
+  // the ticked sūrahs, in their order, saved as one of three playlists (a name; a place, replacing what's there)
   function carKeepAsk() {
     const pl = carPlaying();
     if (!pl.length) return toast('Tick at least one sūrah');
@@ -10451,7 +10894,7 @@
     sfx.chime();
     carOrder(true);
     toast(`✓ Saved “${esc(name)}”`);
-    render();
+    carList();
   }
   function carCutAsk() {
     const c = P().carLists[+prefs.car.list.slice(1)],
@@ -10460,260 +10903,16 @@
     m.innerHTML = `<div class="card"><h3>Delete “${esc(c.name)}”?</h3><div class="row"><button class="btn wide" data-act="cno">Keep it</button><button class="btn go wide" data-act="carcutok">Delete</button></div></div>`;
     m.classList.add('show');
   }
-  function carMount() {
-    const inp = $app.querySelector('.car-seek-in'),
-      sk = $app.querySelector('.car-seek');
-    // the playlist's dropdown: Memorized, In progress, All Juz ʿAmma, My list
-    const sel = $app.querySelector('.car-sel');
-    if (sel && !sel._car) {
-      sel._car = 1;
-      sel.addEventListener('change', () => {
-        sfx.tap();
-        prefs.car.list = sel.value;
-        save();
-        carOrder(true);
-        car.pl = true;
-        render();
-      });
-    }
-    if (inp && !inp._car) {
-      inp._car = 1;
-      // dragging the seek bar: it thickens, the time shows big; the recording follows when let go
-      const drag = () => {
-        car.seeking = true;
-        sk.classList.add('scrub');
-        const v = carAudio.duration ? (inp.value / 1000) * carAudio.duration : 0,
-          big = sk.querySelector('.car-big');
-        big.textContent = carTime(v);
-        big.style.left = (inp.value / 10).toFixed(1) + '%';
-        $app.querySelector('.car-t0').textContent = carTime(v);
-        inp.style.setProperty('--p', (inp.value / 10).toFixed(2) + '%');
-      };
-      inp.addEventListener('pointerdown', drag);
-      inp.addEventListener('input', drag);
-      inp.addEventListener('change', () => {
-        if (carAudio.duration) carAudio.currentTime = (inp.value / 1000) * carAudio.duration;
-        car.seeking = false;
-        sk.classList.remove('scrub');
-      });
-    }
-    car.tickFor = -1;
-    carPaint();
-  }
-  // what's playing, the seek bar (its minute marks), the buttons' state (in place: the screen isn't drawn again)
-  function carPaint() {
-    const scr = $app.querySelector('.carscr');
-    if (!scr) return;
-    const nn = car.order[car.i],
-      s = car.on && BYN[nn],
-      playing = car.on && !carAudio.paused,
-      T = s && TIM[carRec()] && TIM[carRec()][nn],
-      t = carAudio.currentTime || 0,
-      dur = car.on ? carAudio.duration || 0 : 0,
-      k = car.part && T ? Math.max(0, T.findIndex((a) => t < a[1])) : -1,
-      rn = (RECITERS.find((r) => r.id === reciter().id) || {}).name || '',
-      show = s || BYN[car.order[carFirst()]];
-    scr.classList.toggle('dim', car.dim);
-    scr.classList.toggle('pl', !!car.pl);
-    const art = scr.querySelector('.car-art'),
-      ttl = scr.querySelector('.car-title'),
-      playN = carPlaying();
-    const pk = prefs.car.pics && s && car.part && T && k >= 0 && show.ayat[k] ? k : -1,
-      key = show ? `${show.n}:${pk}` : '-';
-    if (art._k !== key) {
-      art._k = key;
-      art.style.setProperty('--sc', show ? show.color : '#4a2fa8');
-      art.classList.toggle('ayp', pk >= 0);
-      art.innerHTML = !show ? `<div class="car-cover">${WHEEL_IC}</div>` : pk >= 0 ? `${sceneHTML(show.ayat[pk], 'car-sc')}<small class="car-hook">${show.ayat[pk].hook}</small>` : `<div class="car-ic">${show.icon}</div><div class="car-ar big" dir="rtl" lang="ar">${show.ar}</div>`;
-    }
-    ttl.innerHTML = show ? `<b>${show.name}</b><small>${esc(rn)}</small>` : `<b>Nothing to play</b><small>Open the playlist to choose</small>`;
-    const ay = scr.querySelector('.car-ay');
-    if (ay) ay.textContent = s ? (car.part ? (T ? `Āyah ${(k < 0 ? T.length - 1 : k) + 1}/${T.length}` : '') : 'Bismillah') : '';
-    const cnt = scr.querySelector('.car-cnt'),
-      pl = carPlaying();
-    if (cnt) cnt.textContent = car.order.length ? `${pl.length}/${car.order.length}` : '';
-    const all = scr.querySelector('.car-all');
-    if (all) all.classList.toggle('on', !car.off.size);
-    scr.querySelectorAll('.car-chk').forEach((b) => {
-      const on = !car.off.has(+b.dataset.n);
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on);
-      b.parentNode.classList.toggle('off', !on);
-    });
-    // the seek bar: where it is, the times, a little mark at each minute
-    const inp = scr.querySelector('.car-seek-in');
-    if (inp && !car.seeking) inp.value = dur ? Math.round((t / dur) * 1000) : 0, inp.style.setProperty('--p', (dur ? (t / dur) * 100 : 0).toFixed(2) + '%');
-    const t0 = scr.querySelector('.car-t0'),
-      t1 = scr.querySelector('.car-t1');
-    if (t0 && !car.seeking) t0.textContent = carTime(t);
-    if (t1) t1.textContent = carTime(dur);
-    const ticks = scr.querySelector('.car-ticks');
-    if (ticks && car.tickFor !== Math.round(dur)) {
-      car.tickFor = Math.round(dur);
-      let o = '';
-      for (let m = 60; m < dur - 1; m += 60) o += `<b style="left:${((m / dur) * 100).toFixed(2)}%"></b>`;
-      ticks.innerHTML = o;
-    }
-    scr.querySelectorAll('[data-act=carplay]').forEach((b) => (b.innerHTML = playing ? CAR_IC.pause : CAR_IC.play));
-    const rp = scr.querySelector('.car-rep');
-    rp.classList.toggle('on', prefs.car.repeat !== 'off');
-    rp.classList.toggle('one', prefs.car.repeat === 'one');
-    rp.setAttribute('aria-label', { all: 'Repeat all', one: 'Repeat one', off: 'No repeat' }[prefs.car.repeat]);
-    const mx = scr.querySelector('.car-mix');
-    mx.classList.toggle('on', prefs.car.shuffle);
-    mx.setAttribute('aria-pressed', prefs.car.shuffle);
-    const dt = scr.querySelector('.car-dim-t');
-    if (dt) dt.innerHTML = s ? `<div class="car-ic">${s.icon}</div><b>${s.name}</b>` : '';
-    scr.classList.toggle('light', carLight());
-    scr.querySelectorAll('.car-row').forEach((r) => {
-      const b = r.querySelector('.car-go');
-      r.classList.toggle('now', car.on && b && +b.dataset.i === car.i);
-    });
-  }
-  // a file ready to play: from the phone's store, else downloaded (asked first when big), as a blob URL
-  async function carFile(id, nn, tok) {
-    if (!FETCH_OK) return audioHref(id, nn);
-    const href = audioHref(id, nn);
-    let blob = await storedAudio(href);
-    if (!blob) blob = await downloadAudio(id, nn, href, tok);
-    return URL.createObjectURL(new Blob([blob], { type: 'audio/mpeg' }));
-  }
-  // the next sūrah fetched quietly into the phone's store while this one plays (no question, no wait later)
-  function carPrefetch() {
-    if (!OFFLINE_OK || !car.order.length || navigator.onLine === false) return;
-    const j = carStep(1, true),
-      nn = car.order[j >= 0 ? j : car.i];
-    [audioHref(carRec(), nn), audioHref(reciter().id, 1)].forEach((href) =>
-      storedAudio(href).then((b) => b || fetch(href, { cache: 'no-cache' }).then((r) => r.ok && r.status === 200 && caches.open(AUDIO_CACHE).then((c) => c.put(href, r)))).catch(() => {}),
-    );
-  }
-  async function carStart(i, resume) {
-    if (!car.order.length) return toast('Nothing in this playlist yet');
-    if (!carPlaying().length) return toast('Tick a sūrah to play');
-    if (!prefs.audio) return toast('The reciter is switched off in the Grown-up Corner');
-    if (resume && car.on && carAudio.src) {
-      carAudio.play().catch(() => {});
-      return carNow();
-    }
-    stopAudio(); // (the game's own player quiet)
-    car.on = true;
-    car.i = Math.max(0, Math.min(car.order.length - 1, i | 0));
-    car.part = 0;
-    carLoad();
-  }
-  async function carLoad() {
-    const tok = ++car.tok,
-      nn = car.order[car.i],
-      rid = carRec(),
-      id = car.part ? rid : reciter().id;
-    carPaint();
-    try {
-      if (car.part) await loadTimings(rid);
-      const url = await carFile(id, car.part ? nn : 1, playTok);
-      if (tok !== car.tok || !car.on) return URL.revokeObjectURL(url);
-      if (car.url) URL.revokeObjectURL(car.url);
-      car.url = url;
-      carAudio.src = url;
-      carAudio.playbackRate = 1;
-      await carAudio.play().catch(() => {});
-      keepAwake(true);
-      carNow();
-      if (car.part) carPrefetch();
-    } catch (e) {
-      if (tok !== car.tok) return;
-      if (e && e.message === 'cancel') return carPause();
-      toast((e && e.message) || 'The recitation could not play. Try again in a moment.');
-      carPause();
-    }
-  }
-  // the end of a file: the Basmalah into its sūrah; a sūrah into the next (repeat all / one / off)
-  carAudio.addEventListener('ended', () => {
-    if (!car.on) return;
-    if (!car.part) {
-      car.part = 1;
-      return carLoad();
-    }
-    if (prefs.car.repeat === 'one') return (car.part = 0), carLoad();
-    const j = carStep(1, false);
-    if (j >= 0) return ((car.i = j), (car.part = 0)), carLoad();
-    if (prefs.car.repeat === 'all' && carPlaying().length) {
-      if (prefs.car.shuffle) carOrder(false, true);
-      car.i = carFirst();
-      car.part = 0;
-      return carLoad();
-    }
-    carPause();
-    car.on = false;
-    carPaint();
-  });
-  carAudio.addEventListener('timeupdate', () => {
-    if (st.view === 'car' && !document.hidden) carPaint();
-    if ('mediaSession' in navigator && carAudio.duration && navigator.mediaSession.setPositionState)
-      try {
-        navigator.mediaSession.setPositionState({ duration: carAudio.duration, position: Math.min(carAudio.currentTime, carAudio.duration), playbackRate: 1 });
-      } catch (e) {}
-  });
-  ['play', 'pause'].forEach((t) => carAudio.addEventListener(t, () => {
-    carPaint();
-    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = t === 'play' ? 'playing' : 'paused';
-  }));
-  function carSkip(d) {
-    if (!car.order.length) return;
-    sfx.tap();
-    if (d < 0 && car.on && carAudio.currentTime > 4) return (carAudio.currentTime = 0), carAudio.play().catch(() => {}); // (back: the start first, like any player)
-    if (!car.on) return carStart(carFirst());
-    const j = carStep(d, prefs.car.repeat !== 'off');
-    carStart(j >= 0 ? j : car.i);
-  }
-  function carPause() {
-    try {
-      carAudio.pause();
-    } catch (e) {}
-    keepAwake(false);
-    carPaint();
-  }
-  // the game's own player starting: Car mode's stops (one recitation at a time)
-  function carHalt() {
-    if (!car.on) return;
-    car.tok++;
-    car.on = false;
-    try {
-      carAudio.pause();
-    } catch (e) {}
-    carPaint();
-  }
-  // the phone's media controls: the sūrah and reciter on the lock screen and the notification; play, pause, next, back
-  function carNow() {
-    carPaint();
-    if (!('mediaSession' in navigator)) return;
-    const s = BYN[car.order[car.i]],
-      rn = (RECITERS.find((r) => r.id === reciter().id) || {}).name || '';
-    try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: s ? `${s.name}${car.part ? '' : ' · Bismillah'}` : 'Little Hafiz Quest', artist: rn, album: 'Little Hafiz Quest · Car mode', artwork: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
-      const on = (a, f) => {
-        try {
-          navigator.mediaSession.setActionHandler(a, f);
-        } catch (e) {}
-      };
-      on('play', () => carStart(car.i, true));
-      on('pause', () => carPause());
-      on('nexttrack', () => carSkip(1));
-      on('previoustrack', () => carSkip(-1));
-      on('stop', () => carPause());
-      on('seekto', (e) => e && isFinite(e.seekTime) && (carAudio.currentTime = e.seekTime));
-    } catch (e) {}
-  }
-  // ⬇️ Save all: the playlist's recordings into the phone's store (asked once for the lot)
+  // ⬇️ the ticked sūrahs' recordings into the phone's store (for offline)
   async function carSaveAll() {
     if (!OFFLINE_OK) return toast('Saving needs the installed app');
     const list = carPlaying();
     if (!list.length) return toast('Tick a sūrah to save');
     sfx.tap();
-    const hrefs = [audioHref(reciter().id, 1), ...list.map((nn) => audioHref(carRec(), nn))];
-    let done = 0,
-      miss = 0;
-    toast(`⬇️ Saving ${list.length} sūrah${list.length > 1 ? 's' : ''} for the car…`);
-    for (const href of hrefs) {
+    let done = 0;
+    toast(`⬇️ Saving ${list.length} sūrah${list.length > 1 ? 's' : ''}…`);
+    for (const nn of list) {
+      const href = audioHref(carRec(), nn);
       try {
         if (!(await storedAudio(href))) {
           const r = await fetch(href, { cache: 'no-cache' });
@@ -10721,11 +10920,9 @@
           await (await caches.open(AUDIO_CACHE)).put(href, r);
         }
         done++;
-      } catch (e) {
-        miss++;
-      }
+      } catch (e) {}
     }
-    toast(miss ? `Saved ${done - 1} of ${list.length}: try the rest with internet` : `✓ Saved: ${list.length} sūrah${list.length > 1 ? 's' : ''} ready offline`);
+    toast(done < list.length ? `Saved ${done} of ${list.length}: try the rest with internet` : `✓ Saved: ${list.length} sūrah${list.length > 1 ? 's' : ''} ready offline`);
   }
   /* ================= THE WINDMILL'S WIND (v2.16.0) =================
      Tap World 1's windmill five times in a row (and once a week it whirls by itself): the wind blows the signs off
