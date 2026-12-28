@@ -200,7 +200,7 @@
     ctx.surahs.forEach((s) => w.big(Math.round(((p.stime && p.stime[s.n]) || 0) / 10))); // (in 10 s steps)
     // the extras block (v2.7.1): everything else, so the other phone shows the explorer exactly as they are
     w.num(EXTRAS, 8);
-    w.num(10, 8); // its version (10: v2.16.18 the outfit's newer places, worn and put aside; 9: v2.16.0 the windmill's days; 8: v2.14.0 the picture riddles found; 2: v2.7.2 adds the comfy shoes' color; 3: v2.7.24 the Stranger's visits; 4: v2.8.4 the app version; 5: v2.9.1 the riddles, the buddies and my tree; 6: v2.11.0 the star badge pinned on, and the one put aside with the comfy clothes; 7: v2.12.0 the Hidden Garden: where in it, its riddles)
+    w.num(11, 8); // its version (11: v2.18.0 Car mode's three playlists; 10: v2.16.18 the outfit's newer places, worn and put aside; 9: v2.16.0 the windmill's days; 8: v2.14.0 the picture riddles found; 2: v2.7.2 adds the comfy shoes' color; 3: v2.7.24 the Stranger's visits; 4: v2.8.4 the app version; 5: v2.9.1 the riddles, the buddies and my tree; 6: v2.11.0 the star badge pinned on, and the one put aside with the comfy clothes; 7: v2.12.0 the Hidden Garden: where in it, its riddles)
     w.num(Math.max(0, p.at || 0), 6);
     w.bit(!!p.greeted);
     const kOf = (g) => (g.k === 'i' ? 'i:' : 's:') + g.id;
@@ -281,6 +281,15 @@
     w.num(ms.length, 6);
     ms.forEach((sl) => w.num(p.outfit[sl] ? ref('i:' + p.outfit[sl]) : 0, 12));
     ms.forEach((sl) => w.num(p.stash && p.stash.outfit && p.stash.outfit[sl] ? ref('i:' + p.stash.outfit[sl]) : 0, 12));
+    // (extras 11, v2.18.0) Car mode's three playlists: each when saved (seconds), its name, its sūrahs (78–114)
+    [0, 1, 2].forEach((j) => {
+      const c = (p.carLists || [])[j] || { name: '', s: [], t: 0 },
+        ss = (c.s || []).filter((n) => n >= 78 && n <= 114).slice(0, 37);
+      w.big(Math.round((c.t || 0) / 1000));
+      w.text(c.name || '');
+      w.num(ss.length, 6);
+      ss.forEach((n) => w.num(n - 78, 6));
+    });
     return w.done();
   }
   async function wrap(fmt, body, ctx) {
@@ -497,6 +506,14 @@
           if (p.stash && aside[j] && aside[j].startsWith('i:')) p.stash.outfit[sl] = aside[j].slice(2);
         });
       }
+      if (xv >= 11)
+        p.carLists = [0, 1, 2].map(() => {
+          const t = r.big() * 1000,
+            name = r.text(),
+            ss = [];
+          for (let k = r.num(6); k > 0; k--) ss.push(r.num(6) + 78);
+          return { name, s: ss, t };
+        });
     }
     if (headV) p.appV = headV;
     p.made = true;

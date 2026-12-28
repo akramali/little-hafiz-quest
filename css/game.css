@@ -15510,3 +15510,685 @@ body.v-house #bg {
 .mex.reading .ex-eyes {
   translate: 0 2.6px;
 }
+
+/* ===== v2.18.0 (2026-12-27): Car mode, like a music player (Samsung Music for inspiration): the speaker on the map
+   (under My Tree); black into deep navy; a close arrow, dim and save up top; the cover, the sūrah and its reciter; the
+   playlist, My list's star and the āyah over a thin seek bar (minute marks; dragged: thicker, the time big); shuffle,
+   back, play, next, repeat along the bottom; the playlist over the cover; dim: near black ===== */
+.cbtn {
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right, 0px));
+  top: calc(max(10px, env(safe-area-inset-top, 0px)) + 66px + 180px);
+  z-index: 10;
+  font-size: inherit;
+}
+.cbtn svg {
+  width: 32px;
+  height: 32px;
+}
+.wrail.open ~ .cbtn,
+body:has(.wrail.open) .cbtn {
+  visibility: hidden;
+}
+.carscr {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin: 0;
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
+  max-width: none;
+  background: radial-gradient(120% 60% at 80% 110%, #123a3a 0%, transparent 55%), linear-gradient(#050508 0%, #0b0f1e 45%, #14234a 100%);
+  color: #f4f6fb;
+  font-family: 'Baloo 2', sans-serif;
+}
+.carscr > * {
+  width: 100%;
+  max-width: 560px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.car-i {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #f4f6fb;
+}
+.car-i svg {
+  width: 28px;
+  height: 28px;
+}
+.car-i.on {
+  color: #7cf0b0;
+}
+.car-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 4px;
+}
+.car-hd {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #c9cde0;
+}
+.car-hd svg {
+  width: 24px;
+  height: 24px;
+}
+.car-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.car-art {
+  display: grid;
+  place-items: center;
+  width: min(62vw, 280px, 34vh);
+  aspect-ratio: 1;
+  margin: 0 auto 22px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 22%, #e6d4ff 0%, #8a5cf0 28%, #3a1f8a 62%, #1a1240 100%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+}
+.car-art .car-ar.big {
+  font-size: clamp(34px, 9vw, 54px);
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(30, 10, 80, 0.6);
+  padding: 0 10px;
+  text-align: center;
+}
+.car-cover svg {
+  width: 110px;
+  height: 110px;
+}
+.car-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0 20px;
+  text-align: center;
+}
+.car-title b {
+  font-size: 26px;
+  font-weight: 700;
+}
+.car-title small {
+  color: #d4d8e8;
+  font-size: 16px;
+}
+.car-ar {
+  font-family: 'Amiri Quran', 'Amiri', serif;
+}
+.car-pl {
+  display: none;
+}
+.carscr.pl .car-pl {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  animation: carPlIn 0.24s ease-out;
+}
+@keyframes carPlIn {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+.carscr.pl .car-art,
+.carscr.pl .car-title {
+  visibility: hidden;
+}
+.car-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 18px 8px 12px;
+  color: #a8adc4;
+  font-size: 15px;
+}
+/* the playlist chosen from a dropdown (one row: the list's name, its count) */
+.car-dd {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #c9cde0;
+}
+.car-dd svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.car-sel {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 6px 26px 6px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #f4f6fb;
+  font: 700 17px 'Baloo 2', sans-serif;
+}
+.car-sel option {
+  background: #14182a;
+  color: #f4f6fb;
+}
+.car-caret {
+  position: absolute;
+  right: 8px;
+  pointer-events: none;
+  color: #a8adc4;
+}
+.car-count b {
+  color: #f4f6fb;
+}
+.car-list {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 0 10px 8px;
+}
+.car-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.car-row.off {
+  opacity: 0.5;
+}
+.car-go {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 7px 6px;
+  border: 0;
+  background: transparent;
+  color: #f4f6fb;
+  text-align: left;
+}
+.car-th {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 25%, #b89cff, #4a2fa8 70%);
+  color: #fff;
+  font-size: 17px;
+  line-height: 1;
+  overflow: hidden;
+}
+.car-tx {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.car-tx b {
+  font-size: 20px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.car-tx small {
+  color: #a8adc4;
+  font-size: 14px;
+}
+.car-row.now .car-tx b,
+.car-row.now .car-tx small {
+  color: #7cf0b0;
+}
+.car-pick {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1.6px solid #3a4060;
+  border-radius: 50%;
+  background: transparent;
+  color: #d4d8e8;
+  font: 700 20px 'Baloo 2', sans-serif;
+}
+.car-pick.on {
+  border-color: #7cf0b0;
+  color: #7cf0b0;
+}
+.car-none {
+  margin: 24px;
+  text-align: center;
+  color: #a8adc4;
+  font-size: 16px;
+}
+.car-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px 0;
+}
+.car-star {
+  --fill: none;
+}
+.car-star.on {
+  --fill: #ffd23f;
+  color: #ffd23f;
+}
+.car-ay {
+  min-width: 48px;
+  text-align: right;
+  color: #c9cde0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.car-seek {
+  position: relative;
+  padding: 6px 24px 0;
+}
+.car-big {
+  position: absolute;
+  bottom: 52px;
+  transform: translateX(-50%);
+  display: none;
+  font-size: 30px;
+  font-weight: 700;
+  margin-left: 24px;
+  pointer-events: none;
+}
+.car-seek.scrub .car-big {
+  display: block;
+}
+.car-track {
+  position: relative;
+  height: 28px;
+}
+.car-ticks {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 50%;
+  height: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.car-ticks b {
+  position: absolute;
+  top: -6px;
+  width: 2px;
+  height: 12px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #ffffff;
+  opacity: 0.55;
+}
+.car-seek-in {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: none;
+}
+.car-seek-in::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ffffff var(--p, 0%), #5a6078 var(--p, 0%));
+  transition: height 0.15s;
+}
+.car-seek-in::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ffffff var(--p, 0%), #5a6078 var(--p, 0%));
+}
+.car-seek-in::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+.car-seek-in::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.car-seek.scrub .car-seek-in::-webkit-slider-runnable-track {
+  height: 16px;
+  border-radius: 8px;
+}
+.car-seek.scrub .car-seek-in::-webkit-slider-thumb {
+  width: 0;
+  height: 0;
+  margin-top: 8px;
+  box-shadow: none;
+}
+.car-seek.scrub .car-ticks {
+  opacity: 0;
+}
+.car-times {
+  display: flex;
+  justify-content: space-between;
+  color: #c9cde0;
+  font-size: 14px;
+}
+.car-ctl {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px 18px;
+}
+.car-sk svg {
+  width: 34px;
+  height: 34px;
+}
+.car-pp {
+  width: 84px;
+  height: 84px;
+}
+.car-pp svg {
+  width: 56px;
+  height: 56px;
+}
+.car-mix,
+.car-rep {
+  position: relative;
+  color: #6a7090;
+}
+.car-mix.on,
+.car-rep.on {
+  color: #f4f6fb;
+}
+.car-one {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  margin-left: 6px;
+  display: none;
+  font: 800 9px/1 'Baloo 2', sans-serif;
+  font-style: normal;
+}
+.car-rep.one .car-one {
+  display: block;
+}
+.car-dim {
+  display: none;
+}
+.carscr.dim .car-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: #000;
+  color: #8a86a8;
+  text-align: center;
+  font: 800 18px 'Baloo 2', sans-serif;
+}
+/* (dragging the seek bar: the row above it steps aside for the big time; dim: its play button grey, not bright) */
+.carscr:has(.car-seek.scrub) .car-mid {
+  visibility: hidden;
+}
+.carscr.dim .car-dim .car-pp {
+  color: #6f6b8c;
+}
+/* (the cover: the sūrah's icon and name on its own colour; pictures on: each āyah's picture, moving, as it's
+   recited; the playlist's thumbnails the same icons; a light look as well as the dark) */
+.car-art {
+  --sc: #4a2fa8;
+  background: radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 62%), radial-gradient(circle at 50% 120%, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 70%), var(--sc);
+  align-content: center;
+  gap: 4px;
+  overflow: hidden;
+}
+.car-ic {
+  font-size: clamp(64px, 20vw, 104px);
+  line-height: 1.1;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3));
+}
+.car-art .car-ar.big {
+  font-size: clamp(28px, 7vw, 40px);
+  line-height: 1.4;
+}
+.car-art .car-sc {
+  min-height: 0;
+  font-size: clamp(54px, 17vw, 92px);
+}
+.car-hook {
+  margin-top: 8px;
+  padding: 2px 12px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font: 800 16px 'Baloo 2', sans-serif;
+}
+.car-art.ayp > * {
+  animation: carAyIn 0.35s ease-out;
+}
+@keyframes carAyIn {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+.car-th {
+  background: radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 65%), var(--sc);
+  font-size: 30px;
+}
+.car-pics {
+  color: #6a7090;
+}
+.car-pics.on {
+  color: #7cf0b0;
+}
+.car-dim .car-ic {
+  font-size: 64px;
+  opacity: 0.5;
+  filter: none;
+}
+.carscr.light {
+  background: radial-gradient(120% 60% at 80% 110%, #cdeee2 0%, transparent 55%), linear-gradient(#fbfbfe 0%, #eef1f8 45%, #dde5f5 100%);
+  color: #1c2033;
+}
+.carscr.light .car-i {
+  color: #1c2033;
+}
+.carscr.light .car-i.on,
+.carscr.light .car-pics.on,
+.carscr.light .car-row.now .car-tx b,
+.carscr.light .car-row.now .car-tx small {
+  color: #138a4e;
+}
+.carscr.light .car-mix,
+.carscr.light .car-rep,
+.carscr.light .car-pics {
+  color: #a4a9bd;
+}
+.carscr.light .car-mix.on,
+.carscr.light .car-rep.on {
+  color: #1c2033;
+}
+.carscr.light .car-star.on {
+  color: #e0a800;
+}
+.carscr.light .car-hd,
+.carscr.light .car-title small,
+.carscr.light .car-times,
+.carscr.light .car-ay,
+.carscr.light .car-dd,
+.carscr.light .car-count,
+.carscr.light .car-tx small,
+.carscr.light .car-none {
+  color: #5a6078;
+}
+.carscr.light .car-count b,
+.carscr.light .car-sel,
+.carscr.light .car-go {
+  color: #1c2033;
+}
+.carscr.light .car-sel option {
+  background: #fff;
+  color: #1c2033;
+}
+.carscr.light .car-pick {
+  border-color: #c4c9da;
+  color: #5a6078;
+}
+.carscr.light .car-pick.on {
+  border-color: #138a4e;
+  color: #138a4e;
+}
+.carscr.light .car-art {
+  box-shadow: 0 12px 28px rgba(40, 50, 90, 0.25);
+}
+.carscr.light .car-seek-in::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, #1c2033 var(--p, 0%), #c4c9da var(--p, 0%));
+}
+.carscr.light .car-seek-in::-moz-range-track {
+  background: linear-gradient(90deg, #1c2033 var(--p, 0%), #c4c9da var(--p, 0%));
+}
+.carscr.light .car-seek-in::-webkit-slider-thumb {
+  background: #1c2033;
+}
+.carscr.light .car-seek-in::-moz-range-thumb {
+  background: #1c2033;
+}
+.carscr.light .car-ticks b {
+  background: #1c2033;
+  opacity: 0.4;
+}
+/* (the big yellow play button, its triangle centred by its middle; the playlist's ticks (this time only), tick all,
+   save as a playlist, delete; the save card) */
+.car-pp {
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffd23f;
+  color: #2b2340;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3), 0 8px 22px rgba(255, 210, 63, 0.25);
+}
+.car-pp svg {
+  width: 44px;
+  height: 44px;
+}
+.car-pp:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+.carscr.dim .car-dim .car-pp {
+  background: #2a2840;
+  color: #8a86a8;
+  box-shadow: none;
+}
+.car-count {
+  gap: 2px;
+}
+.car-count .car-dd {
+  flex: 1;
+  min-width: 0;
+}
+.car-sel {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.car-count .car-i {
+  width: 40px;
+  height: 40px;
+  color: #c9cde0;
+}
+.car-count .car-i svg {
+  width: 24px;
+  height: 24px;
+}
+.car-count .car-all.on {
+  color: #7cf0b0;
+}
+.car-cnt {
+  margin-right: 4px;
+}
+.car-chk {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: 0 6px;
+  padding: 0;
+  border: 2px solid #5a6078;
+  border-radius: 50%;
+  background: transparent;
+  color: transparent;
+}
+.car-chk svg {
+  width: 22px;
+  height: 22px;
+}
+.car-chk.on {
+  border-color: #7cf0b0;
+  background: #7cf0b0;
+  color: #0b0f1e;
+}
+.car-row.off .car-go {
+  opacity: 0.45;
+}
+.carscr.light .car-count .car-i {
+  color: #5a6078;
+}
+.carscr.light .car-count .car-all.on {
+  color: #138a4e;
+}
+.carscr.light .car-chk {
+  border-color: #b4b9cc;
+}
+.carscr.light .car-chk.on {
+  border-color: #138a4e;
+  background: #138a4e;
+  color: #fff;
+}
+.carkeep .car-name {
+  width: 100%;
+  margin: 6px 0 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--line, #d8d3ea);
+  border-radius: 12px;
+  font: 700 17px 'Baloo 2', sans-serif;
+}
+.car-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.car-slots .btn {
+  width: 100%;
+}
