@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.18.2 (2026-12-27) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.18.3 (2026-12-27) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -199,7 +199,12 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
     (`carAskDl`): "Download <sūrah>?" with Just <sūrah> / Whole playlist (n sūrahs) / Not now; the whole playlist
     = this one, then `carSaveAll` for the rest (`downloadAudio(…, asked)` skips its own question).
     Pictures off: the cover is just the Arabic name (the dim screen too); dim's lines stacked. Settings → Look →
-    "Listen mode cover box" (`prefs.listenBox`, on): off, the cover has no coloured box (`.carscr.nobox`). Buttons' on-states
+    "Listen mode cover box" (`prefs.listenBox`, on): off, the cover has no coloured box (`.carscr.nobox`).
+    (v2.18.3) The cover a little bigger, padded; an āyah's two or three pictures drawn smaller (`:has(.e:nth-child(n))`)
+    so they and their glow stay inside it; with no box nothing is clipped. The āyah's word a little lower under them. **Swipe:** sideways
+    on the cover (`carSwipe`; the first way a finger moves decides: sideways = swipe, up/down = the playlist shade)
+    follows the finger; past 80px or flicked, it slides off and the next (left) / previous (right) sūrah slides in
+    (`carSkip(d, true)`: back is always the previous, not a restart); short, it springs back. Buttons' on-states
     drawn in the template (no colour flash when redrawn).
   - **Redrawn in place:** `render()` morphs the same view (`morphKids`), so `carMount` adds its listeners once
     (`main._car`) and cached icons are redrawn when emptied. Test `v2180` (audio).

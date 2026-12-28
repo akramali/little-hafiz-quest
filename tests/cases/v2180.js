@@ -93,6 +93,23 @@
   ok('…the end of the last: it stops', !cs().on);
   await click($('.car-rep'));
   ok('🔁 back to repeat all', prefs().repeat === 'all');
+  // swiping the cover: left, the next sūrah; right, the previous; a little way, it springs back
+  const swipe = async (dx) => {
+    const m = $('.car-main'), r = $('.car-art').getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+    const pe = (t, x) => new w.PointerEvent(t, { bubbles: true, pointerId: 9, clientX: x, clientY: y0, isPrimary: true, button: 0 });
+    m.dispatchEvent(pe('pointerdown', x0));
+    for (let k = 1; k <= 8; k++) { m.dispatchEvent(pe('pointermove', x0 + (dx * k) / 8)); await wait(40); }
+    m.dispatchEvent(pe('pointerup', x0 + dx));
+    await wait(1400);
+  };
+  await click($('.car-ctl .car-pp'), 1200);
+  const at0 = cs().i;
+  await swipe(-40);
+  ok('a short swipe: springs back, the same sūrah', cs().i === at0 && !$('.car-face').style.transform);
+  await swipe(-160);
+  ok('swipe left: the next sūrah', cs().i === at0 + 1, cs().i);
+  await swipe(160);
+  ok('swipe right: the previous', cs().i === at0, cs().i);
   await click($('.car-mix'));
   ok('🔀 shuffle on, its word', prefs().shuffle && /Shuffle on/.test($('.car-pill').textContent));
   await click($('.car-mix'));

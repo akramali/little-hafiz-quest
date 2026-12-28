@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.18.2';
+  const VERSION = '2.18.3';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -10534,6 +10534,51 @@
       },
     };
   }
+  // (v2.18.3) the cover following a finger sideways: far enough (or flicked), it slides off and the next (left) or
+  // previous (right) sūrah slides in from the other side; not far enough, it springs back
+  function carSwipe(x0) {
+    const face = carEl('.car-face');
+    let dx = 0,
+      last = x0,
+      lt = performance.now(),
+      v = 0;
+    face.style.transition = 'none';
+    return {
+      x: 1,
+      move(x) {
+        const now = performance.now();
+        v = (x - last) / Math.max(1, now - lt);
+        last = x;
+        lt = now;
+        dx = x - x0;
+        face.style.transform = `translateX(${dx}px)`;
+        face.style.opacity = (1 - Math.min(0.6, Math.abs(dx) / 420)).toFixed(2);
+      },
+      end() {
+        const go = car.order.length > 1 && (Math.abs(dx) > 80 || Math.abs(v) > 0.5) && Math.sign(dx || v) === Math.sign(v || dx);
+        face.style.transition = 'transform 0.22s ease-in, opacity 0.22s';
+        if (!go) {
+          face.style.transform = '';
+          face.style.opacity = '';
+          return;
+        }
+        const d = dx < 0 ? 1 : -1;
+        face.style.transform = `translateX(${d * -110}%)`;
+        face.style.opacity = '0';
+        setTimeout(() => {
+          carSkip(d, true);
+          const f = carEl('.car-face');
+          if (!f) return;
+          f.style.transition = 'none';
+          f.style.transform = `translateX(${d * 70}%)`;
+          void f.offsetWidth;
+          f.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.3s';
+          f.style.transform = '';
+          f.style.opacity = '';
+        }, 220);
+      },
+    };
+  }
   function carMount() {
     const scr = carEl('.carscr');
     if (!scr) return;
@@ -10568,23 +10613,28 @@
     // the shade: a pointer on the cover or the sheet's top; touches on the list when it's at its top
     let sd = null,
       sy = 0,
+      sx = 0,
       sid = null;
     main.addEventListener('pointerdown', (e) => {
       if (e.button || e.target.closest('.car-list,.car-grip')) return;
       if (!car.pl && e.target.closest('.car-sheet')) return;
       sy = e.clientY;
+      sx = e.clientX;
       sid = e.pointerId;
       sd = null;
     });
     main.addEventListener('pointermove', (e) => {
       if (e.pointerId !== sid) return;
-      if (!sd && Math.abs(e.clientY - sy) > 8) {
-        sd = carShade(sy);
+      const dx = e.clientX - sx,
+        dy = e.clientY - sy;
+      if (!sd && Math.max(Math.abs(dx), Math.abs(dy)) > 8) {
+        // (v2.18.3) the way it first moves decides: sideways on the cover, a swipe to the next or previous sūrah
+        sd = Math.abs(dx) > Math.abs(dy) && !car.pl ? carSwipe(sx) : carShade(sy);
         try {
           main.setPointerCapture(e.pointerId);
         } catch (er) {}
       }
-      if (sd) sd.move(e.clientY);
+      if (sd) sd.move(sd.x ? e.clientX : e.clientY);
     });
     const up = (e) => {
       if (e.pointerId !== sid) return;
@@ -10853,10 +10903,10 @@
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = t === 'play' ? 'playing' : 'paused';
     }),
   );
-  function carSkip(d) {
+  function carSkip(d, swipe) {
     if (!car.order.length) return;
     sfx.tap();
-    if (d < 0 && car.on && carAudio.currentTime > 4) return (carAudio.currentTime = 0), carAudio.play().catch(() => {}); // (back: the start first, like any player)
+    if (d < 0 && !swipe && car.on && carAudio.currentTime > 4) return (carAudio.currentTime = 0), carAudio.play().catch(() => {}); // (back: the start first, like any player)
     if (!car.on) return carStart(carFirst());
     const j = carStep(d, prefs.car.repeat !== 'off');
     carStart(j >= 0 ? j : car.i);

@@ -16315,3 +16315,27 @@ body:has(.wrail.open) .cbtn {
   background: rgba(127, 127, 160, 0.16);
   color: var(--fg);
 }
+/* (v2.18.3) the cover a little bigger, and an āyah's pictures always inside it with room for their glow: two or
+   three pictures smaller (they ran past its sides, the glow cut off); no box, nothing clipped */
+.car-art {
+  width: min(68vw, 300px, 37vh);
+  padding: 14px;
+  box-sizing: border-box;
+}
+.car-art .car-sc {
+  gap: 6px;
+  max-width: 100%;
+}
+.car-art .car-sc:has(.e:nth-child(2)) {
+  font-size: clamp(52px, 17vw, 82px);
+}
+.car-art .car-sc:has(.e:nth-child(3)) {
+  font-size: clamp(44px, 14.5vw, 66px);
+}
+.carscr.nobox .car-art {
+  overflow: visible;
+}
+/* (v2.18.3) the āyah's word a little lower under its pictures (more room above it) */
+.car-art.ayp .car-hook {
+  margin-top: 30px;
+}
