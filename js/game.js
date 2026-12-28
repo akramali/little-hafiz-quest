@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.18.3';
+  const VERSION = '2.18.4';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -10356,7 +10356,7 @@
      The playlist is a sheet pulled up over the cover (it follows the finger, like a phone's notification shade);
      its picker is a card like Who's playing; ticks choose what plays this time; rows drag into a new order (this
      time only, until saved as one of three playlists, synced with the explorer). Repeat all / one / off, shuffle,
-     pictures that follow each āyah (and the seek bar while dragged), dim. The look follows the game's theme. */
+     pictures that follow each āyah (and the seek bar while dragged), dim. (v2.18.4: no minute marks.) The look follows the game's theme. */
   const WHEEL_IC = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15H13L22 8V32L13 25H7Z" fill="#ffd23f" stroke="#2b2340" stroke-width="2.6" stroke-linejoin="round"/><path d="M27 14Q31 20 27 26M31 10Q38 20 31 30" fill="none" stroke="#2b2340" stroke-width="5" stroke-linecap="round"/><path d="M27 14Q31 20 27 26M31 10Q38 20 31 30" fill="none" stroke="#4a8cff" stroke-width="2.4" stroke-linecap="round"/></svg>';
   // each reciter's Listen folder; (v2.18.2) the live California one from its original whole-sūrah recordings
   // (continuous; the game's own copies are laid out āyah by āyah)
@@ -10370,7 +10370,7 @@
   carAudio.setAttribute('aria-hidden', 'true');
   carAudio.style.display = 'none';
   document.body.appendChild(carAudio);
-  const car = { on: false, order: [], off: new Set(), i: 0, dim: false, pl: false, seeking: false, seekT: 0, tickFor: -1, tok: 0, url: '', dragged: false };
+  const car = { on: false, order: [], off: new Set(), i: 0, dim: false, pl: false, seeking: false, seekT: 0, tok: 0, url: '', dragged: false };
   // the sūrahs of the playlist chosen (the muṣḥaf's order: An-Naba' first; a saved one, its own order)
   function carPool(l) {
     const prof = P();
@@ -10458,7 +10458,7 @@
         <div class="car-list">${carRows()}</div></div>
     </div>
     <div class="car-mid"><div class="car-ml"><button class="car-i car-plb${car.pl ? ' on' : ''}" data-act="carpl" aria-label="Playlist">${CAR_IC.list}</button></div><button class="car-i car-pics${prefs.car.pics ? ' on' : ''}" data-act="carpics" aria-label="Pictures follow each āyah" aria-pressed="${prefs.car.pics}">${CAR_IC.pics}</button><div class="car-mr">${speedChip()}</div></div>
-    <div class="car-seek"><b class="car-big"></b><b class="car-skay"></b><div class="car-track"><i class="car-ticks"></i><input class="car-seek-in" type="range" min="0" max="1000" value="0" aria-label="Seek"></div><div class="car-times"><span class="car-t0">0:00</span><span class="car-t1">0:00</span></div></div>
+    <div class="car-seek"><b class="car-big"></b><b class="car-skay"></b><div class="car-track"><input class="car-seek-in" type="range" min="0" max="1000" value="0" aria-label="Seek"></div><div class="car-times"><span class="car-t0">0:00</span><span class="car-t1">0:00</span></div></div>
     <div class="car-ctl"><span class="car-pill" aria-live="polite"></span><button class="car-i car-mix" data-act="carmix" aria-label="Shuffle"></button><button class="car-i car-sk" data-act="carprev" aria-label="Back">${CAR_IC.prev}</button><button class="car-pp" data-act="carplay" aria-label="Play or pause"></button><button class="car-i car-sk" data-act="carnext" aria-label="Next">${CAR_IC.next}</button><button class="car-i car-rep" data-act="carrep" aria-label="Repeat"></button></div>
     <div class="car-dim" data-act="cardim"><div class="car-dim-t"></div><button class="car-pp" data-act="carplay" aria-label="Play or pause"></button><small>Tap to brighten</small></div>
   </div>`;
@@ -10598,7 +10598,6 @@
       big.style.left = (inp.value / 10).toFixed(1) + '%';
       carPaint();
     };
-    car.tickFor = -1;
     carPaint();
     if (main._car) return; // (drawn again in place, morphKids keeps the elements: their listeners are there already)
     main._car = 1;
@@ -10732,7 +10731,7 @@
     row.addEventListener('pointerup', end);
     row.addEventListener('pointercancel', end);
   }
-  // what's playing, the seek bar (its minute marks), the buttons' state (in place: the screen isn't drawn again)
+  // what's playing, the seek bar, the buttons' state (in place: the screen isn't drawn again)
   function carPaint() {
     const scr = carEl('.carscr');
     if (!scr) return;
@@ -10782,13 +10781,6 @@
     inp.style.setProperty('--p', (dur ? (t / dur) * 100 : 0).toFixed(2) + '%');
     scr.querySelector('.car-t0').textContent = carTime(t);
     scr.querySelector('.car-t1').textContent = carTime(dur);
-    const ticks = scr.querySelector('.car-ticks');
-    if (car.tickFor !== Math.round(dur)) {
-      car.tickFor = Math.round(dur);
-      let o = '';
-      for (let m = 60; m < dur - 1; m += 60) o += `<b style="left:${((m / dur) * 100).toFixed(2)}%"></b>`;
-      ticks.innerHTML = o;
-    }
     scr.querySelectorAll('[data-act=carplay]').forEach((b) => {
       const ic = playing ? 'pause' : 'play';
       if (b._ic !== ic || !b.firstElementChild) (b._ic = ic), (b.innerHTML = CAR_IC[ic]);

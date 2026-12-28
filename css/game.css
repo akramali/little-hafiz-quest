@@ -15993,29 +15993,6 @@ body:has(.wrail.open) .cbtn {
   position: relative;
   height: 28px;
 }
-.car-ticks {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  top: 50%;
-  height: 0;
-  pointer-events: none;
-  z-index: 1;
-  transition: opacity 0.15s;
-}
-.car-ticks b {
-  position: absolute;
-  top: -6px;
-  width: 2px;
-  height: 12px;
-  margin-left: -1px;
-  border-radius: 1px;
-  background: var(--fg);
-  opacity: 0.5;
-}
-.car-seek.scrub .car-ticks {
-  opacity: 0;
-}
 .car-seek-in {
   position: absolute;
   inset: 0;
@@ -16337,5 +16314,5 @@ body:has(.wrail.open) .cbtn {
 }
 /* (v2.18.3) the āyah's word a little lower under its pictures (more room above it) */
 .car-art.ayp .car-hook {
-  margin-top: 30px;
+  margin-top: 20px;
 }

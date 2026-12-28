@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.18.3 (2026-12-27) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.18.4 (2026-12-27) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -170,7 +170,7 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
     The next sūrah downloads quietly; ⬇️ (top) saves the ticked ones; a sūrah not saved asks first (over 700 KB).
   - **Screen:** the game's back button (`.icon-btn`), "Listen" (v2.18.2: no reciter line; it's under the title); top tools: save as a playlist, dim,
     save offline. The cover: the sūrah's map icon on its colour; pictures on (the centred button): each āyah's
-    `scene` and hook as it's recited, "Bismillah" before the first āyah. Seek bar: a mark a minute; dragged, it
+    `scene` and hook as it's recited, "Bismillah" before the first āyah. Seek bar (v2.18.4: no minute marks): dragged, it
     thickens, the time big, the āyah over its right end, and the cover follows (`car.seekT`). Controls: shuffle (dim
     when off), back, the big yellow play, next, repeat (all: loop; one: loop with a 1 in the middle; off: an arrow);
     each tap bounces (`carPop`), and a word fades in over the controls (`carPill`: "Shuffle on", "Repeat this
@@ -201,7 +201,7 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
     Pictures off: the cover is just the Arabic name (the dim screen too); dim's lines stacked. Settings → Look →
     "Listen mode cover box" (`prefs.listenBox`, on): off, the cover has no coloured box (`.carscr.nobox`).
     (v2.18.3) The cover a little bigger, padded; an āyah's two or three pictures drawn smaller (`:has(.e:nth-child(n))`)
-    so they and their glow stay inside it; with no box nothing is clipped. The āyah's word a little lower under them. **Swipe:** sideways
+    so they and their glow stay inside it; with no box nothing is clipped. The āyah's word a little lower under them (v2.18.4: 20px above it). **Swipe:** sideways
     on the cover (`carSwipe`; the first way a finger moves decides: sideways = swipe, up/down = the playlist shade)
     follows the finger; past 80px or flicked, it slides off and the next (left) / previous (right) sūrah slides in
     (`carSkip(d, true)`: back is always the previous, not a restart); short, it springs back. Buttons' on-states
