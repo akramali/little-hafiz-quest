@@ -158,13 +158,28 @@
   await click($('.car-ctl .car-pp'), 1500);
   await click($('.car-top [data-act=back]'), 600);
   ok('leaving pauses it', A.paused && L.st().view === 'map');
+  // the playlist folds away on leaving; the last playlist is kept for next time
+  L.go('car', {});
+  await wait(500);
+  await pick('custom');
+  await click($('.car-plb'), 450);
+  if (!cs().pl) await click($('.car-plb'), 450);
+  L.go('map');
+  await wait(600);
+  ok('leaving: the playlist sheet folds away', !cs().pl);
+  L.go('car', {});
+  await wait(500);
+  ok('…back again: closed, on the playlist last chosen', !$('.carscr').classList.contains('pl') && prefs().list === 'custom' && $('.car-pickb b').textContent === 'Custom');
+  await pick('mem');
+  L.go('map');
+  await wait(600);
   // the Hidden Garden's map has the speaker too, and opens its playlist
   L.garden(true);
   L.go('map');
   await wait(1200);
   ok('the Garden’s map: the speaker too', !!$('.cbtn[data-act=car]'));
   await click($('.cbtn'), 700);
-  ok('…it opens the Hidden Garden playlist', prefs().list === 'garden' && d.querySelectorAll('.car-row').length === 6);
+  ok('…it opens the playlist last chosen (not switched)', prefs().list === 'mem');
   await click($('.car-top [data-act=back]'), 600);
   L.garden(false);
   ok('the page no wider than the screen', d.documentElement.scrollWidth <= w.innerWidth);

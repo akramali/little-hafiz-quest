@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.18.5 (2026-12-28) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.18.6 (2026-12-28) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -189,7 +189,7 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   - **v2.18.2:** the **Hidden Garden** too (201–206, not the silent 99 Names): each passage cut from the reciter's
     whole-sūrah recording, first āyah to last, breaths kept, the Basmalah first where the game has one (Al-Kahf,
     Al-Mulk, Al-Wāqiʿah; Al-Fātiḥah's own āyah 1 is it): `build_car_audio.py --only 201,…` merges into each
-    `timings.json`. A "Hidden Garden" playlist (opened from the Garden's map, whose speaker is back), its stops in
+    `timings.json`. A "Hidden Garden" playlist (the Garden's map has the speaker too), its stops in
     memorized / in progress too; saved playlists take them (`carSlot`; sync extras 12: sūrahs as n−78 in 8 bits, 11
     read as 6). Built-in playlists in the **muṣḥaf's order** (`carAt`: An-Naba' first, An-Nās last, the Garden's
     passages where they stand). **Speed:** the game's `speedChip` at the right of the row over the seek bar (the āyah
@@ -212,6 +212,8 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
     name are kept at once (`carKeepCustom`: `profile.carLists[0] = {name: 'Custom', s, t}`, the other two places
     emptied; shuffled, the chosen order stays). Same sync (extras 12) and merge (later `t`). A list saved in
     v2.18.0–4 opens as Custom (`carCustom`: the first non-empty place); `prefs.car.list` 'c0'–'c2' → 'custom'.
+  - **v2.18.6:** it opens on Memorized the first time, then the playlist last chosen (`prefs.car.list`; the Garden's
+    map no longer switches it to the Hidden Garden); leaving the screen folds the playlist sheet (`go()`: `car.pl`).
   - **Redrawn in place:** `render()` morphs the same view (`morphKids`), so `carMount` adds its listeners once
     (`main._car`) and cached icons are redrawn when emptied. Test `v2180` (audio).
 - **My House keeps its state (v2.17.5):** lights by room (`houseLights`), shut blinds and curtains (`houseShut`: their

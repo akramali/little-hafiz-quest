@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.18.5';
+  const VERSION = '2.18.6';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -2033,7 +2033,7 @@
   let arriving = ''; // the screen just left, while the new one is drawn
   let mapCtl = null;
   function go(view, params = {}) {
-    if (st.view === 'car' && view !== 'car') carPause(); // (v2.18.0)
+    if (st.view === 'car' && view !== 'car') carPause(), (car.pl = false); // (v2.18.0; v2.18.6: the playlist folds away too)
     // (v2.15.6) asleep in My House, a sūrah opened (or Read): up and off to it (back to bed after, if they like)
     if (['surah', 'learn', 'words', 'path', 'order', 'mushaf', 'elder'].includes(view) && houseAsleep()) houseSleep(false);
     // (v2.12.0) a stop's page or game: the map behind it is its own (the Garden's, or Juz ʿAmma's)
@@ -5786,8 +5786,7 @@
       // (v2.18.0) Listen mode
       case 'car':
         sfx.tap();
-        // (v2.18.2) from the Hidden Garden: its own playlist (unless one is playing right now)
-        if (inGarden && (!car.on || carAudio.paused) && prefs.car.list !== 'garden') (prefs.car.list = 'garden'), save(), carOrder(true);
+        // (Memorized the first time, then the playlist last chosen; v2.18.6: the Garden no longer switches it)
         go('car', {});
         break;
       case 'carplay':
