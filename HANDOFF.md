@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.18.4 (2026-12-27) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.18.5 (2026-12-28) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -206,6 +206,12 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
     follows the finger; past 80px or flicked, it slides off and the next (left) / previous (right) sūrah slides in
     (`carSkip(d, true)`: back is always the previous, not a restart); short, it springs back. Buttons' on-states
     drawn in the template (no colour flash when redrawn).
+  - **v2.18.5: one Custom playlist** instead of three saved ones (no save-as button, card or delete). The picker:
+    Memorized, In progress, All Juz ʿAmma, Hidden Garden, Custom. Custom holds every sūrah (Juz ʿAmma + the Garden's),
+    the chosen first in their order, the rest unticked after (muṣḥaf order); its ticks, tick-all, moves and a tapped
+    name are kept at once (`carKeepCustom`: `profile.carLists[0] = {name: 'Custom', s, t}`, the other two places
+    emptied; shuffled, the chosen order stays). Same sync (extras 12) and merge (later `t`). A list saved in
+    v2.18.0–4 opens as Custom (`carCustom`: the first non-empty place); `prefs.car.list` 'c0'–'c2' → 'custom'.
   - **Redrawn in place:** `render()` morphs the same view (`morphKids`), so `carMount` adds its listeners once
     (`main._car`) and cached icons are redrawn when emptied. Test `v2180` (audio).
 - **My House keeps its state (v2.17.5):** lights by room (`houseLights`), shut blinds and curtains (`houseShut`: their

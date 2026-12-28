@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.18.4';
+  const VERSION = '2.18.5';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -468,7 +468,7 @@
     else if (o.slow === true) out.speed = 0.75; // "slower recitation" (80%) before v2.5.2
     if (typeof o.reciter === 'string' && /^[a-z0-9-]{2,32}$/.test(o.reciter)) out.reciter = o.reciter;
     out.asleep = Array.isArray(o.asleep) ? o.asleep.filter((id) => typeof id === 'string' && id.length < 40).slice(0, MAX_EXPLORERS) : [];
-    out.car = { list: ['mem', 'now', 'all', 'garden', 'c0', 'c1', 'c2'].includes(o.car && o.car.list) ? o.car.list : 'mem', repeat: ['all', 'one', 'off'].includes(o.car && o.car.repeat) ? o.car.repeat : 'all', shuffle: !!(o.car && o.car.shuffle), pics: !(o.car && o.car.pics === false) };
+    out.car = { list: ['mem', 'now', 'all', 'garden', 'custom'].includes(o.car && o.car.list) ? o.car.list : /^c[0-2]$/.test(o.car && o.car.list) ? 'custom' : 'mem', repeat: ['all', 'one', 'off'].includes(o.car && o.car.repeat) ? o.car.repeat : 'all', shuffle: !!(o.car && o.car.shuffle), pics: !(o.car && o.car.pics === false) };
     out.sleptAt = {};
     if (o.sleptAt && typeof o.sleptAt === 'object') out.asleep.forEach((id) => isFinite(o.sleptAt[id]) && (out.sleptAt[id] = +o.sleptAt[id]));
     out.house = {};
@@ -5805,6 +5805,7 @@
         sfx.tap();
         const i = +b.dataset.i;
         car.off.delete(car.order[i]);
+        carKeepCustom();
         carStart(i);
         carSheet(false);
         break;
@@ -5815,6 +5816,7 @@
         const nn = +b.dataset.n;
         if (car.off.has(nn)) car.off.delete(nn);
         else car.off.add(nn);
+        carKeepCustom();
         carPaint();
         break;
       }
@@ -5822,6 +5824,7 @@
         sfx.tap();
         if (car.off.size) car.off.clear();
         else car.order.forEach((nn) => car.off.add(nn));
+        carKeepCustom();
         carPaint();
         break;
       case 'carpick':
@@ -5835,27 +5838,6 @@
         carOrder(true);
         carList();
         break;
-      case 'carkeep':
-        carKeepAsk();
-        break;
-      case 'carslot':
-        carKeep(+b.dataset.k);
-        break;
-      case 'carcut':
-        carCutAsk();
-        break;
-      case 'carcutok': {
-        const k = +prefs.car.list.slice(1),
-          name = P().carLists[k].name;
-        P().carLists[k] = { name: '', s: [], t: Date.now() };
-        prefs.car.list = 'mem';
-        save();
-        hideModal();
-        carOrder(true);
-        toast(`Deleted “${esc(name)}”`);
-        carList();
-        break;
-      }
       case 'carrep':
         sfx.tap();
         prefs.car.repeat = { all: 'one', one: 'off', off: 'all' }[prefs.car.repeat];
@@ -10355,7 +10337,7 @@
      phone's media controls (lock screen, notification, car and headphone buttons) play, pause, skip, seek.
      The playlist is a sheet pulled up over the cover (it follows the finger, like a phone's notification shade);
      its picker is a card like Who's playing; ticks choose what plays this time; rows drag into a new order (this
-     time only, until saved as one of three playlists, synced with the explorer). Repeat all / one / off, shuffle,
+     time only; v2.18.5: in Custom, every sūrah, its ticks and order kept and synced). Repeat all / one / off, shuffle,
      pictures that follow each āyah (and the seek bar while dragged), dim. (v2.18.4: no minute marks.) The look follows the game's theme. */
   const WHEEL_IC = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15H13L22 8V32L13 25H7Z" fill="#ffd23f" stroke="#2b2340" stroke-width="2.6" stroke-linejoin="round"/><path d="M27 14Q31 20 27 26M31 10Q38 20 31 30" fill="none" stroke="#2b2340" stroke-width="5" stroke-linecap="round"/><path d="M27 14Q31 20 27 26M31 10Q38 20 31 30" fill="none" stroke="#4a8cff" stroke-width="2.4" stroke-linecap="round"/></svg>';
   // each reciter's Listen folder; (v2.18.2) the live California one from its original whole-sūrah recordings
@@ -10375,9 +10357,13 @@
   function carPool(l) {
     const prof = P();
     l = l || prefs.car.list;
-    if (/^c[0-2]$/.test(l)) return ((prof.carLists || [])[+l[1]] || { s: [] }).s.map((n) => BYN[n]).filter((s) => s && !s.asma);
     // (v2.18.2) the muṣḥaf's order: An-Naba' first, An-Nās last; the Garden's passages where they stand in it
     const mus = (a) => a.slice().sort((p, q) => carAt(p) - carAt(q));
+    // (v2.18.5) Custom: every sūrah (Juz ʿAmma and the Garden's), the chosen ones first in their order
+    if (l === 'custom') {
+      const on = carCustom().map((n) => BYN[n]).filter((s) => s && !s.asma);
+      return [...on, ...mus([...J, ...CAR_GARDEN()]).filter((s) => !on.includes(s))];
+    }
     if (l === 'garden') return mus(CAR_GARDEN());
     if (l === 'all') return mus(J);
     return mus([...J, ...CAR_GARDEN()].filter((s) => (l === 'mem' ? surahDone(s, prof) : !!prof.prog[s.n] && !surahDone(s, prof))));
@@ -10389,7 +10375,12 @@
     let o = carPool().map((s) => s.n);
     if (prefs.car.shuffle) for (let k = o.length - 1; k > 0; k--) { const j = (Math.random() * (k + 1)) | 0; [o[k], o[j]] = [o[j], o[k]]; }
     car.order = o;
-    if (!keepTicks) car.off.clear();
+    if (prefs.car.list === 'custom') {
+      // (v2.18.5) Custom's ticks are its choice, kept: the chosen first (in their order, even shuffled), the rest unticked
+      const on = carCustom();
+      if (!prefs.car.shuffle) car.order = o = [...on.filter((n) => o.includes(n)), ...o.filter((n) => !on.includes(n))];
+      car.off = new Set(o.filter((n) => !on.includes(n)));
+    } else if (!keepTicks) car.off.clear();
     if (again) {
       const k = cur == null ? -1 : o.indexOf(cur);
       if (k >= 0) car.i = k;
@@ -10409,11 +10400,23 @@
   }
   const carFirst = () => Math.max(0, car.order.findIndex((nn) => !car.off.has(nn)));
   const carPlaying = () => car.order.filter((nn) => !car.off.has(nn));
-  const carSaved = () => (P().carLists || CAR_EMPTY()).map((c, k) => [k, c]).filter(([, c]) => c.s.length);
+  // (v2.18.5) Custom: the explorer's own choice of sūrahs, in their order, kept and synced (profile.carLists' first
+  // place; a list saved in v2.18.0–4's places opens as it)
+  const carCustom = () => ((P().carLists || []).find((c) => c && c.s && c.s.length) || { s: [] }).s.slice();
+  function carKeepCustom() {
+    if (prefs.car.list !== 'custom') return;
+    const prof = P(),
+      sel = car.order.filter((n) => !car.off.has(n)),
+      old = carCustom(),
+      s = prefs.car.shuffle ? [...old.filter((n) => sel.includes(n)), ...sel.filter((n) => !old.includes(n))] : sel; // (shuffled, the order stays as chosen)
+    const t = Date.now();
+    prof.carLists = [{ name: 'Custom', s, t }, { name: '', s: [], t }, { name: '', s: [], t }];
+    save();
+  }
   const carAt = (s) => (s.garden ? s.sura : s.n) * 1000 + (s.from || 1); // (a stop's place in the muṣḥaf)
   const CAR_GARDEN = () => S.filter((s) => s.garden && !s.asma && !s.silent); // (v2.18.2) the Hidden Garden's recited stops
-  const CAR_LISTS = [['mem', 'Memorized', '🌿'], ['now', 'In progress', '📖'], ['all', 'All Juz ʿAmma', '📚'], ['garden', 'Hidden Garden', '🗝️']];
-  const carListName = (l) => (CAR_LISTS.find((x) => x[0] === l) || [, (/^c/.test(l) && ((P().carLists || [])[+l[1]] || {}).name) || 'My list'])[1];
+  const CAR_LISTS = [['mem', 'Memorized', '🌿'], ['now', 'In progress', '📖'], ['all', 'All Juz ʿAmma', '📚'], ['garden', 'Hidden Garden', '🗝️'], ['custom', 'Custom', '⭐']];
+  const carListName = (l) => (CAR_LISTS.find((x) => x[0] === l) || [, 'Memorized'])[1];
   const carLight = () => !isNight();
   const carTime = (t) => (isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00');
   const ln = (d, w) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w || 2}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -10433,8 +10436,6 @@
     save: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M12 4V15M7 10.6L12 15.6L17 10.6M5 20H19') + '</svg>',
     pics: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.6" width="18" height="14.8" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.6" cy="9.6" r="1.8" fill="currentColor"/>' + ln('M4 17L9.6 12.4L13 15.2L16 12.6L20.4 16.4') + '</svg>',
     all: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>' + ln('M7.6 12.2L10.8 15.4L16.6 8.8', 2.4) + '</svg>',
-    keep: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M3 6H14M3 11H14M3 16H10M18 12V20M14 16H22') + '</svg>',
-    bin: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M4 7H20M9.5 7V4.6H14.5V7M6.4 7L7.4 20H16.6L17.6 7M10.2 11V16M13.8 11V16') + '</svg>',
     grip: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M5 9H19M5 15H19', 2.2) + '</svg>',
     tick: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M6.5 12.5L10.5 16.5L17.5 8.5', 2.8) + '</svg>',
   };
@@ -10451,10 +10452,10 @@
     if (!car.on || !car.order.length) carOrder(false, true);
     const rn = carRn();
     return `<div class="screen carscr${car.dim ? ' dim' : ''}${car.pl ? ' pl' : ''}${carLight() ? ' light' : ''}${prefs.listenBox ? '' : ' nobox'}">
-    <div class="car-top"><button class="icon-btn" data-act="back" data-to="map" aria-label="Back">${ICON.back}</button><div class="car-hd"><b>Listen</b></div><div class="car-tools"><button class="car-i" data-act="carkeep" aria-label="Save as a playlist">${CAR_IC.keep}</button><button class="car-i" data-act="cardim" aria-label="Dim the screen">${CAR_IC.dim}</button></div></div>
+    <div class="car-top"><button class="icon-btn" data-act="back" data-to="map" aria-label="Back">${ICON.back}</button><div class="car-hd"><b>Listen</b></div><div class="car-tools"><button class="car-i" data-act="cardim" aria-label="Dim the screen">${CAR_IC.dim}</button></div></div>
     <div class="car-main">
       <div class="car-face"><div class="car-art"></div><div class="car-title"></div></div>
-      <div class="car-sheet" aria-hidden="${!car.pl}"><div class="car-shead"><i class="car-handle"></i><div class="car-count"><button class="car-pickb" data-act="carpick" aria-label="Choose a playlist">${CAR_IC.list}<b>${esc(carListName(prefs.car.list))}</b><span class="car-caret">▾</span></button><b class="car-cnt"></b><button class="car-i car-all" data-act="carall" aria-label="Tick all or none">${CAR_IC.all}</button>${/^c[0-2]$/.test(prefs.car.list) ? `<button class="car-i" data-act="carcut" aria-label="Delete this playlist">${CAR_IC.bin}</button>` : ''}</div></div>
+      <div class="car-sheet" aria-hidden="${!car.pl}"><div class="car-shead"><i class="car-handle"></i><div class="car-count"><button class="car-pickb" data-act="carpick" aria-label="Choose a playlist">${CAR_IC.list}<b>${esc(carListName(prefs.car.list))}</b><span class="car-caret">▾</span></button><b class="car-cnt"></b><button class="car-i car-all" data-act="carall" aria-label="Tick all or none">${CAR_IC.all}</button></div></div>
         <div class="car-list">${carRows()}</div></div>
     </div>
     <div class="car-mid"><div class="car-ml"><button class="car-i car-plb${car.pl ? ' on' : ''}" data-act="carpl" aria-label="Playlist">${CAR_IC.list}</button></div><button class="car-i car-pics${prefs.car.pics ? ' on' : ''}" data-act="carpics" aria-label="Pictures follow each āyah" aria-pressed="${prefs.car.pics}">${CAR_IC.pics}</button><div class="car-mr">${speedChip()}</div></div>
@@ -10500,10 +10501,6 @@
     if (!sh) return;
     sh.querySelector('.car-list').innerHTML = carRows();
     sh.querySelector('.car-pickb b').textContent = carListName(prefs.car.list);
-    const cut = sh.querySelector('[data-act=carcut]'),
-      mine = /^c[0-2]$/.test(prefs.car.list);
-    if (mine && !cut) sh.querySelector('.car-count').insertAdjacentHTML('beforeend', `<button class="car-i" data-act="carcut" aria-label="Delete this playlist">${CAR_IC.bin}</button>`);
-    if (!mine && cut) cut.remove();
     carPaint();
   }
   // the sheet following a finger: from the cover (up, to open) or its top or a list scrolled to its top (down, to close)
@@ -10722,6 +10719,7 @@
         car.order.splice(to, 0, nn);
         car.i = Math.max(0, car.order.indexOf(cur));
         sfx.tap();
+        carKeepCustom();
       }
       const st0 = list.scrollTop;
       carList();
@@ -10948,48 +10946,17 @@
       on('seekto', (e) => e && isFinite(e.seekTime) && (carAudio.currentTime = e.seekTime));
     } catch (e) {}
   }
-  // the playlist picker: a card like Who's playing (the three kinds, then the saved ones)
+  // the playlist picker: a card like Who's playing (memorized, in progress, all, the Garden, Custom)
   function carPickAsk() {
     sfx.tap();
     const m = document.getElementById('modal'),
-      rows = [...CAR_LISTS.map(([k, t, ic]) => [k, t, ic]), ...carSaved().map(([k, c]) => ['c' + k, c.name || `My list ${k + 1}`, '⭐'])];
+      rows = CAR_LISTS;
     m.innerHTML = `<div class="card whocard carpick"><button class="cardx" data-act="cno" aria-label="Close">✕</button><h3>Playlists</h3><div class="wholist">${rows
       .map(([k, t, ic]) => {
-        const n = carPool(k).length;
-        return `<div class="exrow ${k === prefs.car.list ? 'on' : ''}"><button class="exsel" data-act="carlist" data-l="${k}" aria-pressed="${k === prefs.car.list}"><span class="car-pth">${ic}</span><span><b>${esc(t)}</b><small>${n} sūrah${n === 1 ? '' : 's'}</small></span></button></div>`;
+        const n = k === 'custom' ? carCustom().length : carPool(k).length;
+        return `<div class="exrow ${k === prefs.car.list ? 'on' : ''}"><button class="exsel" data-act="carlist" data-l="${k}" aria-pressed="${k === prefs.car.list}"><span class="car-pth">${ic}</span><span><b>${esc(t)}</b><small>${k === 'custom' ? (n ? `${n} chosen` : 'Choose any sūrahs') : `${n} sūrah${n === 1 ? '' : 's'}`}</small></span></button></div>`;
       })
       .join('')}</div></div>`;
-    m.classList.add('show');
-  }
-  // the ticked sūrahs, in their order, saved as one of three playlists (a name; a place, replacing what's there)
-  function carKeepAsk() {
-    const pl = carPlaying();
-    if (!pl.length) return toast('Tick at least one sūrah');
-    sfx.tap();
-    const sl = P().carLists || CAR_EMPTY(),
-      free = sl.findIndex((c) => !c.s.length),
-      m = document.getElementById('modal');
-    m.innerHTML = `<div class="card carkeep"><button class="cardx" data-act="cno" aria-label="Close">✕</button><h3>Save as a playlist</h3><p class="saveinfo">${pl.length} sūrah${pl.length > 1 ? 's' : ''}, in this order</p><input class="car-name" maxlength="20" value="${free >= 0 ? `My list ${free + 1}` : ''}" placeholder="Name" aria-label="Playlist name"><div class="car-slots">${sl.map((c, k) => `<button class="btn${c.s.length ? '' : ' go'}" data-act="carslot" data-k="${k}">${c.s.length ? `Replace “${esc(c.name || `My list ${k + 1}`)}”` : `Place ${k + 1}: empty`}</button>`).join('')}</div></div>`;
-    m.classList.add('show');
-  }
-  function carKeep(k) {
-    const prof = P(),
-      inp = document.querySelector('#modal .car-name'),
-      name = ((inp && inp.value) || '').trim().slice(0, 20) || `My list ${k + 1}`;
-    prof.carLists = (prof.carLists || CAR_EMPTY()).map((c, j) => (j === k ? { name, s: carPlaying(), t: Date.now() } : c));
-    prefs.car.list = 'c' + k;
-    save();
-    hideModal();
-    sfx.chime();
-    carOrder(true);
-    toast(`✓ Saved “${esc(name)}”`);
-    carList();
-  }
-  function carCutAsk() {
-    const c = P().carLists[+prefs.car.list.slice(1)],
-      m = document.getElementById('modal');
-    sfx.tap();
-    m.innerHTML = `<div class="card"><h3>Delete “${esc(c.name)}”?</h3><div class="row"><button class="btn wide" data-act="cno">Keep it</button><button class="btn go wide" data-act="carcutok">Delete</button></div></div>`;
     m.classList.add('show');
   }
   // (v2.18.2) the first time a sūrah isn't saved: download it, or every one in the playlist not saved yet

@@ -22,7 +22,7 @@
   await click($('.car-plb'), 450);
   ok('☰ the playlist sheet slides up', $('.carscr').classList.contains('pl') && w.getComputedStyle($('.car-sheet')).transform === 'none');
   await click($('[data-act=carpick]'));
-  ok('the picker: a card like Who’s playing, with counts', !!$('#modal .carpick') && d.querySelectorAll('#modal [data-act=carlist]').length === 4 && /2 sūrahs/.test($('#modal').textContent));
+  ok('the picker: a card like Who’s playing, with counts', !!$('#modal .carpick') && d.querySelectorAll('#modal [data-act=carlist]').length === 5 && /2 sūrahs/.test($('#modal').textContent));
   await click($('#modal [data-act=carlist][data-l="now"]'));
   ok('In progress: Al-Ikhlāṣ (the sheet stays up)', names() === 'Al-Ikhlāṣ' && cs().pl, names());
   await pick('all');
@@ -113,7 +113,7 @@
   await click($('.car-mix'));
   ok('🔀 shuffle on, its word', prefs().shuffle && /Shuffle on/.test($('.car-pill').textContent));
   await click($('.car-mix'));
-  // ticks, reorder, save (synced), delete
+  // ticks and moves (this time only), then Custom (kept, synced)
   await click($('.car-plb'), 450);
   await pick('all');
   await click($('[data-act=carall]'));
@@ -129,28 +129,27 @@
   rows[2].dispatchEvent(pe('pointerup', r3.top + 5 - 2 * h));
   await wait(300);
   ok('dragged by its grip: ʿAbasa first (this time only)', cs().order.slice(0, 3).join() === '80,78,79' && $('.car-row').dataset.n === '80', cs().order.slice(0, 3).join());
-  await click($('[data-act=carkeep]'));
-  ok('save as a playlist (up top): a name, three places', !!$('#modal .car-name') && d.querySelectorAll('#modal [data-act=carslot]').length === 3);
-  $('#modal .car-name').value = 'Trip';
-  await click($('#modal [data-act=carslot][data-k="1"]'));
+  ok('no save-as or delete buttons now', !$('[data-act=carkeep]') && !$('[data-act=carcut]'));
+  // Custom: every sūrah (Juz ʿAmma and the Garden's), choose any; its ticks and order kept and synced
+  await click($('[data-act=carpick]'));
+  ok('the picker: five, Custom last', [...d.querySelectorAll('#modal [data-act=carlist]')].map((b) => b.dataset.l).join() === 'mem,now,all,garden,custom' && /Choose any/.test($('#modal [data-l=custom]').textContent));
+  await click($('#modal [data-act=carlist][data-l="custom"]'));
+  ok('Custom: all 43, none chosen yet', d.querySelectorAll('.car-row').length === 43 && $('.car-cnt').textContent === '0/43');
+  await click($('.car-chk[data-n="112"]'));
+  await click($('.car-chk[data-n="202"]'));
   const cl = () => L.store().profiles.find((p) => p.id === L.store().cur).carLists;
-  ok('…saved in its order and chosen', prefs().list === 'c1' && cl()[1].name === 'Trip' && JSON.stringify(cl()[1].s) === '[112,113]' && $('.car-pickb b').textContent === 'Trip');
+  ok('ticks in Custom are kept (in the list’s order)', JSON.stringify(cl()[0].s) === '[202,112]' && cl()[0].t > 0, JSON.stringify(cl()[0].s));
+  await pick('mem');
+  await pick('custom');
+  ok('…back to Custom: the chosen first, still ticked', [...d.querySelectorAll('.car-row')].slice(0, 2).map((r) => r.dataset.n).join() === '202,112' && $('.car-cnt').textContent === '2/43');
   const prof = L.store().profiles.find((p) => p.id === L.store().cur);
   const back = L.cleanProfile(await w.LHQ_SYNC.decode(await w.LHQ_SYNC.encode(prof, L.syncCtx()), L.syncCtx()));
-  ok('a sync code carries it', back.carLists[1].name === 'Trip' && JSON.stringify(back.carLists[1].s) === '[112,113]');
-  const pg = JSON.parse(JSON.stringify(prof));
-  pg.carLists[0] = { name: 'Garden', s: [202, 205, 114], t: Date.now() };
-  const backG = L.cleanProfile(await w.LHQ_SYNC.decode(await w.LHQ_SYNC.encode(pg, L.syncCtx()), L.syncCtx()));
-  ok('…the Garden’s stops too (sync 12)', JSON.stringify(backG.carLists[0].s) === '[202,205,114]');
+  ok('a sync code carries Custom (the Garden’s stops too)', JSON.stringify(back.carLists[0].s) === '[202,112]');
   const other = JSON.parse(JSON.stringify(back));
-  other.carLists[1] = { name: 'Old', s: [114], t: 1000 };
-  other.carLists[2] = { name: 'Park', s: [100], t: Date.now() + 5000 };
+  other.carLists[0] = { name: 'Custom', s: [114], t: Date.now() + 5000 };
   const into = JSON.parse(JSON.stringify(prof));
   L.mergeInto(into, other);
-  ok('merged: the newer of each place', into.carLists[1].name === 'Trip' && into.carLists[2].name === 'Park');
-  await click($('[data-act=carcut]'));
-  await click($('#modal [data-act=carcutok]'));
-  ok('🗑 deleted (its time kept for syncing)', !cl()[1].s.length && cl()[1].t > 0 && prefs().list === 'mem');
+  ok('merged: the later Custom wins', JSON.stringify(into.carLists[0].s) === '[114]');
   await click($('.car-plb'), 450);
   // dim; leaving
   await click($('.car-tools [data-act=cardim]'), 500);
