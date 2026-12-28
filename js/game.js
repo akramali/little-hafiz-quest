@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.18.1';
+  const VERSION = '2.18.2';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -204,6 +204,7 @@
     theme: 'auto',
     meaning: true,
     translit: false,
+    listenBox: true, // (v2.18.2) Listen mode's cover: the sūrah's colour behind its picture (off: just the picture)
     sfx: true,
     audio: true,
     chain: 3, // Look & Repeat: chain after every 3 new āyāt (or every 1, 4, 5)
@@ -244,7 +245,7 @@
   const CAR_EMPTY = () => [0, 1, 2].map(() => ({ name: '', s: [], t: 0 }));
   function carSlot(c) {
     if (!c || typeof c !== 'object') return null;
-    const s = Array.isArray(c.s) ? [...new Set(c.s.filter((n) => Number.isInteger(n) && n >= 78 && n <= 114))] : [];
+    const s = Array.isArray(c.s) ? [...new Set(c.s.filter((n) => Number.isInteger(n) && ((n >= 78 && n <= 114) || (n >= 201 && n <= 206))))] : []; // (v2.18.2: the Hidden Garden's stops too)
     return { name: typeof c.name === 'string' ? c.name.slice(0, 20) : '', s, t: typeof c.t === 'number' && isFinite(c.t) && c.t > 0 ? Math.round(c.t) : 0 };
   }
   function newProfile(name) {
@@ -448,7 +449,7 @@
   function cleanPrefs(o) {
     const out = Object.assign({}, DEFAULT_PREFS);
     if (!o || typeof o !== 'object') return out;
-    ['meaning', 'translit', 'sfx', 'audio', 'hearts', 'fullscreen', 'pzrtl', 'wordmean', 'tajweed'].forEach((k) => {
+    ['meaning', 'translit', 'sfx', 'audio', 'hearts', 'fullscreen', 'pzrtl', 'wordmean', 'tajweed', 'listenBox'].forEach((k) => {
       if (typeof o[k] === 'boolean') out[k] = o[k];
     });
     // your Teacher and the Stranger, under the names of each age: 'teacher' (v2.8.0 on), 'elder' (v2.6.11–v2.7.23),
@@ -467,7 +468,7 @@
     else if (o.slow === true) out.speed = 0.75; // "slower recitation" (80%) before v2.5.2
     if (typeof o.reciter === 'string' && /^[a-z0-9-]{2,32}$/.test(o.reciter)) out.reciter = o.reciter;
     out.asleep = Array.isArray(o.asleep) ? o.asleep.filter((id) => typeof id === 'string' && id.length < 40).slice(0, MAX_EXPLORERS) : [];
-    out.car = { list: ['mem', 'now', 'all', 'c0', 'c1', 'c2'].includes(o.car && o.car.list) ? o.car.list : 'mem', repeat: ['all', 'one', 'off'].includes(o.car && o.car.repeat) ? o.car.repeat : 'all', shuffle: !!(o.car && o.car.shuffle), pics: !(o.car && o.car.pics === false) };
+    out.car = { list: ['mem', 'now', 'all', 'garden', 'c0', 'c1', 'c2'].includes(o.car && o.car.list) ? o.car.list : 'mem', repeat: ['all', 'one', 'off'].includes(o.car && o.car.repeat) ? o.car.repeat : 'all', shuffle: !!(o.car && o.car.shuffle), pics: !(o.car && o.car.pics === false) };
     out.sleptAt = {};
     if (o.sleptAt && typeof o.sleptAt === 'object') out.asleep.forEach((id) => isFinite(o.sleptAt[id]) && (out.sleptAt[id] = +o.sleptAt[id]));
     out.house = {};
@@ -1088,7 +1089,7 @@
     }
     return url;
   }
-  async function downloadAudio(id, n, href, tok) {
+  async function downloadAudio(id, n, href, tok, asked) {
     const offlineMsg = 'This recitation is not saved for offline use yet. Connect to the internet once to hear it.';
     let size = 0;
     try {
@@ -1099,7 +1100,7 @@
       throw new Error(navigator.onLine === false ? offlineMsg : 'The recitation could not load. Try again in a moment.');
     }
     const big = size > BIG_FILE;
-    if (big && !(await askDownload(id, n, size))) throw new Error('cancel');
+    if (big && !asked && !(await askDownload(id, n, size))) throw new Error('cancel'); // (asked: Listen mode asked already, v2.18.2)
     if (tok !== playTok) throw new Error('cancel');
     let res;
     try {
@@ -1530,7 +1531,7 @@
       r = (ang * Math.PI) / 180,
       nx = (12 + 8 * Math.sin(r)).toFixed(1),
       ny = (14 - 8 * Math.cos(r)).toFixed(1);
-    return `<button class="speedchip ${prefs.speed !== 1 ? 'on' : ''}" data-act="speedpop" aria-label="Recitation speed ${prefs.speed} times. Tap to change"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M3 14A9 9 0 0 1 21 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 14L${nx} ${ny}" stroke="#ff7a1a" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="14" r="2" fill="currentColor"/></svg><b>${speedLabel(prefs.speed)}</b></button>`;
+    return `<button class="speedchip ${prefs.speed !== 1 ? 'on' : ''}" data-act="speedpop" aria-label="Recitation speed ${prefs.speed} times. Tap to change"><svg viewBox="0 2 24 16" aria-hidden="true"><path d="M3 14A9 9 0 0 1 21 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 14L${nx} ${ny}" stroke="#ff7a1a" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="14" r="2" fill="currentColor"/></svg><b>${speedLabel(prefs.speed)}</b></button>`;
   };
   function showSpeed() {
     const m = document.getElementById('modal');
@@ -2399,7 +2400,7 @@
       <button class="icon-btn hud-bag hud-me" data-act="bag" aria-label="My explorer: dress up, collection and achievements"><span class="phead">${explorer({ cls: 'mini' })}</span>${prof.fresh.length ? NEWDOT : ''}</button>
     </div>
     <button class="wr-toggle jbtn" data-act="journal" aria-label="My journal: ${prof.found.length} of ${JKEYS.size} found">${BOOK_IC}<span class="wr-cur">Journal</span>${riddleOpen(prof) ? NEWDOT : ''}</button>
-    ${inGarden ? '' : `<button class="wr-toggle cbtn" data-act="car" aria-label="Listen mode: whole sūrahs, one after another">${WHEEL_IC}<span class="wr-cur">Listen</span></button>`}
+    <button class="wr-toggle cbtn" data-act="car" aria-label="Listen mode: whole sūrahs, one after another">${WHEEL_IC}<span class="wr-cur">Listen</span></button>
     <button class="wr-toggle tbtn" data-act="tree" aria-label="My tree"><span class="tbtn-ic">${ART.props['meadow-tree'] || '🌳'}</span><span class="wr-cur">My Tree</span></button>
     ${bedtimeOpen() ? `<button class="mmoon" data-act="bedtime" aria-label="Bedtime by the campfire"><span class="mm-moon">${MOON_IC}</span><i class="mz">z</i><i class="mz">z</i><i class="mz">z</i></button>` : ''}
     ${heroReady(prof) && prefs.teacher ? `<div class="mapfoot"><button class="btn small eldtest" data-act="challenge" aria-label="Take your Teacher’s test"><span class="eldtest-ic">${elderArt('')}</span>Test</button></div>` : ''}
@@ -4244,6 +4245,7 @@
     if (e.target.id !== 'speed') return;
     prefs.speed = SPEEDS[+e.target.value] || 1;
     player.playbackRate = prefs.speed;
+    carAudio.playbackRate = prefs.speed; // (v2.18.2: Listen mode's player too)
     e.target.setAttribute('aria-valuetext', prefs.speed + ' times');
     document.querySelectorAll('.speedticks button').forEach((b) => b.classList.toggle('on', +b.dataset.v === prefs.speed));
     document.querySelectorAll('.speedchip').forEach((c) => (c.outerHTML = speedChip()));
@@ -4273,6 +4275,7 @@
       ${tg('wordmean', 'Show word meanings', 'The meaning of each word, in Word Steps and Read (📖). From the Quranic Arabic Corpus')}
       ${tg('translit', 'Show transliteration', "Latin letters, for helpers who can't read Arabic: under each āyah, and over each word in Word Steps and Read")}
       ${tg('tajweed', 'Tajwīd colours', 'Colours the Arabic by tajwīd rule, where an āyah is shown to read')}${prefs.tajweed ? TAJ_KEY : ''}
+      ${tg('listenBox', 'Listen mode cover box', 'The sūrah’s colour behind its picture. Off: just the picture')}
     </div>
     <div class="sheet">
       <h3>🔊 Sounds</h3>
@@ -5783,6 +5786,8 @@
       // (v2.18.0) Listen mode
       case 'car':
         sfx.tap();
+        // (v2.18.2) from the Hidden Garden: its own playlist (unless one is playing right now)
+        if (inGarden && (!car.on || carAudio.paused) && prefs.car.list !== 'garden') (prefs.car.list = 'garden'), save(), carOrder(true);
         go('car', {});
         break;
       case 'carplay':
@@ -5882,9 +5887,14 @@
         sfx.tap();
         carSheet(!car.pl);
         break;
-      case 'carsave':
-        carSaveAll();
+      case 'cardl': {
+        const f = carDlAns;
+        carDlAns = null;
+        if (!b.dataset.v) hideModal();
+        else document.querySelector('#modal .cardl').classList.add('busy');
+        if (f) f(b.dataset.v || null);
         break;
+      }
       case 'tfruit':
         treeFruit(b);
         break;
@@ -6123,7 +6133,7 @@
         const k = b.dataset.k;
         prefs[k] = k === 'speed' || k === 'chain' ? +b.dataset.v : b.dataset.v;
         if (k === 'chain') prefs.chainSet = true;
-        if (k === 'speed') player.playbackRate = prefs.speed;
+        if (k === 'speed') (player.playbackRate = prefs.speed), (carAudio.playbackRate = prefs.speed); // (v2.18.2: Listen mode's too)
         save();
         sfx.tap();
         if (k === 'theme') applyTheme();
@@ -7087,13 +7097,13 @@
     const side = near ? (+near.a.dataset.x < tx ? -1 : 1) : Math.random() < 0.5 ? -1 : 1;
     // (v2.13.0) a little spread out: each fruit lands at its own spot beside the tree, clear of the others there
     const lying = [...layer.querySelectorAll('.mfruit')].map((o) => [+o.dataset.x, +o.dataset.y]);
-    let fx = 0,
-      fy = 0;
-    for (let t = 0; t < 8; t++) {
-      fx = tx + side * (tree.offsetWidth * 0.26 + 8 + Math.random() * 26);
-      fy = ty - 4 + Math.random() * 14;
-      if (lying.every(([x, y]) => Math.hypot(x - fx, y - fy) > 18)) break;
-    }
+    // (v2.18.2) spots 24px apart, four on each side (the animal's side first, in random order), each jittered 2px at
+    // most: a fruit takes one spot, so with four at most there's always a clear one (random tries could all miss)
+    const base = tree.offsetWidth * 0.26 + 8,
+      spots = [side, -side].flatMap((sd) => [0, 1, 2, 3].sort(() => Math.random() - 0.5).map((k) => [tx + sd * (base + k * 24), ty - 2 + (k % 2) * 8]));
+    const [sx, sy] = spots.find(([x, y]) => lying.every(([lx, ly]) => Math.hypot(lx - x, ly - y) > 18)) || spots[0];
+    const fx = sx + (Math.random() - 0.5) * 4,
+      fy = sy + (Math.random() - 0.5) * 4;
     const f = document.createElement('div');
     f.className = 'mfruit';
     f.dataset.f = FRUIT_OF[tree.dataset.k];
@@ -8550,7 +8560,7 @@
     return `<div class="screen btscr${st.wait || !BT_STEPS[st.step] ? ' happy' : ''}${BT_STEPS[st.step] ? '' : ' btend'}">
     ${bar('Bedtime', '', 'map')}
     <div class="btstage">${ART.bedtime(prof.look, drawnOutfit(prof))}<div class="btsay">${btSay()}</div></div>
-    <div class="btpanel"><div class="btbody">${btBody()}</div><div class="btdots">${btDots()}</div><div class="btbtn">${btBtn()}</div></div>
+    <div class="btpanel">${speedChip()}<div class="btbody">${btBody()}</div><div class="btdots">${btDots()}</div><div class="btbtn">${btBtn()}</div></div>
   </div>`;
   };
   // change what's on the bedtime screen in place; dir: the panel slides in from that side (1 next, -1 back)
@@ -10348,17 +10358,29 @@
      time only, until saved as one of three playlists, synced with the explorer). Repeat all / one / off, shuffle,
      pictures that follow each āyah (and the seek bar while dragged), dim. The look follows the game's theme. */
   const WHEEL_IC = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15H13L22 8V32L13 25H7Z" fill="#ffd23f" stroke="#2b2340" stroke-width="2.6" stroke-linejoin="round"/><path d="M27 14Q31 20 27 26M31 10Q38 20 31 30" fill="none" stroke="#2b2340" stroke-width="5" stroke-linecap="round"/><path d="M27 14Q31 20 27 26M31 10Q38 20 31 30" fill="none" stroke="#4a8cff" stroke-width="2.4" stroke-linecap="round"/></svg>';
-  const LISTEN_OF = ['alafasy', 'alafasy-california', 'husary-muallim', 'minshawi', 'abdulbasit']; // (each has audio/listen-<id>/)
-  const carRec = () => 'listen-' + (LISTEN_OF.includes(reciter().id) ? reciter().id : 'alafasy');
+  // each reciter's Listen folder; (v2.18.2) the live California one from its original whole-sūrah recordings
+  // (continuous; the game's own copies are laid out āyah by āyah)
+  const LISTEN_OF = { alafasy: 'alafasy', 'alafasy-california': 'alafasy-live', 'husary-muallim': 'husary-muallim', minshawi: 'minshawi', abdulbasit: 'abdulbasit' };
+  const carId = () => (LISTEN_OF[reciter().id] ? reciter().id : 'alafasy');
+  const carRec = () => 'listen-' + LISTEN_OF[carId()];
+  const carRn = () => (RECITERS.find((r) => r.id === carId()) || { name: 'Mishary Rashid Alafasy' }).name;
   const carAudio = new Audio();
   carAudio.preload = 'auto';
+  // (v2.18.2) in the page, so the phone treats it as a player (its notification, the lock screen)
+  carAudio.setAttribute('aria-hidden', 'true');
+  carAudio.style.display = 'none';
+  document.body.appendChild(carAudio);
   const car = { on: false, order: [], off: new Set(), i: 0, dim: false, pl: false, seeking: false, seekT: 0, tickFor: -1, tok: 0, url: '', dragged: false };
-  // the sūrahs of the playlist chosen (Juz ʿAmma, the journey's order: An-Nās first; a saved one, its own order)
+  // the sūrahs of the playlist chosen (the muṣḥaf's order: An-Naba' first; a saved one, its own order)
   function carPool(l) {
     const prof = P();
     l = l || prefs.car.list;
-    if (/^c[0-2]$/.test(l)) return ((prof.carLists || [])[+l[1]] || { s: [] }).s.map((n) => BYN[n]).filter((s) => s && !s.garden);
-    return J.filter((s) => (l === 'all' ? true : l === 'mem' ? surahDone(s, prof) : !!prof.prog[s.n] && !surahDone(s, prof)));
+    if (/^c[0-2]$/.test(l)) return ((prof.carLists || [])[+l[1]] || { s: [] }).s.map((n) => BYN[n]).filter((s) => s && !s.asma);
+    // (v2.18.2) the muṣḥaf's order: An-Naba' first, An-Nās last; the Garden's passages where they stand in it
+    const mus = (a) => a.slice().sort((p, q) => carAt(p) - carAt(q));
+    if (l === 'garden') return mus(CAR_GARDEN());
+    if (l === 'all') return mus(J);
+    return mus([...J, ...CAR_GARDEN()].filter((s) => (l === 'mem' ? surahDone(s, prof) : !!prof.prog[s.n] && !surahDone(s, prof))));
   }
   // the playlist in playing order (shuffled if asked). Ticks choose which play this time: all ticked to start, and a
   // new playlist ticks all again. Again: the one playing keeps its place, or stops when it left the list
@@ -10388,7 +10410,9 @@
   const carFirst = () => Math.max(0, car.order.findIndex((nn) => !car.off.has(nn)));
   const carPlaying = () => car.order.filter((nn) => !car.off.has(nn));
   const carSaved = () => (P().carLists || CAR_EMPTY()).map((c, k) => [k, c]).filter(([, c]) => c.s.length);
-  const CAR_LISTS = [['mem', 'Memorized', '🌿'], ['now', 'In progress', '📖'], ['all', 'All Juz ʿAmma', '📚']];
+  const carAt = (s) => (s.garden ? s.sura : s.n) * 1000 + (s.from || 1); // (a stop's place in the muṣḥaf)
+  const CAR_GARDEN = () => S.filter((s) => s.garden && !s.asma && !s.silent); // (v2.18.2) the Hidden Garden's recited stops
+  const CAR_LISTS = [['mem', 'Memorized', '🌿'], ['now', 'In progress', '📖'], ['all', 'All Juz ʿAmma', '📚'], ['garden', 'Hidden Garden', '🗝️']];
   const carListName = (l) => (CAR_LISTS.find((x) => x[0] === l) || [, (/^c/.test(l) && ((P().carLists || [])[+l[1]] || {}).name) || 'My list'])[1];
   const carLight = () => !isNight();
   const carTime = (t) => (isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00');
@@ -10419,21 +10443,21 @@
     return car.order
       .map((nn, i) => {
         const s = BYN[nn];
-        return `<div class="car-row" data-n="${nn}"><button class="car-go" data-act="carat" data-i="${i}"><span class="car-th" style="--sc:${s.color}">${s.icon}</span><span class="car-tx"><b>${s.name}</b><small>Sūrah ${s.n} · ${s.ayat.length} āyāt</small></span></button><button class="car-chk" data-act="carsel" data-n="${nn}" aria-label="Play ${s.name} this time">${CAR_IC.tick}</button><span class="car-grip" aria-label="Drag to move">${CAR_IC.grip}</span></div>`;
+        return `<div class="car-row" data-n="${nn}"><button class="car-go" data-act="carat" data-i="${i}"><span class="car-th" style="--sc:${s.color}">${s.icon}</span><span class="car-tx"><b>${s.name}</b><small>${s.garden ? `Sūrah ${s.sura}${s.from ? `:${s.from}${s.ayat.length > 1 ? '–' + (s.from + s.ayat.length - 1) : ''}` : ''}` : `Sūrah ${s.n}`} · ${s.ayat.length} āyāt</small></span></button><button class="car-chk" data-act="carsel" data-n="${nn}" aria-label="Play ${s.name} this time">${CAR_IC.tick}</button><span class="car-grip" aria-label="Drag to move">${CAR_IC.grip}</span></div>`;
       })
       .join('');
   }
   V.car = () => {
     if (!car.on || !car.order.length) carOrder(false, true);
-    const rn = (RECITERS.find((r) => r.id === reciter().id) || {}).name || '';
-    return `<div class="screen carscr${car.dim ? ' dim' : ''}${car.pl ? ' pl' : ''}${carLight() ? ' light' : ''}">
-    <div class="car-top"><button class="icon-btn" data-act="back" data-to="map" aria-label="Back">${ICON.back}</button><div class="car-hd"><b>Listen</b><small>${esc(rn)}</small></div><div class="car-tools"><button class="car-i" data-act="carkeep" aria-label="Save as a playlist">${CAR_IC.keep}</button><button class="car-i" data-act="cardim" aria-label="Dim the screen">${CAR_IC.dim}</button><button class="car-i" data-act="carsave" aria-label="Save for offline">${CAR_IC.save}</button></div></div>
+    const rn = carRn();
+    return `<div class="screen carscr${car.dim ? ' dim' : ''}${car.pl ? ' pl' : ''}${carLight() ? ' light' : ''}${prefs.listenBox ? '' : ' nobox'}">
+    <div class="car-top"><button class="icon-btn" data-act="back" data-to="map" aria-label="Back">${ICON.back}</button><div class="car-hd"><b>Listen</b></div><div class="car-tools"><button class="car-i" data-act="carkeep" aria-label="Save as a playlist">${CAR_IC.keep}</button><button class="car-i" data-act="cardim" aria-label="Dim the screen">${CAR_IC.dim}</button></div></div>
     <div class="car-main">
       <div class="car-face"><div class="car-art"></div><div class="car-title"></div></div>
       <div class="car-sheet" aria-hidden="${!car.pl}"><div class="car-shead"><i class="car-handle"></i><div class="car-count"><button class="car-pickb" data-act="carpick" aria-label="Choose a playlist">${CAR_IC.list}<b>${esc(carListName(prefs.car.list))}</b><span class="car-caret">▾</span></button><b class="car-cnt"></b><button class="car-i car-all" data-act="carall" aria-label="Tick all or none">${CAR_IC.all}</button>${/^c[0-2]$/.test(prefs.car.list) ? `<button class="car-i" data-act="carcut" aria-label="Delete this playlist">${CAR_IC.bin}</button>` : ''}</div></div>
         <div class="car-list">${carRows()}</div></div>
     </div>
-    <div class="car-mid"><button class="car-i car-plb" data-act="carpl" aria-label="Playlist">${CAR_IC.list}</button><button class="car-i car-pics" data-act="carpics" aria-label="Pictures follow each āyah">${CAR_IC.pics}</button><span class="car-ay"></span></div>
+    <div class="car-mid"><div class="car-ml"><button class="car-i car-plb${car.pl ? ' on' : ''}" data-act="carpl" aria-label="Playlist">${CAR_IC.list}</button></div><button class="car-i car-pics${prefs.car.pics ? ' on' : ''}" data-act="carpics" aria-label="Pictures follow each āyah" aria-pressed="${prefs.car.pics}">${CAR_IC.pics}</button><div class="car-mr">${speedChip()}</div></div>
     <div class="car-seek"><b class="car-big"></b><b class="car-skay"></b><div class="car-track"><i class="car-ticks"></i><input class="car-seek-in" type="range" min="0" max="1000" value="0" aria-label="Seek"></div><div class="car-times"><span class="car-t0">0:00</span><span class="car-t1">0:00</span></div></div>
     <div class="car-ctl"><span class="car-pill" aria-live="polite"></span><button class="car-i car-mix" data-act="carmix" aria-label="Shuffle"></button><button class="car-i car-sk" data-act="carprev" aria-label="Back">${CAR_IC.prev}</button><button class="car-pp" data-act="carplay" aria-label="Play or pause"></button><button class="car-i car-sk" data-act="carnext" aria-label="Next">${CAR_IC.next}</button><button class="car-i car-rep" data-act="carrep" aria-label="Repeat"></button></div>
     <div class="car-dim" data-act="cardim"><div class="car-dim-t"></div><button class="car-pp" data-act="carplay" aria-label="Play or pause"></button><small>Tap to brighten</small></div>
@@ -10486,7 +10510,7 @@
   function carShade(y0) {
     const sh = carEl('.car-sheet'),
       face = carEl('.car-face'),
-      H = sh.offsetHeight + 24,
+      H = sh.offsetHeight + 60, // (its closed place: the CSS's translateY(100% + 60px))
       base = car.pl ? 0 : H;
     let off = base,
       last = y0,
@@ -10671,20 +10695,20 @@
       dur = car.on ? carAudio.duration || 0 : 0,
       k = s && T ? (t < T[0][0] - 0.05 ? -1 : Math.max(0, T.findIndex((a) => t < a[1]))) : -2,
       kk = k >= 0 && T ? (T.findIndex((a) => t < a[1]) < 0 ? T.length - 1 : k) : k,
-      rn = (RECITERS.find((r) => r.id === reciter().id) || {}).name || '';
+      rn = carRn();
     scr.classList.toggle('dim', car.dim);
     // the cover: the sūrah's icon and name on its colour; pictures on, this āyah's picture (the seek bar's, dragging)
     const art = scr.querySelector('.car-art'),
       pk = prefs.car.pics && kk >= 0 && show.ayat[kk] ? kk : -1,
-      key = show ? `${show.n}:${pk}` : '-';
+      key = show ? `${show.n}:${pk}:${prefs.car.pics ? 1 : 0}` : '-';
     if (art._k !== key || !art.firstElementChild) {
       art._k = key;
       art.style.setProperty('--sc', show ? show.color : '#4a2fa8');
       art.classList.toggle('ayp', pk >= 0);
-      art.innerHTML = !show ? `<div class="car-cover">${WHEEL_IC}</div>` : pk >= 0 ? `<div class="car-in">${sceneHTML(show.ayat[pk], 'car-sc')}<small class="car-hook">${show.ayat[pk].hook}</small></div>` : `<div class="car-in"><div class="car-ic">${show.icon}</div><div class="car-ar big" dir="rtl" lang="ar">${show.ar}</div></div>`;
+      art.innerHTML = !show ? `<div class="car-cover">${WHEEL_IC}</div>` : pk >= 0 ? `<div class="car-in">${sceneHTML(show.ayat[pk], 'car-sc')}<small class="car-hook">${show.ayat[pk].hook}</small></div>` : prefs.car.pics ? `<div class="car-in"><div class="car-ic">${show.icon}</div><div class="car-ar big" dir="rtl" lang="ar">${show.ar}</div></div>` : `<div class="car-in"><div class="car-ar big only" dir="rtl" lang="ar">${show.ar}</div></div>`; // (pictures off: just the name)
     }
     const ttl = scr.querySelector('.car-title');
-    ttl.innerHTML = show ? `<b>${show.name}</b><small>${esc(rn)}</small>` : `<b>Nothing to play</b><small>Pull up the playlist to choose</small>`;
+    ttl.innerHTML = show ? `<b>${show.name}</b><small>${esc(rn)}</small><span class="car-ay"></span>` : `<b>Nothing to play</b><small>Pull up the playlist to choose</small><span class="car-ay"></span>`;
     const ayl = kk === -1 ? 'Bismillah' : kk >= 0 && T ? `Āyah ${kk + 1}/${T.length}` : '';
     scr.querySelector('.car-ay').textContent = ayl;
     scr.querySelector('.car-skay').textContent = ayl;
@@ -10729,14 +10753,29 @@
     mx.classList.toggle('on', prefs.car.shuffle);
     mx.setAttribute('aria-pressed', prefs.car.shuffle);
     const dt = scr.querySelector('.car-dim-t');
-    dt.innerHTML = s ? `<div class="car-ic">${s.icon}</div><b>${s.name}</b><small>${ayl}</small>` : '';
+    dt.innerHTML = s ? `${prefs.car.pics ? `<div class="car-ic">${s.icon}</div>` : `<div class="car-ar" dir="rtl" lang="ar">${s.ar}</div>`}<b>${s.name}</b><small>${ayl}</small>` : '';
   }
-  // a file ready to play: from the phone's store, else downloaded (asked first when big), as a blob URL
+  // a file ready to play: from the phone's store, else downloaded (asked first when big). (v2.18.2) Played by its own
+  // address, the service worker serving it from the store (with seeking): a phone shows its media notification for a
+  // real file more surely than for a blob; a blob URL only without the service worker
   async function carFile(id, nn, tok) {
     if (!FETCH_OK) return audioHref(id, nn);
     const href = audioHref(id, nn);
     let blob = await storedAudio(href);
-    if (!blob) blob = await downloadAudio(id, nn, href, tok);
+    if (!blob) {
+      // (v2.18.2) not saved yet: one question, this sūrah or every one in the playlist not saved yet (the rest after)
+      const miss = [];
+      if (OFFLINE_OK) for (const x of carPlaying()) if (x !== nn && !(await storedAudio(audioHref(id, x)))) miss.push(x);
+      const how = miss.length ? await carAskDl(nn, miss.length) : 'one';
+      if (!how) throw new Error('cancel');
+      try {
+        blob = await downloadAudio(id, nn, href, tok, miss.length > 0);
+      } finally {
+        closeModal('.cardl');
+      }
+      if (how === 'all') carSaveAll();
+    }
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller && OFFLINE_OK && (await storedAudio(href))) return href;
     return URL.createObjectURL(new Blob([blob], { type: 'audio/mpeg' }));
   }
   // the next sūrah fetched quietly into the phone's store while this one plays (no question, no wait later)
@@ -10769,11 +10808,12 @@
     try {
       await loadTimings(rid).catch(() => {});
       const url = await carFile(rid, nn, playTok);
-      if (tok !== car.tok || !car.on) return URL.revokeObjectURL(url);
-      if (car.url) URL.revokeObjectURL(car.url);
+      if (tok !== car.tok || !car.on) return url.startsWith('blob:') && URL.revokeObjectURL(url);
+      if (car.url && car.url.startsWith('blob:')) URL.revokeObjectURL(car.url);
       car.url = url;
+      carNow(); // (the phone's player details first, then the sound: the notification shows them from the start)
       carAudio.src = url;
-      carAudio.playbackRate = 1;
+      carAudio.defaultPlaybackRate = carAudio.playbackRate = prefs.speed; // (v2.18.2: the game's speed, its chip by the playlist)
       await carAudio.play().catch(() => {});
       keepAwake(true);
       carNow();
@@ -10804,7 +10844,7 @@
     if (st.view === 'car' && !document.hidden) carPaint();
     if ('mediaSession' in navigator && carAudio.duration && navigator.mediaSession.setPositionState)
       try {
-        navigator.mediaSession.setPositionState({ duration: carAudio.duration, position: Math.min(carAudio.currentTime, carAudio.duration), playbackRate: 1 });
+        navigator.mediaSession.setPositionState({ duration: carAudio.duration, position: Math.min(carAudio.currentTime, carAudio.duration), playbackRate: carAudio.playbackRate || 1 });
       } catch (e) {}
   });
   ['play', 'pause'].forEach((t) =>
@@ -10843,7 +10883,7 @@
     carPaint();
     if (!('mediaSession' in navigator)) return;
     const s = BYN[car.order[car.i]],
-      rn = (RECITERS.find((r) => r.id === reciter().id) || {}).name || '';
+      rn = carRn();
     try {
       navigator.mediaSession.metadata = new MediaMetadata({ title: s ? s.name : 'Little Hafiz Quest', artist: rn, album: 'Little Hafiz Quest · Listen', artwork: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
       const on = (a, f) => {
@@ -10851,11 +10891,18 @@
           navigator.mediaSession.setActionHandler(a, f);
         } catch (e) {}
       };
+      if (carNow.on) return;
+      carNow.on = 1;
       on('play', () => carStart(car.i, true));
       on('pause', () => carPause());
       on('nexttrack', () => carSkip(1));
       on('previoustrack', () => carSkip(-1));
-      on('stop', () => carPause());
+      on('seekbackward', () => (carAudio.currentTime = Math.max(0, carAudio.currentTime - 10)));
+      on('seekforward', () => (carAudio.currentTime = Math.min(carAudio.duration || 0, carAudio.currentTime + 10)));
+      on('stop', () => {
+        carPause();
+        navigator.mediaSession.playbackState = 'none';
+      });
       on('seekto', (e) => e && isFinite(e.seekTime) && (carAudio.currentTime = e.seekTime));
     } catch (e) {}
   }
@@ -10903,6 +10950,19 @@
     m.innerHTML = `<div class="card"><h3>Delete “${esc(c.name)}”?</h3><div class="row"><button class="btn wide" data-act="cno">Keep it</button><button class="btn go wide" data-act="carcutok">Delete</button></div></div>`;
     m.classList.add('show');
   }
+  // (v2.18.2) the first time a sūrah isn't saved: download it, or every one in the playlist not saved yet
+  let carDlAns = null;
+  function carAskDl(nn, more) {
+    const s = BYN[nn],
+      m = document.getElementById('modal');
+    const nm = s ? s.name : 'this sūrah';
+    m.innerHTML = `<div class="card dlcard cardl"><div class="dlico">⬇️</div><h3>Download ${nm}?</h3>
+      <p class="saveinfo">It isn't saved on this phone yet.</p>
+      <div class="dlprog"><i id="dlbar"></i></div>
+      <div class="car-dlb"><button class="btn go wide" data-act="cardl" data-v="one">Just ${nm}</button><button class="btn go wide" data-act="cardl" data-v="all">Whole playlist (${more + 1} sūrahs)</button><button class="btn wide" data-act="cardl" data-v="">Not now</button></div></div>`;
+    m.classList.add('show');
+    return new Promise((res) => (carDlAns = res));
+  }
   // ⬇️ the ticked sūrahs' recordings into the phone's store (for offline)
   async function carSaveAll() {
     if (!OFFLINE_OK) return toast('Saving needs the installed app');
@@ -10910,7 +10970,6 @@
     if (!list.length) return toast('Tick a sūrah to save');
     sfx.tap();
     let done = 0;
-    toast(`⬇️ Saving ${list.length} sūrah${list.length > 1 ? 's' : ''}…`);
     for (const nn of list) {
       const href = audioHref(carRec(), nn);
       try {
@@ -12656,5 +12715,5 @@
   registerOffline();
   if (linkCode) setTimeout(() => openSync(linkCode, `${appURL()}#sync=${linkCode}`), 400);
   if (justUpdated) loadChangelog().then(() => st.view === 'splash' && render());
-  window.__lhq = { starBadges: giveStarBadges, st: () => st, store: () => store, go, player, elder: { strikeFor, blocksOf, WORLD_THROWS, maybe: maybeElder, world: elderWorld, size: testSize, tap: tapElder }, sunDown, journal: JKEYS, countDay, installSteps: showInstallSteps, cleanStore, cleanProfile, syncCtx, openSync, markNow, fabTarget, riddleNow, riddleCount, occasion, treeInfo, hungry: () => treeHungry, treeReset: () => (treeFedAt = 0), critterFor, riddleSet: (k, clue) => riddleOn && ((riddleOn.k = k), (riddleOn.pic = null), clue && (riddleOn.clue = clue)), riddleKey: () => riddleOn && riddleOn.k, riddlePic: () => riddleOn && riddleOn.pic, picAt, spot: () => spot, houseTrip, bonusSticker: giveBonusSticker, surprise: giveSurprise, levelGift: giveLevelGift, lastKind, garden: (v) => (v != null && (inGarden = !!v), inGarden), gardenGift: giveGardenGift, riddleKeys: (rz) => RIDDLE_SETS(rz).flat(), riddleSets: (rz) => RIDDLE_SETS(rz), pieces: piecesOf, chainNow, prefs: () => prefs, achievements, winnable, mergeInto, joinStreaks, wind: { worlds: () => windWorlds(), game: () => windG, maybe: maybeWind, gift: windGift }, scrap: { pages: () => scrapGet(), reset: () => (scrapPages = null) }, car: { st: () => car, audio: carAudio, tim: loadTimings } }; // for testing in the browser console
+  window.__lhq = { starBadges: giveStarBadges, st: () => st, store: () => store, go, player, elder: { strikeFor, blocksOf, WORLD_THROWS, maybe: maybeElder, world: elderWorld, size: testSize, tap: tapElder }, sunDown, journal: JKEYS, countDay, installSteps: showInstallSteps, cleanStore, cleanProfile, syncCtx, openSync, markNow, fabTarget, riddleNow, riddleCount, occasion, treeInfo, hungry: () => treeHungry, treeReset: () => (treeFedAt = 0), critterFor, riddleSet: (k, clue) => riddleOn && ((riddleOn.k = k), (riddleOn.pic = null), clue && (riddleOn.clue = clue)), riddleKey: () => riddleOn && riddleOn.k, riddlePic: () => riddleOn && riddleOn.pic, picAt, spot: () => spot, houseTrip, bonusSticker: giveBonusSticker, surprise: giveSurprise, levelGift: giveLevelGift, lastKind, garden: (v) => (v != null && (inGarden = !!v), inGarden), gardenGift: giveGardenGift, riddleKeys: (rz) => RIDDLE_SETS(rz).flat(), riddleSets: (rz) => RIDDLE_SETS(rz), pieces: piecesOf, chainNow, prefs: () => prefs, achievements, winnable, mergeInto, joinStreaks, wind: { worlds: () => windWorlds(), game: () => windG, maybe: maybeWind, gift: windGift }, scrap: { pages: () => scrapGet(), reset: () => (scrapPages = null) }, car: { st: () => car, audio: carAudio, tim: loadTimings, askDl: (n, more) => carAskDl(n, more) } }; // for testing in the browser console
 })();

@@ -16177,3 +16177,141 @@ body:has(.wrail.open) .cbtn {
 .car-slots .btn {
   width: 100%;
 }
+/* (v2.18.2) the playlist box: room all round for its shadow to fade (clipped only below, where it hides), its rows
+   inside its rounded corners, a soft fade at the list's ends; the āyah's word smaller, lower */
+.car-main {
+  overflow: visible;
+  clip-path: inset(-48px -24px 0 -24px);
+}
+.car-sheet {
+  top: 10px;
+  bottom: 18px;
+  overflow: hidden;
+  box-shadow: 0 2px 18px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(127, 127, 160, 0.16);
+  transform: translateY(calc(100% + 60px));
+}
+.carscr.light .car-sheet {
+  box-shadow: 0 2px 18px rgba(40, 50, 90, 0.16), 0 0 0 1px rgba(40, 50, 90, 0.08);
+}
+.car-list {
+  -webkit-mask-image: linear-gradient(transparent 0, #000 10px, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(transparent 0, #000 10px, #000 calc(100% - 22px), transparent);
+  padding-bottom: 18px;
+}
+.car-hook {
+  margin-top: 16px;
+  padding: 1px 10px;
+  font-size: 13px;
+}
+/* (v2.18.2) pictures off: the cover just the sūrah's Arabic name, big; dim: its lines one under another */
+.car-art .car-ar.big.only {
+  font-size: clamp(44px, 12vw, 64px);
+  line-height: 1.5;
+}
+.car-dim-t {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.car-dim-t .car-ar {
+  font-size: 44px;
+  line-height: 1.8;
+  margin-bottom: 6px;
+  opacity: 0.7;
+}
+.car-dim-t small {
+  font-size: 15px;
+  opacity: 0.8;
+}
+/* (v2.18.2) speed: Listen mode's chip at the right of the row over the seek bar (the āyah under the reciter now), in
+   the player's colours; Bedtime's in its lower box's top-right corner. The download question's three buttons */
+.car-ml {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.carscr .speedchip {
+  height: 34px;
+  padding: 0 9px 0 7px;
+  background: transparent;
+  color: var(--fg);
+  box-shadow: none;
+  outline: 1.6px solid var(--line2);
+  font-size: 14px;
+}
+.carscr .speedchip.on {
+  color: var(--acc);
+  outline-color: var(--acc);
+}
+.btpanel {
+  position: relative;
+}
+.btpanel > .speedchip {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  height: 34px;
+  padding: 0 9px 0 7px;
+  font-size: 14px;
+  /* quiet, like the box: no orange */
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3eee0;
+  box-shadow: none;
+  outline: 1.5px solid rgba(243, 238, 224, 0.28);
+}
+.btpanel > .speedchip svg path + path {
+  stroke: #ffd88a;
+}
+.car-mr {
+  justify-self: end;
+}
+.car-title .car-ay {
+  margin-top: 2px;
+  color: var(--mut);
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 1.3em;
+}
+.car-dlb {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cardl.busy .car-dlb {
+  display: none;
+}
+.car-dlb .btn {
+  flex: none;
+  width: 100%;
+}
+/* (v2.18.2) the speed chip's gauge and speed centred in it, both ways (even padding; the gauge's box shifted to its
+   drawing; the number's line box tight) */
+.speedchip {
+  justify-content: center;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.speedchip b {
+  line-height: 1;
+  display: block;
+  transform: translateY(1px);
+}
+.carscr .speedchip,
+.btpanel > .speedchip {
+  padding-left: 9px;
+  padding-right: 9px;
+}
+/* (v2.18.2) the cover box off (Settings: Listen mode cover box): just the picture and name, in the screen's colours */
+.carscr.nobox .car-art {
+  background: none;
+  box-shadow: none;
+}
+.carscr.nobox .car-art .car-ar.big {
+  color: var(--fg);
+  text-shadow: none;
+}
+.carscr.nobox .car-hook {
+  background: rgba(127, 127, 160, 0.16);
+  color: var(--fg);
+}

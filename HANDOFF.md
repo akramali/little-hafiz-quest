@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.18.1 (2026-12-27) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.18.2 (2026-12-27) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -152,16 +152,23 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   (`V.car`, the speaker `.cbtn` "Listen" on the map under My Tree, not in the Garden). The rest of the game keeps
   EveryAyah; Listen plays **one continuous recording per sūrah**, Juz ʿAmma only: Quran.com's whole-sūrah recordings
   with the reciter's own Basmalah joined on the front (Quran.com's sūrah files have none: it's cut from their own
-  Al-Fātiḥah, āyah 1 up to āyah 2) and, for the live California recording, its own 001 + sūrah files joined. Built by
+  Al-Fātiḥah, āyah 1 up to āyah 2). (v2.18.2) The live California recording too, continuous: QuranicAudio.com's
+  original whole-sūrah files (cached by `build_audio.py`), his Basmalah from his own Al-Fātiḥah, then the sūrah from
+  āyah 1 to the end uncut, āyah times from Qur'anic Universal Audio, into `audio/listen-alafasy-live/` (the game's
+  own California files are laid out āyah by āyah with gaps: v2.18.1 wrongly used those, `listen-alafasy-california`,
+  whose offline copies the service worker now deletes). `LISTEN_OF` maps each reciter to its folder. Built by
   `tools/build_car_audio.py` into `audio/listen-<reciter>/` (mono 48 kbps, 0.2–2.8 MB a file, 20–34 MB a reciter;
   `timings.json` with `continuous`, `bism` and the āyāt moved along; originals cached in
   `~/.cache/little-hafiz-quest-audio/qdc/`). v2.18.0's `audio/qdc-*` (no Basmalah) are gone and the service worker
   deletes their offline copies. `LISTEN_OF` lists the reciters with a folder.
   - **Player:** its own `carAudio` plays whole files and moves on at `ended` (no timer, so phones keep going with the
     screen off or in the background); `timeupdate` paints (`carPaint`, in place). Media Session: title, reciter,
-    artwork; play, pause, next, previous, seek, stop. Leaving pauses it; the game's `playList` stops it (`carHalt`).
+    artwork; play, pause, next, previous, seek ±10 s, seek, stop. (v2.18.2, for the phone's notification and lock
+    screen to show it: `carAudio` sits in the page, the details are set before it plays, the handlers once, and a
+    saved file plays by its own address (the service worker serves it from the store, with Range) rather than a blob
+    URL; a blob only without the service worker.) Leaving pauses it; the game's `playList` stops it (`carHalt`).
     The next sūrah downloads quietly; ⬇️ (top) saves the ticked ones; a sūrah not saved asks first (over 700 KB).
-  - **Screen:** the game's back button (`.icon-btn`), "Listen" and the reciter; top tools: save as a playlist, dim,
+  - **Screen:** the game's back button (`.icon-btn`), "Listen" (v2.18.2: no reciter line; it's under the title); top tools: save as a playlist, dim,
     save offline. The cover: the sūrah's map icon on its colour; pictures on (the centred button): each āyah's
     `scene` and hook as it's recited, "Bismillah" before the first āyah. Seek bar: a mark a minute; dragged, it
     thickens, the time big, the āyah over its right end, and the cover follows (`car.seekT`). Controls: shuffle (dim
@@ -169,7 +176,8 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
     each tap bounces (`carPop`), and a word fades in over the controls (`carPill`: "Shuffle on", "Repeat this
     sūrah"). The look follows the game's theme (`isNight`), CSS variables on `.carscr` / `.carscr.light`. Dim: near
     black, fading in.
-  - **Playlist:** a sheet over the cover (`.car-sheet`), slid up by ☰ or pulled up from the cover and down by its top
+  - **Playlist:** a sheet over the cover (`.car-sheet`; v2.18.2: `.car-main` clips only below, `clip-path`, so its
+    shadow fades all round; the sheet clips its rows to its corners, the list's ends fade by `mask-image`), slid up by ☰ or pulled up from the cover and down by its top
     or a list at its top, following the finger (`carShade`: pointer events on the cover and the sheet's top, touch
     events on the list). Its picker is a card like Who's playing (`carPickAsk`): memorized, in progress, all Juz
     ʿAmma (the journey's order, An-Nās first), then up to three saved. Rows: tick (plays this time: `car.off`; ☑ all
@@ -178,6 +186,21 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
     keeping its time). **Synced:** `cleanProfile` (`carSlot`), sync extras 11 (each place: seconds, name, sūrahs as
     n−78 in 6 bits), `mergeInto` (each place, the later `t`). `prefs.car = {list, repeat, shuffle, pics}` stays on
     the phone.
+  - **v2.18.2:** the **Hidden Garden** too (201–206, not the silent 99 Names): each passage cut from the reciter's
+    whole-sūrah recording, first āyah to last, breaths kept, the Basmalah first where the game has one (Al-Kahf,
+    Al-Mulk, Al-Wāqiʿah; Al-Fātiḥah's own āyah 1 is it): `build_car_audio.py --only 201,…` merges into each
+    `timings.json`. A "Hidden Garden" playlist (opened from the Garden's map, whose speaker is back), its stops in
+    memorized / in progress too; saved playlists take them (`carSlot`; sync extras 12: sūrahs as n−78 in 8 bits, 11
+    read as 6). Built-in playlists in the **muṣḥaf's order** (`carAt`: An-Naba' first, An-Nās last, the Garden's
+    passages where they stand). **Speed:** the game's `speedChip` at the right of the row over the seek bar (the āyah
+    moved under the reciter), sharing `prefs.speed` (the speed card and slider set `carAudio.playbackRate` too);
+    Bedtime has it, quiet (no orange), in its lower box's top-right corner. The chip's gauge and number centred
+    (viewBox `0 2 24 16`, even padding). **Downloads:** no ⬇️ button; the first time a sūrah isn't saved, one card
+    (`carAskDl`): "Download <sūrah>?" with Just <sūrah> / Whole playlist (n sūrahs) / Not now; the whole playlist
+    = this one, then `carSaveAll` for the rest (`downloadAudio(…, asked)` skips its own question).
+    Pictures off: the cover is just the Arabic name (the dim screen too); dim's lines stacked. Settings → Look →
+    "Listen mode cover box" (`prefs.listenBox`, on): off, the cover has no coloured box (`.carscr.nobox`). Buttons' on-states
+    drawn in the template (no colour flash when redrawn).
   - **Redrawn in place:** `render()` morphs the same view (`morphKids`), so `carMount` adds its listeners once
     (`main._car`) and cached icons are redrawn when emptied. Test `v2180` (audio).
 - **My House keeps its state (v2.17.5):** lights by room (`houseLights`), shut blinds and curtains (`houseShut`: their
@@ -223,6 +246,9 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
   bulb (`.pr-mv-glow`: lit a while, rays), a water bottle (bubbles rise: `.pr-mv-bub`), a toy jet plane (floats,
   exhaust flickers; no weapons). All `fresh`. The rain cloud, sleepy moon and cat cushion already existed (v2.17.18).
   "of 553 things" for a boy; `v21718` checks all 20 new buddies.
+- **Fruit lands apart (v2.18.2):** `dropFruit` picks from fixed spots 24px apart, four each side of the tree (the
+  animal's side first), jittered 2px: a fruit takes one spot, so four at once always find clear ones (8 random tries
+  could all miss, and `fruit` failed about half the time).
 - **Toys and new arrivals (v2.17.19):**
   - *7 toys* (surprises): a spinner watch (the family's own: a see-through green three-armed spinner with gems), a
     pinwheel stick, a star wand, a spinning top (buddy), party shades, a twinkle crown, a disco shield. Their show runs
