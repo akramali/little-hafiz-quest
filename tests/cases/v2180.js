@@ -35,10 +35,8 @@
   // play: one recording, the Basmalah in it
   await click($('.car-ctl .car-pp'), 900);
   // the first time, not saved: one question, this sūrah or all the playlist's (answered: all, saved in the background)
-  if ($('#modal .cardl')) {
-    ok('not saved yet: one question, this sūrah or the whole playlist', !!$('#modal [data-act=cardl][data-v=all]') && !!$('#modal [data-act=cardl][data-v=one]'));
-    await click($('#modal [data-act=cardl][data-v=all]'), 2500);
-  }
+  if ($('#modal [data-act=carplayas]')) await click($('#modal [data-act=carplayas][data-v=all]'), 2500);
+  else if ($('#modal .cardl')) await click($('#modal [data-act=cardl][data-v=all]'), 2500);
   ok('play: Al-Falaq, one recording (listen-alafasy), the Basmalah first', cs().on && cs().order[cs().i] === 113 && !A.paused && /Bismillah/.test($('.car-ay').textContent), $('.car-ay').textContent);
   ok('the phone’s media controls know it', !('mediaSession' in w.navigator) || /Al-Falaq/.test(w.navigator.mediaSession.metadata.title));
   A.currentTime = 12;

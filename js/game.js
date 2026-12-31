@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '2.18.6';
+  const VERSION = '2.18.7';
   const DATA = window.LHQ_DATA;
   if (!DATA || !Array.isArray(DATA.surahs)) throw new Error('Little Hafiz Quest: js/data.js did not load.');
   const ART = window.LHQ_ART;
@@ -5792,7 +5792,10 @@
       case 'carplay':
         sfx.tap();
         if (car.on && !carAudio.paused) carPause();
-        else carStart(car.on ? car.i : carFirst(), car.on);
+        else {
+          if (!car.on) car.onlySaved = false; // (a fresh start: from the first ticked, saved or not)
+          carStart(car.on ? car.i : carFirst(), car.on);
+        }
         break;
       case 'carnext':
       case 'carprev':
@@ -5805,7 +5808,7 @@
         const i = +b.dataset.i;
         car.off.delete(car.order[i]);
         carKeepCustom();
-        carStart(i);
+        carStart(i, false, 'pick');
         carSheet(false);
         break;
       }
@@ -5868,6 +5871,17 @@
         sfx.tap();
         carSheet(!car.pl);
         break;
+      case 'cardlrow':
+        sfx.tap();
+        carDlOne(+b.dataset.n);
+        break;
+      case 'carplayas': {
+        const f = carPlayAns;
+        carPlayAns = null;
+        hideModal();
+        if (f) f(b.dataset.v || null);
+        break;
+      }
       case 'cardl': {
         const f = carDlAns;
         carDlAns = null;
@@ -10351,7 +10365,7 @@
   carAudio.setAttribute('aria-hidden', 'true');
   carAudio.style.display = 'none';
   document.body.appendChild(carAudio);
-  const car = { on: false, order: [], off: new Set(), i: 0, dim: false, pl: false, seeking: false, seekT: 0, tok: 0, url: '', dragged: false };
+  const car = { on: false, order: [], off: new Set(), i: 0, dim: false, pl: false, seeking: false, seekT: 0, tok: 0, url: '', dragged: false, saved: new Set(), savedFor: '', dling: new Set(), onlySaved: false };
   // the sūrahs of the playlist chosen (the muṣḥaf's order: An-Naba' first; a saved one, its own order)
   function carPool(l) {
     const prof = P();
@@ -10393,11 +10407,11 @@
       let j = car.i + d * k;
       if (round) j = ((j % n) + n) % n;
       else if (j < 0 || j >= n) return -1;
-      if (!car.off.has(car.order[j])) return j;
+      if (!car.off.has(car.order[j]) && (!car.onlySaved || car.saved.has(car.order[j]))) return j;
     }
     return -1;
   }
-  const carFirst = () => Math.max(0, car.order.findIndex((nn) => !car.off.has(nn)));
+  const carFirst = () => Math.max(0, car.order.findIndex((nn) => !car.off.has(nn) && (!car.onlySaved || car.saved.has(nn))));
   const carPlaying = () => car.order.filter((nn) => !car.off.has(nn));
   // (v2.18.5) Custom: the explorer's own choice of sūrahs, in their order, kept and synced (profile.carLists' first
   // place; a list saved in v2.18.0–4's places opens as it)
@@ -10435,6 +10449,7 @@
     save: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M12 4V15M7 10.6L12 15.6L17 10.6M5 20H19') + '</svg>',
     pics: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.6" width="18" height="14.8" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.6" cy="9.6" r="1.8" fill="currentColor"/>' + ln('M4 17L9.6 12.4L13 15.2L16 12.6L20.4 16.4') + '</svg>',
     all: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>' + ln('M7.6 12.2L10.8 15.4L16.6 8.8', 2.4) + '</svg>',
+    dl: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M12 5V15M7.5 10.8L12 15.3L16.5 10.8M6 19H18', 2.2) + '</svg>',
     grip: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M5 9H19M5 15H19', 2.2) + '</svg>',
     tick: '<svg viewBox="0 0 24 24" aria-hidden="true">' + ln('M6.5 12.5L10.5 16.5L17.5 8.5', 2.8) + '</svg>',
   };
@@ -10443,7 +10458,7 @@
     return car.order
       .map((nn, i) => {
         const s = BYN[nn];
-        return `<div class="car-row" data-n="${nn}"><button class="car-go" data-act="carat" data-i="${i}"><span class="car-th" style="--sc:${s.color}">${s.icon}</span><span class="car-tx"><b>${s.name}</b><small>${s.garden ? `Sūrah ${s.sura}${s.from ? `:${s.from}${s.ayat.length > 1 ? '–' + (s.from + s.ayat.length - 1) : ''}` : ''}` : `Sūrah ${s.n}`} · ${s.ayat.length} āyāt</small></span></button><button class="car-chk" data-act="carsel" data-n="${nn}" aria-label="Play ${s.name} this time">${CAR_IC.tick}</button><span class="car-grip" aria-label="Drag to move">${CAR_IC.grip}</span></div>`;
+        return `<div class="car-row" data-n="${nn}"><button class="car-go" data-act="carat" data-i="${i}"><span class="car-th" style="--sc:${s.color}">${s.icon}</span><span class="car-tx"><b>${s.name}</b><small>${s.garden ? `Sūrah ${s.sura}${s.from ? `:${s.from}${s.ayat.length > 1 ? '–' + (s.from + s.ayat.length - 1) : ''}` : ''}` : `Sūrah ${s.n}`} · ${s.ayat.length} āyāt</small></span></button><button class="car-dl" data-act="cardlrow" data-n="${nn}" aria-label="Download ${s.name}">${CAR_IC.dl}</button><button class="car-chk" data-act="carsel" data-n="${nn}" aria-label="Play ${s.name} this time">${CAR_IC.tick}</button><span class="car-grip" aria-label="Drag to move">${CAR_IC.grip}</span></div>`;
       })
       .join('');
   }
@@ -10578,6 +10593,7 @@
   function carMount() {
     const scr = carEl('.carscr');
     if (!scr) return;
+    carScan(); // (v2.18.7: which of the playlist are saved: the rows' ⬇)
     const inp = carEl('.car-seek-in'),
       sk = carEl('.car-seek'),
       main = carEl('.car-main'),
@@ -10768,6 +10784,8 @@
       const on = !car.off.has(+r.dataset.n);
       r.classList.toggle('off', !on);
       r.classList.toggle('now', car.on && i === car.i);
+      r.classList.toggle('unsaved', OFFLINE_OK && car.savedFor === carRec() && !car.saved.has(+r.dataset.n));
+      r.classList.toggle('dling', car.dling.has(+r.dataset.n));
       const c = r.querySelector('.car-chk');
       c.classList.toggle('on', on);
       c.setAttribute('aria-pressed', on);
@@ -10797,36 +10815,88 @@
   // a file ready to play: from the phone's store, else downloaded (asked first when big). (v2.18.2) Played by its own
   // address, the service worker serving it from the store (with seeking): a phone shows its media notification for a
   // real file more surely than for a blob; a blob URL only without the service worker
-  async function carFile(id, nn, tok) {
+  async function carFile(id, nn, tok, ask) {
     if (!FETCH_OK) return audioHref(id, nn);
     const href = audioHref(id, nn);
     let blob = await storedAudio(href);
     if (!blob) {
-      // (v2.18.2) not saved yet: one question, this sūrah or every one in the playlist not saved yet (the rest after)
+      // not saved: tapped or played by hand, one question (this sūrah, or every one in the playlist not saved);
+      // reached on its own (the one before ended, maybe with the screen off), just downloaded, never asked
       const miss = [];
-      if (OFFLINE_OK) for (const x of carPlaying()) if (x !== nn && !(await storedAudio(audioHref(id, x)))) miss.push(x);
+      if (ask && OFFLINE_OK) for (const x of carPlaying()) if (x !== nn && !car.saved.has(x)) miss.push(x);
       const how = miss.length ? await carAskDl(nn, miss.length) : 'one';
       if (!how) throw new Error('cancel');
+      car.dling.add(nn);
+      carPaint();
       try {
-        blob = await downloadAudio(id, nn, href, tok, miss.length > 0);
+        blob = await downloadAudio(id, nn, href, tok, true);
       } finally {
+        car.dling.delete(nn);
         closeModal('.cardl');
       }
+      car.saved.add(nn);
       if (how === 'all') carSaveAll();
     }
-    if ('serviceWorker' in navigator && navigator.serviceWorker.controller && OFFLINE_OK && (await storedAudio(href))) return href;
+    // (v2.18.7) always played from a copy in memory (a blob): v2.18.2 played a saved one by its own address through the
+    // service worker, and on a phone the next sūrah went silent while its time ran on
     return URL.createObjectURL(new Blob([blob], { type: 'audio/mpeg' }));
+  }
+  // which of the playlist are saved on this phone (for this reciter): the rows' ⬇, Play's question, skipping
+  async function carScan() {
+    if (!OFFLINE_OK) return;
+    const rid = carRec(),
+      got = new Set();
+    try {
+      const keys = await (await caches.open(AUDIO_CACHE)).keys(),
+        pre = new URL(`audio/${rid}/`, location.href).href;
+      keys.forEach((r) => r.url.startsWith(pre) && got.add(+r.url.slice(pre.length).replace('.mp3', '')));
+    } catch (e) {}
+    if (car.savedFor === rid) car.saved.forEach((n) => got.add(n)); // (and those just downloaded, maybe still being written)
+    car.saved = got;
+    car.savedFor = rid;
+    carPaint();
+  }
+  // a row's ⬇: that sūrah downloaded where it stands
+  async function carDlOne(nn) {
+    if (!OFFLINE_OK || car.dling.has(nn)) return;
+    const href = audioHref(carRec(), nn);
+    car.dling.add(nn);
+    carPaint();
+    try {
+      if (!(await storedAudio(href))) {
+        const r = await fetch(href, { cache: 'no-cache' });
+        if (!r.ok) throw new Error();
+        await (await caches.open(AUDIO_CACHE)).put(href, r);
+      }
+      car.saved.add(nn);
+    } catch (e) {
+      toast(navigator.onLine === false ? 'No internet: try again when you’re online' : 'The download didn’t finish. Try again in a moment.');
+    }
+    car.dling.delete(nn);
+    carPaint();
+  }
+  // Play pressed with some of the playlist not saved: download them all, play only the saved ones, or not now
+  let carPlayAns = null;
+  function carAskPlay(miss, haveSome) {
+    const m = document.getElementById('modal');
+    m.innerHTML = `<div class="card dlcard cardl"><div class="dlico">⬇️</div><h3>Download this playlist?</h3>
+      <p class="saveinfo">${miss} sūrah${miss > 1 ? 's' : ''} in it ${miss > 1 ? 'aren’t' : 'isn’t'} saved on this phone yet.</p>
+      <div class="car-dlb"><button class="btn go wide" data-act="carplayas" data-v="all">Download ${miss > 1 ? `all ${miss}` : 'it'}</button>${haveSome ? '<button class="btn wide" data-act="carplayas" data-v="saved">Play the saved ones</button>' : ''}<button class="btn wide" data-act="carplayas" data-v="">Not now</button></div></div>`;
+    m.classList.add('show');
+    return new Promise((res) => (carPlayAns = res));
   }
   // the next sūrah fetched quietly into the phone's store while this one plays (no question, no wait later)
   function carPrefetch() {
-    if (!OFFLINE_OK || !car.order.length || navigator.onLine === false) return;
+    if (!OFFLINE_OK || !car.order.length || navigator.onLine === false || car.onlySaved) return;
     const j = carStep(1, true),
-      href = audioHref(carRec(), car.order[j >= 0 ? j : car.i]);
+      nn = car.order[j >= 0 ? j : car.i],
+      href = audioHref(carRec(), nn);
     storedAudio(href)
-      .then((b) => b || fetch(href, { cache: 'no-cache' }).then((r) => r.ok && r.status === 200 && caches.open(AUDIO_CACHE).then((c) => c.put(href, r))))
+      .then((b) => b || fetch(href, { cache: 'no-cache' }).then((r) => (r.ok && r.status === 200 ? caches.open(AUDIO_CACHE).then((c) => c.put(href, r)).then(() => 1) : Promise.reject())))
+      .then(() => (car.saved.add(nn), carPaint()))
       .catch(() => {});
   }
-  async function carStart(i, resume) {
+  async function carStart(i, resume, how) {
     if (!car.order.length) return toast('Nothing in this playlist yet');
     if (!carPlaying().length) return toast('Tick a sūrah to play');
     if (!prefs.audio) return toast('The reciter is switched off in the Grown-up Corner');
@@ -10835,20 +10905,44 @@
       return carNow();
     }
     stopAudio(); // (the game's own player quiet)
+    let at = Math.max(0, Math.min(car.order.length - 1, i | 0));
+    car.onlySaved = false;
+    let asked = false;
+    if (OFFLINE_OK && !how) {
+      if (car.savedFor !== carRec()) await carScan();
+      const pl = carPlaying(),
+        miss = pl.filter((n) => !car.saved.has(n));
+      if (miss.length) {
+        asked = true;
+        const how = await carAskPlay(miss.length, miss.length < pl.length);
+        if (!how) return;
+        hideModal();
+        if (how === 'saved') {
+          car.onlySaved = true;
+          if (!car.saved.has(car.order[at])) {
+            car.i = at;
+            const j = car.saved.has(car.order[at]) ? at : carStep(1, true);
+            if (j < 0) return;
+            at = j;
+          }
+        } else carSaveAll(at);
+      }
+    }
     car.on = true;
-    car.i = Math.max(0, Math.min(car.order.length - 1, i | 0));
-    carLoad();
+    car.i = at;
+    carLoad(how !== 'quiet' && !asked); // (answered already: no second question)
   }
-  async function carLoad() {
+  async function carLoad(byHand) {
     const tok = ++car.tok,
       nn = car.order[car.i],
       rid = carRec();
     carPaint();
     try {
       await loadTimings(rid).catch(() => {});
-      const url = await carFile(rid, nn, playTok);
+      const url = await carFile(rid, nn, playTok, byHand);
       if (tok !== car.tok || !car.on) return url.startsWith('blob:') && URL.revokeObjectURL(url);
       if (car.url && car.url.startsWith('blob:')) URL.revokeObjectURL(car.url);
+      car.fails = 0;
       car.url = url;
       carNow(); // (the phone's player details first, then the sound: the notification shows them from the start)
       carAudio.src = url;
@@ -10860,6 +10954,9 @@
     } catch (e) {
       if (tok !== car.tok) return;
       if (e && e.message === 'cancel') return carPause();
+      // (v2.18.7) reached on its own and it can't load (no internet, not saved): on to the next, not stuck
+      const j = !byHand && (car.fails = (car.fails || 0) + 1) < car.order.length ? carStep(1, prefs.car.repeat === 'all') : -1;
+      if (j >= 0 && j !== car.i) return (car.i = j), carLoad();
       toast((e && e.message) || 'The recitation could not play. Try again in a moment.');
       carPause();
     }
@@ -10892,13 +10989,13 @@
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = t === 'play' ? 'playing' : 'paused';
     }),
   );
-  function carSkip(d, swipe) {
+  function carSkip(d, swipe, quiet) {
     if (!car.order.length) return;
     sfx.tap();
     if (d < 0 && !swipe && car.on && carAudio.currentTime > 4) return (carAudio.currentTime = 0), carAudio.play().catch(() => {}); // (back: the start first, like any player)
-    if (!car.on) return carStart(carFirst());
+    if (!car.on) return carStart(carFirst(), false, quiet ? 'quiet' : undefined);
     const j = carStep(d, prefs.car.repeat !== 'off');
-    carStart(j >= 0 ? j : car.i);
+    carStart(j >= 0 ? j : car.i, false, quiet ? 'quiet' : 'pick');
   }
   function carPause() {
     try {
@@ -10932,10 +11029,10 @@
       };
       if (carNow.on) return;
       carNow.on = 1;
-      on('play', () => carStart(car.i, true));
+      on('play', () => carStart(car.i, true, 'quiet'));
       on('pause', () => carPause());
-      on('nexttrack', () => carSkip(1));
-      on('previoustrack', () => carSkip(-1));
+      on('nexttrack', () => carSkip(1, false, true));
+      on('previoustrack', () => carSkip(-1, false, true));
       on('seekbackward', () => (carAudio.currentTime = Math.max(0, carAudio.currentTime - 10)));
       on('seekforward', () => (carAudio.currentTime = Math.min(carAudio.duration || 0, carAudio.currentTime + 10)));
       on('stop', () => {
@@ -10972,22 +11069,21 @@
     return new Promise((res) => (carDlAns = res));
   }
   // ⬇️ the ticked sūrahs' recordings into the phone's store (for offline)
-  async function carSaveAll() {
+  async function carSaveAll(from) {
     if (!OFFLINE_OK) return toast('Saving needs the installed app');
-    const list = carPlaying();
-    if (!list.length) return toast('Tick a sūrah to save');
-    sfx.tap();
+    const pl = carPlaying(),
+      k = from != null ? Math.max(0, pl.indexOf(car.order[from])) : 0,
+      list = [...pl.slice(k), ...pl.slice(0, k)]; // (the one playing first)
+    if (!list.length) return;
     let done = 0;
     for (const nn of list) {
-      const href = audioHref(carRec(), nn);
-      try {
-        if (!(await storedAudio(href))) {
-          const r = await fetch(href, { cache: 'no-cache' });
-          if (!r.ok) throw new Error();
-          await (await caches.open(AUDIO_CACHE)).put(href, r);
-        }
+      if (car.saved.has(nn) && car.savedFor === carRec()) {
         done++;
-      } catch (e) {}
+        continue;
+      }
+      while (car.dling.has(nn)) await new Promise((r) => setTimeout(r, 400)); // (already on its way)
+      await carDlOne(nn);
+      if (car.saved.has(nn)) done++;
     }
     toast(done < list.length ? `Saved ${done} of ${list.length}: try the rest with internet` : `✓ Saved: ${list.length} sūrah${list.length > 1 ? 's' : ''} ready offline`);
   }

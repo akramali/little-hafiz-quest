@@ -16300,3 +16300,38 @@ body:has(.wrail.open) .cbtn {
 .car-art.ayp .car-hook {
   margin-top: 20px;
 }
+/* (v2.18.7) a sūrah not saved on this phone: a small ⬇ on its row (tap: it downloads there, a ring turning) */
+.car-dl {
+  flex: none;
+  display: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mut);
+}
+.car-dl svg {
+  width: 20px;
+  height: 20px;
+}
+.car-row.unsaved .car-dl,
+.car-row.dling .car-dl {
+  display: grid;
+}
+.car-row.dling .car-dl {
+  color: var(--acc);
+  border: 2px solid var(--line2);
+  border-top-color: var(--acc);
+  animation: carSpin 0.9s linear infinite;
+}
+.car-row.dling .car-dl svg {
+  animation: carSpin 0.9s linear infinite reverse;
+}
+@keyframes carSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -3,7 +3,7 @@
 Read this first in a new session. It is kept up to date with every release (see "Release flow" below).
 `README.md` is a short public overview (highlights, install, privacy, credits); this file holds the detail.
 
-**Current version:** v2.18.6 (2026-12-28) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
+**Current version:** v2.18.7 (2026-12-30) · **Live:** https://akramali.github.io/little-hafiz-quest/ ·
 **Repo:** https://github.com/akramali/little-hafiz-quest (branch `main`; `v1` keeps the retired classic version)
 
 ---
@@ -214,6 +214,15 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
     v2.18.0–4 opens as Custom (`carCustom`: the first non-empty place); `prefs.car.list` 'c0'–'c2' → 'custom'.
   - **v2.18.6:** it opens on Memorized the first time, then the playlist last chosen (`prefs.car.list`; the Garden's
     map no longer switches it to the Hidden Garden); leaving the screen folds the playlist sheet (`go()`: `car.pl`).
+  - **v2.18.7: downloads.** Every sūrah plays from a blob (see open items: v2.18.2–6's own-address play went silent
+    after the first sūrah on a phone). `carScan` reads which sūrahs of this reciter are saved (`car.saved`, merged,
+    not replaced, so a download still being written isn't lost); a row not saved shows a small ⬇ (`.car-row.unsaved`;
+    tap: `carDlOne` downloads it there, a turning ring `.dling`). **Play** with some ticked ones not saved asks once
+    (`carAskPlay`): Download all (from the one playing on, `carSaveAll(from)`), Play the saved ones (`car.onlySaved`:
+    `carStep`/`carFirst` pass the unsaved by, no quiet prefetch), Not now. `carStart(i, resume, how)`: no `how` =
+    Play (that question), `'pick'` = a chosen sūrah, ⏭/⏮, a swipe (its own question if not saved), `'quiet'` = the
+    phone's buttons (no question). A sūrah reached on its own is downloaded without asking; one that can't load
+    (offline, not saved) is passed for the next. Test `v2187` (audio).
   - **Redrawn in place:** `render()` morphs the same view (`morphKids`), so `carMount` adds its listeners once
     (`main._car`) and cached icons are redrawn when emptied. Test `v2180` (audio).
 - **My House keeps its state (v2.17.5):** lights by room (`houseLights`), shut blinds and curtains (`houseShut`: their
@@ -1396,48 +1405,24 @@ The test fixture's memorized sūrahs have campfires lit two days ago (roaring, b
 
 ## Open items and ideas
 
-- **v2.16.0 on a phone:** dragging a sign from the windmill's tray to a stop (and the map scrolling while held near
-  the edges), and moving / turning stickers in the scrapbook, are tested with synthetic pointer events only: check by
-  finger. The scrapbook keeps up to ten JPEG pages in `localStorage` (≈ 50–150 KB each): watch for "No room on this phone".
-- **My House on a phone (v2.15.0):** check panning every way, the stairs walk, the parallax windows and the frame
-  rate on a real phone (v2.15.3: the windows now one still picture, the parallax gone); and the backyard view's swipe and watering.
-- **The Hidden Garden (v2.12.0):** the user to read over the 146 simple meanings (and hooks) of its stops; the
-  trail idea (scenes where gear helps, a campfire rest) is pinned for later. **Later (the user's plan): a house at the
-  pavilion** at the top of the Garden that the explorer can go into (the pavilion lights up when tapped since v2.12.1).
-- **The 99 Names' recitation:** wanted, but only with correct pronunciation and clear permission to share (v2.12.4 took
-  out the two tried). Build it with `tools/build_names.py` into a folder and set `voice` (and `wordVoice`) on stop 207.
-- **Gifts for new sūrahs (v2.11.0–v2.11.1).** Still to do: **phrase bites** in Look & Repeat (could reuse Word Steps' `piecesOf`, v2.12.1; an āyah over ~7 words in 2–4 phrases,
-  by pause marks or word timings; the leaf only for the whole āyah; where a child stopped kept with the explorer, so a
-  new field for backups and links). **On hold, the user is thinking it over:** a gear piece for each checkpoint of a
-  long sūrah (it must feel substantial, not just another colour version). Ruled out by the user: Fading Words, Act it
-  out, Story first, explorer moves, journal tie-ins, and any camera or microphone.
+(v2.18.7: cleaned up. Earlier ideas that are built, or covered another way, are gone from this list: the house at the
+pavilion (My House), bedtime by the campfire, phrase bites (Word Steps' pieces), the brainstormed side activities
+(riddles, daily gifts, the journal, family sync), the journal's extras, a gear piece per checkpoint, a random first
+face. The game uses no camera.)
 
-- **Performance (v2.10.0 measured with `tests/run.sh perf`, `GPU=1` for frame timings like a phone's).** Every screen
-  holds its frame rate; My Tree was the one that didn't (24 fps at 100% without a GPU): now its tree is a layer of its
-  own (`.ttree` between `.tback` and `.tfront`, swaying as a whole on the graphics card), kept between redraws
-  (`treeArt`), drawn with half the elements (dark leaves and twigs as one shape a colour, a leaf's fill and outline in
-  one), and at most 40 new leaves pop in. **The map (v2.10.1):** opening it took ~65 ms of script here, and timing
-  `MAP.mount` section by section showed where: finding the scenery its places, 25 ms (`pathXs` scanned the whole
-  path for each of thousands of tried spots; now it looks only at the 40 px rows by height around it, the same points
-  in the same order; `isTall` searched each prop's drawing three times a try; now once a kind), down to ~7 ms;
-  the same places exactly (checked by a fingerprint of every position). The rest is the browser's first layout of
-  ~3,800 elements (~25 ms) and putting the HTML in (~9 ms). **Tried and dropped:** each prop drawn once and placed
-  with `<use>` (still ones only, then all of them): 30–45 KB less HTML but no measurable time, and Safari has had bugs
-  animating inside `<use>`. If the map needs to be faster still, the next idea is keeping the map between visits
-  (rebuilding only what changed) rather than drawing less.
-
-- Side activities brainstormed and not built yet (v2.9.0 built the riddle, the buddy, the garden and special days):
-  bedtime sūrah by the campfire, story pages per world, a daily postcard, an echo game, a family challenge.
-
-- **Never checked on real phones:** the share sheet, the camera reading a QR code, Android link capture, iOS Paste
-  from family, iOS update timing, the screen staying on while reciting (Wake Lock: iOS 16.4+, and in Home Screen apps only on newer iOS), the Wise Elder's
-  defend/hurt animations and swipe-to-turn on touch.
-- Journal ideas not built yet: a grand prize for the whole journal, a "new thing to find" hint after a sūrah is
-  learned.
-- Not done (offered): a random starting face for new explorers, so no skin tone is "the default".
-- The Wise Elder (called the Stranger, drawn as a hooded figure, until v2.6.11) was a test concept in v2.6.0–2.6.3 and is now part of the game; tune `1 / 3`, `ELDER_EVERY` (7 min),
-  `WORLD_THROWS`, `EXTRA_BLOCKS` if play-testing says so.
-- Known, accepted test oddities: some buttons covered while a page scrolls, three captions on bright scenery
+- **The 99 Names' recitation:** wanted, only with correct pronunciation and clear permission to share (v2.12.4 took
+  out the two tried). Build it with `tools/build_names.py` into a folder and set `voice` (and `wordVoice`) on stop 207
+  (now `silent: true`).
+- **Listen mode on a real phone** (tests drive these with synthetic events only): the media notification and lock
+  screen while minimised; playing on with the screen off; background play on iPhone; the playlist sheet pulled by
+  finger; rows dragged by their grip; the cover swiped. **v2.18.7:** each sūrah plays from a blob again (v2.18.2–6
+  played a saved one by its own address through the service worker, and on the user's phone the next sūrah went
+  silent while its time ran on; desktop Chromium decoded it fine, so it couldn't be reproduced here).
+- **Tuning, if play-testing asks:** the Wise Elder's `1 / 3`, `ELDER_EVERY` (7 min), `WORLD_THROWS`, `EXTRA_BLOCKS`.
+- **Performance:** every screen holds its frame rate (`tests/run.sh perf`, `GPU=1` for a phone's frame timings). If
+  the map ever needs to open faster, the next idea is keeping it between visits (rebuilding only what changed);
+  drawing props once with `<use>` was tried and gave nothing measurable.
+- **Known, accepted test oddities:** some buttons covered while a page scrolls, three captions on bright scenery
   (whitelisted in `tests/cases/hit.js` and `contrast.js`).
 
 ## History (short)
